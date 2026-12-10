@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; form-action 'none'">
+<title>Cosy Arcade</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="home-montage.css">
+<script type="module" src="home-montage.js"></script>
+</head>
+<body>
+
+<!-- The Games page (2026-11-17): the poster home's Start opens it; each tile opens a game; the house goes back to the poster. -->
+<canvas id="stage" aria-hidden="true"></canvas>
+
+<section id="menu" class="screen">
+  <a id="home" class="home" href="index.html" aria-label="Home"><svg viewBox="0 0 24 24" width="60%" height="60%" aria-hidden="true"><path d="M3 12 12 4l9 8v8a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="#ffd23f" stroke="#5a2d0c" stroke-width="2" stroke-linejoin="round"/></svg></a>
+  <nav class="tiles">
+    <a class="tile" data-game="skyhop" href="games/platformer/index.html" data-pad-primary>
+      <canvas width="360" height="230"></canvas><span class="name">Sky Hop</span>
+    </a>
+    <a class="tile" data-game="kart" href="games/kart/index.html">
+      <canvas width="360" height="230"></canvas><span class="name">Block Kart</span>
+    </a>
+    <a class="tile" data-game="isle" href="games/village/index.html">
+      <canvas width="360" height="230"></canvas><span class="name">Pebble Isle</span>
+    </a>
+    <a class="tile" data-game="chess" href="games/chess/index.html">
+      <canvas width="360" height="230"></canvas><span class="name">Chess</span>
+    </a>
+  </nav>
+</section>
+
+</body>
+</html>

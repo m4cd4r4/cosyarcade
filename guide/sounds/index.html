@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; form-action 'none'">
+<title>Sounds: the Cosy Arcade guide</title>
+<meta name="description" content="Hear every sound in the four games and on the home page, and when each one plays.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../guide.css">
+<link rel="stylesheet" href="sounds.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<div class="wrap">
+  <header class="strip">
+    <a class="home" href="../">Cosy Arcade guide</a>
+    <nav aria-label="Guide pages">
+      <a href="../">Contents</a>
+      <a href="./" aria-current="page">Sounds</a>
+      <a href="../#grown-ups">Grown-ups</a>
+      <a href="../#offline">Offline</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="page" aria-labelledby="t">
+      <div class="gtitle">
+        <div>
+          <span class="kicker">Sound board</span>
+          <h1 id="t">The <em>sounds</em></h1>
+        </div>
+        <ul class="facts"><li>Tap to hear</li><li>Credits for every sound</li></ul>
+      </div>
+      <p class="lead" style="margin-top:18px">Every sound effect in the games, and when your child hears it. Tap one to hear it the way the game plays it: a different recording each time, a little higher or lower.</p>
+      <p>Music plays on the home page and in Pebble Isle; its tracks are listed in <a href="../../docs/games/pebble-isle.md">the Pebble Isle guide</a> and <a href="../../THIRD-PARTY.md">THIRD-PARTY.md</a>.</p>
+      <ul class="jump" aria-label="Jump to a game">
+        <li><a href="#home">Home page</a></li>
+        <li><a href="#sky" style="--c:var(--sky)">Sky Hop</a></li>
+        <li><a href="#kart" style="--c:var(--red)">Block Kart</a></li>
+        <li><a href="#isle" style="--c:var(--green)">Pebble Isle</a></li>
+        <li><a href="#chess" style="--c:var(--yellow)">Chess</a></li>
+      </ul>
+      <p class="note" style="margin-top:16px">Mute in a game's Sound button mutes this page too, on this device.</p>
+      <div class="foot"><span>Sounds</span><span>Page 29</span></div>
+    </section>
+
+    <section class="page" id="home" aria-labelledby="h-home">
+      <span class="kicker">Home page</span>
+      <h2 id="h-home">The home page</h2>
+      <p>Soft clicks and chimes as a child picks a game, and a calm music track.</p>
+      <div class="cues" data-game="home"><p class="note">Turn on JavaScript to hear the sounds.</p></div>
+      <details class="settings"><summary>Who made these sounds</summary><ul class="who" data-game="home"></ul></details>
+      <div class="foot"><span>Sounds: home page</span><span>Page 30</span></div>
+    </section>
+
+    <section class="page g-sky" id="sky" aria-labelledby="h-sky">
+      <span class="kicker">Game 1</span>
+      <h2 id="h-sky">Sky Hop</h2>
+      <p>Jumps, gumnuts, water and the birds of three islands.</p>
+      <div class="cues" data-game="sky"><p class="note">Turn on JavaScript to hear the sounds.</p></div>
+      <details class="settings"><summary>Who made these sounds</summary><ul class="who" data-game="sky"></ul></details>
+      <div class="foot"><span>Sounds: Sky Hop</span><span>Page 31</span></div>
+    </section>
+
+    <section class="page g-kart" id="kart" aria-labelledby="h-kart">
+      <span class="kicker">Game 2</span>
+      <h2 id="h-kart">Block Kart</h2>
+      <p>The countdown, coins, power-ups and a gentle bell at the finish.</p>
+      <div class="cues" data-game="kart"><p class="note">Turn on JavaScript to hear the sounds.</p></div>
+      <details class="settings"><summary>Who made these sounds</summary><ul class="who" data-game="kart"></ul></details>
+      <div class="foot"><span>Sounds: Block Kart</span><span>Page 32</span></div>
+    </section>
+
+    <section class="page g-isle" id="isle" aria-labelledby="h-isle">
+      <span class="kicker">Game 3</span>
+      <h2 id="h-isle">Pebble Isle</h2>
+      <p>Footsteps on each ground, island jobs, the shore, the quiet background of each place, and its music.</p>
+      <div class="cues" data-game="isle"><p class="note">Turn on JavaScript to hear the sounds.</p></div>
+      <details class="settings"><summary>Who made these sounds</summary><ul class="who" data-game="isle"></ul></details>
+      <div class="foot"><span>Sounds: Pebble Isle</span><span>Page 33</span></div>
+    </section>
+
+    <section class="page g-chess" id="chess" aria-labelledby="h-chess">
+      <span class="kicker">Game 4</span>
+      <h2 id="h-chess">Chess</h2>
+      <p>Soft taps for each move, and a chime for a win.</p>
+      <div class="cues" data-game="chess"><p class="note">Turn on JavaScript to hear the sounds.</p></div>
+      <details class="settings"><summary>Who made these sounds</summary><ul class="who" data-game="chess"></ul></details>
+      <div class="next">
+        <a class="btn plain" href="../">Back to contents</a>
+      </div>
+      <div class="foot"><span>Sounds: Chess</span><span>Page 34</span></div>
+    </section>
+  </main>
+</div>
+
+<div class="np" role="region" aria-label="Now playing">
+  <div class="wrap">
+    <canvas id="np-wave" aria-hidden="true"></canvas>
+    <div class="txt" aria-live="polite"><span id="np-name"></span><span id="np-where"></span><span id="np-credit"></span></div>
+    <button type="button" id="np-mute" aria-pressed="true">Sound on</button>
+  </div>
+</div>
+<script type="module" src="player.js"></script>
+</body>
+</html>

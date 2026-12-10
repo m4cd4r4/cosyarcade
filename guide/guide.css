@@ -1,0 +1,233 @@
+/* Cosy Arcade grown-ups' guide: a retro game-box instruction manual. Colours from the game's own CSS
+   (docs/release/R2G-GUIDE-DESIGN-BRIEF.md). Fonts self-hosted, OFL (fonts/OFL-*.txt). Light only. */
+@font-face { font-family: "Lilita One"; src: url(fonts/lilita-one.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url(fonts/atkinson-hyperlegible-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url(fonts/atkinson-hyperlegible-700.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+
+:root {
+  --paper: #ffe9c7; --sheet: #fff4e1; --ink: #1b2a49; --deep: #141c38;
+  --yellow: #ffd400; --green: #2fbf71; --red: #ff4d4d; --sky: #6cc0f2;
+  --tab: var(--yellow);
+  --display: "Lilita One", "Arial Black", sans-serif;
+  --body: "Atkinson Hyperlegible", Arial, sans-serif;
+  color-scheme: light;
+}
+.g-sky { --tab: var(--sky); } .g-kart { --tab: var(--red); } .g-isle { --tab: var(--green); } .g-chess { --tab: var(--yellow); }
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.55 var(--body);
+  background-image: radial-gradient(rgba(27, 42, 73, .07) 1px, transparent 1px); background-size: 14px 14px;
+}
+h1, h2, h3, .disp { font-family: var(--display); font-weight: 400; line-height: 1.05; margin: 0; text-wrap: balance; }
+p { margin: 0 0 12px; max-width: 62ch; }
+a { color: inherit; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+img { max-width: 100%; height: auto; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-inline: 16px; }
+@media (min-width: 700px) { .wrap { padding-inline: 24px; } }
+.skip { position: absolute; left: -9999px; }
+.skip:focus { left: 16px; top: 16px; z-index: 9; background: #fff; border: 3px solid var(--ink); padding: 8px 12px; }
+
+/* top strip: where you are in the manual */
+.strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding-block: 16px 0; }
+.strip .home { font-family: var(--display); font-size: 22px; text-decoration: none; }
+.strip nav { display: flex; flex-wrap: wrap; gap: 8px; }
+.strip nav a { font-weight: 700; font-size: 15px; text-decoration: none; border: 3px solid var(--ink); background: #fff; padding: 6px 10px; }
+.strip nav a[aria-current] { background: var(--ink); color: #fff; }
+
+/* the manual page */
+.page {
+  position: relative; background: var(--sheet); border: 4px solid var(--ink); box-shadow: 5px 5px 0 var(--ink);
+  margin: 32px 0; padding: 28px 18px 18px;
+}
+.page::before {
+  content: ""; position: absolute; top: -4px; right: 18px; width: 56px; height: 24px;
+  background: var(--tab); border: 4px solid var(--ink); border-top: 0;
+}
+@media (min-width: 700px) {
+  .page { padding: clamp(28px, 5vw, 56px); padding-bottom: 22px; margin: 48px 0; box-shadow: 8px 8px 0 var(--ink); }
+  .page::before { right: 48px; width: 64px; height: 28px; }
+}
+.foot {
+  display: flex; justify-content: space-between; gap: 12px; margin-top: 28px; padding-top: 12px;
+  border-top: 3px dashed var(--ink); font: 700 13px/1 var(--body); letter-spacing: .08em; text-transform: uppercase;
+}
+.kicker {
+  display: inline-block; background: var(--ink); color: var(--paper); font: 700 13px/1 var(--body);
+  letter-spacing: .1em; text-transform: uppercase; padding: 7px 10px; margin-bottom: 16px;
+}
+.page h2 { font-size: clamp(34px, 6vw, 56px); margin-bottom: 14px; }
+.page h3 { font-size: clamp(24px, 3.4vw, 30px); margin: 0 0 10px; }
+.lead { font-size: 19px; }
+.note { font-size: 14px; }
+
+/* buttons */
+.btns { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 18px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 22px; border: 4px solid var(--ink);
+  font-family: var(--display); font-size: 22px; text-decoration: none; box-shadow: 5px 5px 0 var(--ink);
+  transition: transform .12s, box-shadow .12s;
+}
+.btn:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--ink); }
+.btn.play { background: var(--green); color: #fff; text-shadow: 2px 2px 0 var(--ink); }
+.btn.play::before { content: ""; width: 0; height: 0; border-left: 16px solid #fff; border-block: 10px solid transparent; filter: drop-shadow(2px 2px 0 var(--ink)); }
+.btn.plain { background: #fff; color: var(--ink); font-size: 19px; }
+
+/* cover */
+.cover { display: grid; gap: 28px; align-items: center; }
+.cover h1 { font-size: clamp(56px, 13vw, 104px); }
+.cover h1 span { display: block; color: var(--red); -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; }
+.cover .lead { max-width: 30ch; margin-top: 16px; }
+.boxart { position: relative; border: 4px solid var(--ink); background: var(--deep); box-shadow: 6px 6px 0 var(--ink); transform: rotate(1.5deg); margin: 0 8px 18px 0; }
+.boxart img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.sticker {
+  position: absolute; left: -10px; bottom: -18px; background: var(--yellow); border: 4px solid var(--ink);
+  padding: 6px 12px; transform: rotate(-6deg); font-family: var(--display); font-size: 19px;
+}
+@media (min-width: 820px) { .cover { grid-template-columns: 1.05fr 1fr; gap: 40px; } .cover .foot { grid-column: 1 / -1; } }
+
+/* contents cards */
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 22px; }
+@media (min-width: 900px) { .cards { grid-template-columns: repeat(4, 1fr); gap: 20px; } }
+.card { display: block; text-decoration: none; background: #fff; border: 4px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); transition: transform .12s, box-shadow .12s; }
+.card:nth-child(odd) { transform: rotate(-1deg); } .card:nth-child(even) { transform: rotate(.8deg); }
+.card:hover { transform: translate(-2px, -2px) rotate(0); box-shadow: 7px 7px 0 var(--ink); }
+.card img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-bottom: 4px solid var(--ink); }
+.card .lbl { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; }
+.card .lbl b { font-family: var(--display); font-weight: 400; font-size: 21px; line-height: 1.05; }
+.card .num { flex: none; font: 700 13px var(--body); background: var(--c); border: 3px solid var(--ink); padding: 3px 7px; }
+.card p { margin: 0; padding: 0 12px 12px; font-size: 15px; }
+
+/* two columns that stack on a phone */
+.two { display: grid; gap: 22px; margin-top: 22px; }
+@media (min-width: 820px) { .two { grid-template-columns: 1fr 1fr; gap: 28px; } }
+@media (min-width: 820px) { .jumps text { font-size: 18px; } }
+.panel { border: 4px solid var(--ink); background: #fff; padding: 18px; }
+.panel > :last-child { margin-bottom: 0; }
+
+/* the key hold */
+.hold { display: flex; gap: 16px; align-items: center; }
+.hold svg { flex: none; width: 84px; height: 84px; }
+ul.ticks { padding: 0; margin: 12px 0 0; list-style: none; }
+ul.ticks li { padding: 9px 0 9px 30px; border-top: 2px solid rgba(27, 42, 73, .15); position: relative; }
+ul.ticks li::before { content: ""; position: absolute; left: 4px; top: 15px; width: 14px; height: 14px; background: var(--green); border: 2px solid var(--ink); }
+
+/* game title spread */
+.gtitle { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 18px; }
+.gtitle h1 { font-size: clamp(52px, 12vw, 92px); }
+.gtitle h1 em { font-style: normal; color: var(--tab); -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; }
+.facts { display: flex; gap: 8px; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; }
+.facts li { border: 3px solid var(--ink); background: #fff; padding: 5px 10px; font-weight: 700; font-size: 15px; }
+
+/* the flipbook. Without script, or with reduced motion, it is a numbered grid of the same frames. */
+.frames { list-style: none; margin: 24px 0 0; padding: 0; counter-reset: f; display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
+.frames li { counter-increment: f; }
+.frames figure { margin: 0; border: 4px solid var(--ink); background: #fff; height: 100%; }
+.frames img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-bottom: 4px solid var(--ink); }
+.frames figcaption { padding: 10px 12px 12px; }
+.frames figcaption b { display: block; font-family: var(--display); font-weight: 400; font-size: 21px; line-height: 1.1; margin-bottom: 4px; }
+.frames figcaption b::before { content: counter(f) ". "; }
+.frames figcaption span { font-size: 15px; }
+.flip .meter { display: none; }
+
+.flip.on { position: relative; height: calc(var(--n) * 48vh + 70vh); margin-top: 24px; }
+.flip.on .stage { position: sticky; top: max(12px, calc(50vh - var(--stage-h, 420px) / 2)); }
+.flip.on .frames { display: grid; grid-template-columns: 1fr; margin: 0; }
+.flip.on .frames li { grid-area: 1 / 1; visibility: hidden; opacity: 0; transition: opacity .15s, visibility 0s .15s; }
+.flip.on .frames li.now { visibility: visible; opacity: 1; transition: opacity .15s; }
+.flip.on figure { display: grid; gap: 14px; border: 0; background: none; }
+.flip.on .frames img { border: 4px solid var(--ink); background: var(--deep); box-shadow: 6px 6px 0 var(--ink); transform: rotate(-1.2deg) scale(.98); transition: transform .25s; }
+.flip.on .frames li.now img { transform: none; }
+.flip.on figcaption { padding: 0; }
+.flip.on figcaption b { font-size: clamp(26px, 4vw, 44px); margin: 0 0 6px; }
+.flip.on figcaption span { font-size: 17px; }
+.flip.on .meter { display: flex; align-items: center; gap: 10px; margin-top: 14px; font: 700 13px var(--body); letter-spacing: .1em; text-transform: uppercase; }
+.flip.on .meter i { flex: 1; height: 10px; border: 2px solid var(--ink); background: #fff; }
+.flip.on .meter i.on { background: var(--ink); }
+.flip.on .meter .count { flex: none; }
+@media (min-width: 820px) {
+  .flip.on figure { grid-template-columns: 1.7fr 1fr; gap: 28px; align-items: center; }
+  .flip.on figcaption span { font-size: 18px; }
+}
+
+/* plates: real captures or diagrams with numbered callouts */
+.plate { margin: 28px 0 0; background: #fff; border: 4px solid var(--ink); padding: 14px; box-shadow: 5px 5px 0 var(--ink); }
+.plate svg { display: block; width: 100%; height: auto; }
+.plate figcaption {
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; margin-top: 12px; padding-top: 10px;
+  border-top: 3px dashed var(--ink); font: 700 13px var(--body); letter-spacing: .08em; text-transform: uppercase;
+}
+.callouts .lead line { stroke: var(--ink); stroke-width: 5; }
+.callouts .pt { fill: var(--ink); }
+.callouts .mk circle { fill: var(--yellow); stroke: var(--ink); stroke-width: 6; }
+.callouts .mk text { font: 400 38px var(--display); fill: var(--ink); }
+.pgrid { display: grid; gap: 18px; align-items: center; }
+@media (min-width: 820px) { .pgrid { grid-template-columns: 1.7fr 1fr; gap: 24px; } }
+ol.key { margin: 0; padding: 0; list-style: none; counter-reset: k; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
+@media (min-width: 820px) { ol.key { grid-template-columns: 1fr; } }
+ol.key li { counter-increment: k; display: flex; gap: 10px; align-items: center; font-weight: 700; font-size: 16px; }
+ol.key li::before { content: counter(k); flex: none; width: 30px; height: 30px; display: grid; place-items: center; background: var(--yellow); border: 3px solid var(--ink); border-radius: 50%; font: 400 16px var(--display); }
+
+/* character cards */
+.chars { display: grid; gap: 16px; grid-template-columns: 1fr 1fr; margin-top: 18px; }
+@media (min-width: 1000px) { .chars { grid-template-columns: repeat(4, 1fr); gap: 20px; } }
+.char { border: 4px solid var(--ink); background: #fff; box-shadow: 5px 5px 0 var(--ink); }
+.char .pic { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; background: var(--deep); border-bottom: 4px solid var(--ink); }
+@media (max-width: 480px) { .char h3 { font-size: 21px; } .char p { font-size: 14.5px; } }
+.plate.narrow { max-width: 760px; margin-inline: auto; }
+.char h3 { padding: 10px 12px 0; }
+.char p { padding: 0 12px 12px; margin: 0; font-size: 15.5px; }
+.char .tag { display: inline-block; margin: 0 12px 10px; border: 3px solid var(--ink); background: var(--c, var(--yellow)); padding: 2px 8px; font-weight: 700; font-size: 13px; }
+
+/* controller diagrams */
+.pads { display: grid; gap: 18px; margin-top: 18px; }
+@media (min-width: 900px) { .pads { grid-template-columns: repeat(3, 1fr); } }
+.pad { margin: 0; border: 4px solid var(--ink); background: #fff; padding: 14px; }
+.pad h3 { font-size: 24px; }
+.pad svg { display: block; width: 100%; height: auto; margin-block: 6px 10px; }
+.pad dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; margin: 0; font-size: 15.5px; }
+.pad dt { font-weight: 700; background: var(--yellow); border: 2px solid var(--ink); padding: 0 6px; text-align: center; align-self: start; }
+.pad dd { margin: 0; }
+.pad figcaption { margin-top: 10px; font: 700 12px var(--body); letter-spacing: .08em; text-transform: uppercase; }
+
+/* settings tables (checked against the code by release/check-docs.mjs) */
+details.settings { margin-top: 18px; border: 4px solid var(--ink); background: #fff; }
+details.settings summary { cursor: pointer; padding: 14px 16px; font-family: var(--display); font-size: 21px; list-style-position: inside; }
+details.settings[open] summary { border-bottom: 4px solid var(--ink); }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 15.5px; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 2px solid rgba(27, 42, 73, .15); }
+th { font-weight: 700; background: var(--sheet); }
+td code, th code { font-size: 13px; }
+td.v { font-weight: 700; white-space: nowrap; }
+@media (max-width: 640px) {
+  table.settings thead { display: none; }
+  table.settings tr { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 10px 12px; border-bottom: 2px solid rgba(27, 42, 73, .15); }
+  table.settings td { padding: 0; border: 0; }
+  table.settings td:nth-child(1) { grid-column: 1; }
+  table.settings td:nth-child(2) { grid-column: 2; grid-row: 1; }
+  table.settings td:nth-child(3) { grid-column: 1 / -1; }
+  table.settings td:nth-child(4) { grid-column: 1 / -1; font-size: 13px; opacity: .8; }
+}
+
+/* end of a game page: next game and play */
+.next { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .card, .card:nth-child(n), .boxart { transform: none; }
+  .btn, .card { transition: none; }
+}
+@media print {
+  body { background: #fff; }
+  .strip nav, .btns { display: none; }
+  .page { box-shadow: none; break-inside: avoid-page; }
+}
+
+/* A row of drawn badges with real text labels (Block Kart's power-ups), so the labels stay readable at 390 wide. */
+.pus { list-style: none; margin: 0; padding: 4px 0 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; text-align: center; }
+@media (max-width: 480px) { .pus { grid-template-columns: repeat(3, 1fr); row-gap: 16px; } }
+.pus svg { display: block; width: 100%; max-width: 96px; height: auto; margin: 0 auto 6px; }
+.pus b { display: block; font: 400 21px var(--display); }
+.pus span { font-size: 14px; font-weight: 700; opacity: .75; text-transform: uppercase; letter-spacing: .04em; }

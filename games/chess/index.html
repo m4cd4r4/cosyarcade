@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Chess</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<a id="home" class="chip round" href="../../index.html" aria-label="Home">
+  <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M3 12 12 4l9 8v8a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="#ffd23f" stroke="#5a2d0c" stroke-width="2" stroke-linejoin="round"/></svg>
+</a>
+
+<!-- Two players: the grown-up picks what it starts with, one of the eight Full game set-ups (its two rows,
+     drawn). Before the level picker in the page, so the pad's menu finds it first while it is open. -->
+<section id="screen-pair" class="overlay pair hidden">
+  <div id="setups" class="setups"></div>
+  <button id="pair-back" class="chip round" type="button" aria-label="Levels">
+    <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><g fill="#ffd23f" stroke="#5a2d0c" stroke-width="1.8"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></g></svg>
+  </button>
+</section>
+
+<!-- Level picker: one card per piece, its levels as numbered buttons with the stars earned. -->
+<section id="screen-levels" class="screen">
+  <div id="worlds" class="worlds"></div>
+</section>
+
+<!-- In a level: back to the levels and start again. Not a section.screen, so the pad drives the board cursor. -->
+<div id="play-ui" class="hidden">
+  <button id="to-levels" class="chip round" type="button" aria-label="Levels">
+    <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><g fill="#ffd23f" stroke="#5a2d0c" stroke-width="1.8"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></g></svg>
+  </button>
+  <button id="again" class="chip round" type="button" aria-label="Start again">
+    <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.05-4.95" fill="none" stroke="#5a2d0c" stroke-width="3" stroke-linecap="round"/><path d="M14 4h5v5" fill="none" stroke="#5a2d0c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <!-- Pawn race only: take back your move and the cat's reply. -->
+  <button id="undo" class="chip round hidden" type="button" aria-label="Undo">
+    <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M9 7H15a5 5 0 0 1 0 10H8" fill="none" stroke="#5a2d0c" stroke-width="3" stroke-linecap="round"/><path d="M12 3 8 7l4 4" fill="none" stroke="#5a2d0c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <!-- Full game only: your cat shows a good move. -->
+  <button id="hint" class="chip round hidden" type="button" aria-label="Hint">
+    <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M12 3a6 6 0 0 0-3.600 10.800c.600.500 1 1.200 1 2V17h5.200v-1.200c0-.800.400-1.500 1-2A6 6 0 0 0 12 3z" fill="#ffd23f" stroke="#5a2d0c" stroke-width="2" stroke-linejoin="round"/><path d="M9.800 20.500h4.400" stroke="#5a2d0c" stroke-width="2.400" stroke-linecap="round"/></svg>
+  </button>
+</div>
+
+<!-- A pawn on the far side in Snack time: pick what it becomes. Queen first. -->
+<section id="screen-promo" class="overlay promo hidden">
+  <div class="row">
+    <button class="big-btn piece-btn" type="button" data-promo="q" aria-label="Queen" data-pad-primary><canvas width="200" height="200"></canvas></button>
+    <button class="big-btn piece-btn" type="button" data-promo="r" aria-label="Rook"><canvas width="200" height="200"></canvas></button>
+    <button class="big-btn piece-btn" type="button" data-promo="b" aria-label="Bishop"><canvas width="200" height="200"></canvas></button>
+    <button class="big-btn piece-btn" type="button" data-promo="n" aria-label="Knight"><canvas width="200" height="200"></canvas></button>
+  </div>
+</section>
+
+<!-- Results: 1-3 stars, then next, again, levels. -->
+<section id="screen-done" class="overlay done hidden">
+  <div id="done-stars" class="done-stars"><span>⭐</span><span>⭐</span><span>⭐</span></div>
+  <div class="row">
+    <button id="done-levels" class="big-btn" type="button" aria-label="Levels">
+      <svg viewBox="0 0 24 24" width="54" height="54" aria-hidden="true"><g fill="#ffd23f" stroke="#5a2d0c" stroke-width="1.8"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></g></svg>
+    </button>
+    <button id="done-again" class="big-btn" type="button" aria-label="Start again">
+      <svg viewBox="0 0 24 24" width="56" height="56" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.05-4.95" fill="none" stroke="#5a2d0c" stroke-width="3" stroke-linecap="round"/><path d="M14 4h5v5" fill="none" stroke="#5a2d0c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button id="done-next" class="big-btn go" type="button" aria-label="Next">
+      <svg viewBox="0 0 100 100" width="60" height="60" aria-hidden="true"><path d="M34 22 L80 50 L34 78 Z" fill="#fff" stroke="#5a2d0c" stroke-width="7" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+</section>
+
+<script type="module" src="game.js"></script>
+</body>
+</html>

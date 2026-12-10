@@ -1,0 +1,7 @@
+Bluebonnet (looped)
+Author: Kistol
+Source: https://opengameart.org/content/bluebonnet
+Licence: CC0 1.0 Universal (public domain dedication): https://creativecommons.org/publicdomain/zero/1.0/
+Downloaded: 2026-12-09. The licence was read on the page itself, where CC0 is the only licence listed.
+Original file: bluebonnet_in_b_major_looped_0.ogg, 2866885 bytes, sha256 208c4afe3086598f30e6e56b63e332221d5b27c44fba104a33fac6012fa265be (not kept in this repo).
+Changed here by scripts/music-ship.mjs: re-encoded to bluebonnet.ogg (Vorbis, about 96 kbps) and bluebonnet.m4a (AAC 96k), 44.1 kHz stereo, tags removed; level +2 dB; a 3 s fade-out on the last 3 s of 108.6 s, so it does not stop mid-note.

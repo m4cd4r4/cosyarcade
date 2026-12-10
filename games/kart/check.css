@@ -1,0 +1,42 @@
+/* Block Kart laptop check (?check=1, laptop-check.js): a page for a parent. Plain and large. */
+.chk-ov {
+  position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
+  background: rgba(10, 16, 32, 0.72); padding: 16px;
+}
+.chk-ov.hidden, .chk-bar.hidden { display: none; }
+.chk-card {
+  background: #fff; color: #1a1a1a; font-family: Arial, sans-serif; font-size: 20px; line-height: 1.5;
+  max-width: 720px; width: 100%; max-height: calc(100vh - 32px); overflow: auto; border-radius: 12px; padding: 32px 36px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+}
+.chk-card.chk-wide { max-width: 1040px; }
+.chk-card h1 { font-size: 34px; margin: 0 0 16px; line-height: 1.2; }
+.chk-card p { margin: 0 0 14px; }
+.chk-small { font-size: 17px; color: #555; }
+.chk-go, .chk-again {
+  font: bold 24px Arial, sans-serif; min-height: 64px; padding: 0 32px; border-radius: 10px; cursor: pointer;
+  border: 2px solid #1a1a1a; margin-top: 8px;
+}
+.chk-go { background: #1a1a1a; color: #fff; }
+.chk-again { background: #fff; color: #1a1a1a; }
+.chk-go:focus-visible, .chk-again:focus-visible { outline: 4px solid #3a86ff; outline-offset: 3px; }
+.chk-row { display: flex; gap: 16px; flex-wrap: wrap; margin: 8px 0 4px; }
+.chk-answers { margin: 0 0 20px; padding-left: 24px; }
+.chk-answers li { margin-bottom: 8px; }
+.chk-table { border-collapse: collapse; width: 100%; font-size: 17px; margin-bottom: 14px; }
+.chk-table th, .chk-table td { text-align: left; padding: 6px 10px; border-bottom: 1px solid #ccc; }
+.chk-table th { border-bottom: 2px solid #1a1a1a; vertical-align: bottom; }
+.chk-table td:nth-child(n+3), .chk-table th:nth-child(n+3) { text-align: right; }
+.chk-today td { font-weight: bold; }
+.chk-status { min-height: 1.5em; font-weight: bold; margin: 8px 0; }
+.chk-text {
+  width: 100%; box-sizing: border-box; font: 14px/1.4 Consolas, "Courier New", monospace; color: #1a1a1a;
+  border: 1px solid #ccc; border-radius: 6px; padding: 10px; white-space: pre; overflow: auto;
+}
+.chk-bar {
+  position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 50; background: #fff; color: #1a1a1a;
+  font: bold 20px Arial, sans-serif; padding: 10px 20px; border-radius: 10px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+  display: flex; flex-direction: column; gap: 8px; max-width: calc(100vw - 32px);
+}
+.chk-bar b { display: block; height: 8px; background: #ddd; border-radius: 4px; overflow: hidden; }
+.chk-bar i { display: block; height: 100%; width: 0; background: #1a1a1a; }

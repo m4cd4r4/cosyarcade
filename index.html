@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; form-action 'none'">
+<title>Cosy Arcade</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="home-poster.css">
+<script type="module" src="home.js"></script>
+<script type="module" src="home-poster.js"></script>
+</head>
+<body>
+
+<!-- The home Start screen (R2f, 2026-12-05): the picture (2D, and the cats in 3D on a canvas home-start.js adds) behind everything, then Start and the title,
+     then the child's strip (home.js). Start opens the Games page (home-montage.html), which holds the game tiles. -->
+<canvas id="world" aria-hidden="true"></canvas>
+
+<main id="home-menu">
+<section id="poster" class="poster">
+  <a id="start" class="start" href="home-montage.html" data-pad-primary aria-label="Play">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M36 24 L78 50 L36 76 Z"/></svg>
+  </a>
+  <h1 class="poster-title" aria-label="Cosy Arcade">
+    <span class="row"></span>
+    <span class="row big"></span>
+  </h1>
+</section>
+
+<!-- The child's own strip over the poster: switch player, name and stars on the left; sound, time left and the
+     grown-ups' key on the right; and the buttons for the cats' room, stickers and colours. -->
+<section id="hub" class="hud" hidden>
+  <header class="hub-top">
+    <button id="switch" type="button" class="switch-btn" aria-label="Switch player"><span aria-hidden="true">👥</span><span class="lbl">Players</span></button>
+    <div id="me" class="me"><span id="me-dot" class="dot"></span><span id="me-name"></span></div>
+    <span class="chip" aria-label="Stars">⭐ <b id="me-stars">0</b></span>
+    <!-- the right-hand group, as in every game's top bar: sound (home.js adds it), time left when the clock is on, key -->
+    <div id="hub-right" class="hub-right">
+      <span id="me-time" class="chip" aria-label="Time left">⏰ <b id="me-mins">0</b></span>
+      <button id="parent" type="button" class="round key-hold" aria-label="Grown-ups: hold for 3 seconds"><img class="om" src="assets/third_party/openmoji/1F511.svg" alt=""></button>
+    </div>
+  </header>
+  <div class="hub-bottom">
+    <button id="open-cats" type="button" class="pill-btn cat-btn" aria-label="Cats"><canvas id="host" width="128" height="128"></canvas></button>
+    <button id="open-stickers" type="button" class="pill-btn" aria-label="Stickers"><img class="om" src="assets/third_party/openmoji/1F4D2.svg" alt=""> <span id="sticker-count">0</span></button>
+    <button id="open-colours" type="button" class="pill-btn" aria-label="Colours"><img class="om" src="assets/third_party/openmoji/1F3A8.svg" alt=""></button>
+  </div>
+</section>
+</main>
+
+<!-- Who's playing? Shown once each time the kiosk opens, and from the switch button. -->
+<section id="who" class="overlay who" hidden>
+  <h1>Cosy Arcade</h1>
+  <div id="who-cards" class="who-cards"></div>
+</section>
+
+<!-- Overlays (prepended order matters: the pad navigates the first one that is open). -->
+<section id="locked" class="overlay" hidden>
+  <div class="big"><img class="om" src="assets/third_party/openmoji/1F319.svg" alt=""></div>
+  <p class="title">All done!</p>
+  <div class="row">
+    <button id="locked-parent" type="button" class="round xl key-hold" aria-label="Grown-ups: hold for 3 seconds" data-pad-primary><img class="om" src="assets/third_party/openmoji/1F511.svg" alt=""></button>
+  </div>
+</section>
+
+
+<section id="setup" class="overlay setup" hidden></section>
+
+<section id="panel" class="overlay panel" hidden>
+  <h2>Grown-ups</h2>
+  <div id="panel-rows" class="panel-rows"></div>
+  <div class="row">
+    <button id="panel-add" type="button" class="text-btn add" hidden>+ Add player</button>
+    <button id="panel-switch" type="button" class="switch-btn" aria-label="Switch player"><span aria-hidden="true">👥</span><span class="lbl">Players</span></button>
+    <button id="panel-done" type="button" class="text-btn" data-pad-primary>Done</button>
+  </div>
+</section>
+
+<section id="stickers" class="overlay" hidden>
+  <p class="title"><img class="om" src="assets/third_party/openmoji/1F4D2.svg" alt=""></p>
+  <div id="shelf" class="shelf"></div>
+  <button id="stickers-close" type="button" class="round" aria-label="Close" data-pad-primary>✖</button>
+</section>
+
+<section id="cats" class="overlay cats-room" hidden>
+  <div id="cat-room" class="cat-room"></div>
+  <button id="cats-close" type="button" class="round" aria-label="Close" data-pad-primary>✔</button>
+</section>
+
+<section id="colours" class="overlay" hidden>
+  <p class="title"><img class="om" src="assets/third_party/openmoji/1F3A8.svg" alt=""></p>
+  <div id="swatches" class="swatches"></div>
+  <button id="colours-close" type="button" class="round" aria-label="Close" data-pad-primary>✔</button>
+</section>
+
+</body>
+</html>

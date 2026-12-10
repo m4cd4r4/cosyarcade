@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Sky Hop</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<a id="home" class="chip" href="../../index.html" aria-label="Home">
+  <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M3 12 12 4l9 8v8a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="#ffd23f" stroke="#5a2d0c" stroke-width="2" stroke-linejoin="round"/></svg>
+  <span>Home</span>
+</a>
+
+<section id="screen-start" class="screen">
+  <h1 class="title"><span>S</span><span>k</span><span>y</span> <span>H</span><span>o</span><span>p</span></h1>
+  <p class="sub">Pick your hero!</p>
+  <div class="heroes">
+    <button class="hero-btn" id="pick-batman" type="button" data-hero="batman">
+      <canvas width="240" height="240" id="portrait-batman"></canvas>
+      <b>Batman</b><i>Double jump!</i>
+    </button>
+    <button class="hero-btn" id="pick-roxy" type="button" data-hero="roxy">
+      <canvas width="240" height="240" id="portrait-roxy"></canvas>
+      <b>Roxy</b><i>Hold jump: float!</i>
+    </button>
+  </div>
+</section>
+
+<!-- World map: drawn on the canvas; this layer takes taps and holds the hero button. A div, not a
+     section.screen, so the gamepad drives the map itself instead of focusing menu buttons. -->
+<div id="screen-map" class="map-ui hidden">
+  <div class="map-bar">
+    <button id="change-hero" class="btn ghost" type="button">Change hero</button>
+  </div>
+</div>
+
+<!-- level name sign (polish round): shows the level's name while the camera peeks ahead; any press skips it -->
+<div id="sign" class="sign hidden" aria-live="polite"><span id="sign-name"></span></div>
+
+<section id="screen-card" class="screen hidden">
+  <div class="card">
+    <h2 id="card-title">Hooray!</h2>
+    <p id="card-sub" class="card-sub">Level done!</p>
+    <div class="score"><canvas id="card-icon" width="96" height="96"></canvas><span id="card-count">0 / 0</span></div>
+    <canvas id="card-stars" width="252" height="84" aria-label="stars"></canvas>
+    <canvas id="card-gold" width="252" height="84" aria-label="gold coins"></canvas>
+    <div id="card-trophy" class="card-trophy hidden"><canvas id="card-trophy-art" width="150" height="160" aria-hidden="true"></canvas><b id="card-trophy-name"></b></div>
+    <button id="card-next" class="btn big" type="button" data-pad-primary>Next!</button>
+    <button id="card-levels" class="btn ghost" type="button">Map</button>
+  </div>
+</section>
+
+<div id="banner" class="banner hidden"></div>
+
+<div id="touch" class="touch hidden">
+  <div class="dpad">
+    <button id="t-left" class="tbtn" type="button" aria-label="Left"><svg viewBox="0 0 24 24" width="44" height="44"><path d="M15 4 7 12l8 8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button id="t-down" class="tbtn hidden" type="button" aria-label="Down"><svg viewBox="0 0 24 24" width="44" height="44"><path d="M4 9l8 8 8-8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button id="t-right" class="tbtn" type="button" aria-label="Right"><svg viewBox="0 0 24 24" width="44" height="44"><path d="M9 4l8 8-8 8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+  <div class="acts">
+  <button id="t-throw" class="tbtn throw hidden" type="button" aria-label="Throw"><svg class="ic-chips" viewBox="0 0 24 28" width="40" height="46"><path d="M7 10 6 2M10 10 10 1M13 10 14 2M16 10 18 3" stroke="#f2c230" stroke-width="3" stroke-linecap="round"/><path d="M4 10h16l-2 16H6z" fill="#fff" stroke="#8a2b22" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 10h2.5l-.5 16H8.5zM13.5 10H16l-1 16h-1.5z" fill="#e2574c"/></svg><svg class="ic-boom" viewBox="0 0 32 24" width="50" height="38"><path d="M4 19Q12 4 16 3Q20 4 28 19" fill="none" stroke="#5a3216" stroke-width="7" stroke-linecap="round"/><path d="M4 19Q12 4 16 3Q20 4 28 19" fill="none" stroke="#e0a868" stroke-width="4" stroke-linecap="round"/></svg></button>
+  <button id="t-jump" class="tbtn jump" type="button" aria-label="Jump"><svg viewBox="0 0 24 24" width="54" height="54"><path d="M4 15l8-8 8 8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Jump</span></button>
+  </div>
+</div>
+
+<script type="module" src="game.js"></script>
+</body>
+</html>

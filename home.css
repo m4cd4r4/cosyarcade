@@ -1,0 +1,200 @@
+:root { --bg: #1b2a4a; --ink: #fff; --me: #ffd400; }
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  background: radial-gradient(circle at 50% 0%, #2f4f8f, var(--bg) 70%) fixed;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: "Trebuchet MS", Arial, sans-serif;
+  -webkit-user-select: none; user-select: none;
+}
+[hidden] { display: none !important; }
+button { font-family: inherit; cursor: pointer; }
+h1 { text-align: center; font-size: 48px; margin: 16px 0 36px; letter-spacing: 1px; }
+
+/* who's playing */
+.who-cards { display: flex; flex-wrap: wrap; gap: 36px; justify-content: center; }
+.who-card {
+  width: 300px; height: 340px; border: 0; border-radius: 36px; background: var(--c); color: #fff;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+  box-shadow: 0 12px 0 rgba(0,0,0,.25);
+}
+.who-card:active { transform: translateY(6px); box-shadow: 0 6px 0 rgba(0,0,0,.25); }
+.who-card .face {
+  width: 170px; height: 170px; border-radius: 50%; background: rgba(255,255,255,.95); color: var(--c);
+  display: flex; align-items: center; justify-content: center; font-size: 110px; font-weight: bold;
+}
+.who-card .face-cat { width: 150px; height: 150px; display: block; } /* the child's cat (home.js drawWho) */
+.who-name { font-size: 44px; font-weight: bold; text-shadow: 0 3px 0 rgba(0,0,0,.25); }
+
+/* the child's strip, over the poster (index.html): switch and name and chips top, the three buttons bottom left, clear
+   of the poster's Start and title. Only the controls take the pointer; the rest is the poster. */
+#home-menu { position: fixed; inset: 0; pointer-events: none; }
+.hud { position: absolute; inset: 0; pointer-events: none; }
+.hud button, .hud .chip { pointer-events: auto; }
+.hud .hub-top { position: absolute; top: 12px; left: 14px; right: 14px; margin: 0; gap: 10px; }
+.hud .me { font-size: 30px; text-shadow: 0 3px 0 rgba(0,0,0,.35); }
+.hud .dot { width: 30px; height: 30px; border-width: 3px; }
+.hud .chip { height: 52px; padding: 0 14px; font-size: 26px; border-width: 3px; }
+.hud .round { width: 64px; height: 64px; font-size: 30px; }
+.hud .me { flex: 0 1 auto; min-width: 0; }
+.hud .hub-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.hud .switch-btn, #panel-switch { /* the panel's Switch player wears the same "Players" label as the home one (UX audit 2026-12-06, finding 7) */
+  height: 64px; display: flex; align-items: center; gap: 6px; padding: 0 16px 0 12px; border-radius: 32px; border: 0;
+  background: #fff; color: #1b2a49; font: inherit; font-size: 30px; box-shadow: 0 5px 0 rgba(0,0,0,.3); flex: none; cursor: pointer;
+}
+.hud .switch-btn .lbl, #panel-switch .lbl { font-size: 20px; font-weight: bold; }
+.hud .hub-bottom { position: absolute; left: 14px; bottom: 12px; margin: 0; gap: 12px; }
+.hud .pill-btn { height: 64px; min-width: 84px; padding: 0 18px; border-width: 4px; font-size: 32px; }
+.hud .cat-btn { padding: 0 10px; }
+.hud .cat-btn canvas { width: 50px; height: 50px; }
+.overlay.who { background: radial-gradient(circle at 50% 0%, #2f4f8f, var(--bg) 70%); }
+
+/* hub (shared by the strip) */
+.hub-top { display: flex; align-items: center; gap: 14px; margin: 4px 0 26px; }
+.me { flex: 1; display: flex; align-items: center; gap: 14px; font-size: 44px; font-weight: bold; }
+.dot { width: 40px; height: 40px; border-radius: 50%; background: var(--me); border: 4px solid #fff; flex: none; }
+.chips { display: flex; gap: 10px; }
+.chip {
+  height: 64px; padding: 0 20px; border-radius: 32px; background: rgba(0,0,0,.28); font-size: 30px;
+  display: flex; align-items: center; gap: 8px; border: 4px solid var(--me);
+}
+.chip.warn { background: #e8590c; }
+.round {
+  width: 72px; height: 72px; border-radius: 50%; border: 0; background: #fff; color: #1b2a49;
+  font-size: 36px; box-shadow: 0 5px 0 rgba(0,0,0,.3); flex: none;
+}
+.round.xl { width: 130px; height: 130px; font-size: 66px; }
+.hub-bottom { display: flex; gap: 20px; justify-content: center; margin-top: 30px; }
+.pill-btn {
+  height: 84px; min-width: 120px; padding: 0 30px; border-radius: 42px; border: 5px solid var(--me);
+  background: #fff; color: #1b2a49; font-size: 42px; font-weight: bold; box-shadow: 0 6px 0 rgba(0,0,0,.3);
+}
+
+/* overlays */
+.overlay {
+  position: fixed; inset: 0; z-index: 10; overflow: auto;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+  background: #141c38; padding: 20px 16px; text-align: center;
+}
+.overlay .big { font-size: 130px; line-height: 1; }
+.overlay .title { font-size: 52px; font-weight: bold; margin: 0; }
+.overlay .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 28px; } /* wraps on a phone: the grown-ups' Add player, switch and Done are wider than 390 */
+
+/* the grown-ups' key: held for 3 seconds (home.js); a ring fills only once a hold has gone on a moment */
+.key-hold { touch-action: none; -webkit-touch-callout: none; }
+.key-hold.holding { background: conic-gradient(#2fbf71 calc(var(--hold, 0) * 360deg), #fff 0); }
+
+.panel { justify-content: flex-start; }
+.panel h2 { font-size: 36px; margin: 8px 0 0; }
+.panel-rows { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 900px; }
+.prow { background: rgba(255,255,255,.08); border-left: 10px solid var(--c); border-radius: 18px; padding: 16px 18px; display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; font-size: 22px; text-align: left; }
+.prow .dot { width: 28px; height: 28px; background: var(--c); }
+.pcol { display: flex; align-items: center; gap: 10px; }
+.name-in { width: 200px; height: 52px; font-size: 24px; border-radius: 12px; border: 2px solid #fff; padding: 0 12px; font-family: inherit; }
+.muted { opacity: .8; }
+.daily { min-width: 84px; text-align: center; }
+.mini { height: 52px; min-width: 52px; border-radius: 14px; border: 0; background: #fff; color: #1b2a49; font-size: 26px; font-weight: bold; }
+.mini.wide { padding: 0 14px; font-size: 20px; }
+/* a child's game settings in the panel (panel.js): a label and a row of choices, the current one filled */
+.pgames { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 10px 24px; padding-top: 12px; border-top: 2px solid rgba(255,255,255,.12); }
+.pset { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.pset-name { margin-right: 4px; font-size: 20px; }
+.seg { height: 48px; min-width: 64px; padding: 0 14px; border-radius: 14px; border: 3px solid rgba(255,255,255,.6); background: transparent; color: #fff; font-size: 19px; font-weight: bold; }
+.seg.on { background: #fff; color: #1b2a49; border-color: #fff; }
+/* UX audit 2026-12-06, finding 7: a tick on the chosen option, so 'filled' is not the only sign of which is on */
+.seg.on::before { content: '✓'; margin-right: 6px; }
+.pset-hint { font-size: 17px; opacity: .85; }
+.text-btn { height: 64px; padding: 0 40px; border-radius: 32px; border: 0; background: #2fbf71; color: #fff; font-size: 28px; font-weight: bold; }
+
+.shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 16px; width: 100%; max-width: 760px; }
+.sticker { aspect-ratio: 1; border-radius: 24px; background: rgba(255,255,255,.1); border: 4px dashed rgba(255,255,255,.35); display: flex; align-items: center; justify-content: center; font-size: 64px; }
+.sticker span { filter: grayscale(1) brightness(.35); opacity: .45; }
+.sticker.got { background: #fff; border: 4px solid var(--me); box-shadow: 0 5px 0 rgba(0,0,0,.3); }
+.sticker.got span { filter: none; opacity: 1; }
+
+.swatches { display: grid; grid-template-columns: repeat(4, 110px); gap: 20px; }
+.swatch { height: 110px; border-radius: 50%; border: 6px solid rgba(255,255,255,.3); }
+.swatch.on { border: 10px solid #fff; }
+
+@media (max-width: 700px) {
+  .hub-top { flex-wrap: wrap; }
+  .me { font-size: 32px; }
+  .swatches { grid-template-columns: repeat(4, 70px); }
+  .swatch { height: 70px; }
+  /* a phone: each game setting's label sits above its choices, so a choice never wraps alone */
+  .pset-name { flex-basis: 100%; }
+}
+
+/* cats: the child's cat on the hub button, and the cats' room */
+.cat-btn { padding: 0 14px; display: flex; align-items: center; justify-content: center; }
+.cat-btn canvas { width: 74px; height: 74px; }
+.cats-room { background: radial-gradient(circle at 50% 110%, #6b4a8f 0%, #2a2552 55%, #141c38 100%); }
+.cat-room { display: flex; gap: clamp(20px, 5vw, 60px); flex-wrap: wrap; justify-content: center; }
+.cat-card { position: relative; width: clamp(240px, 32vw, 340px); aspect-ratio: 1; border-radius: 40px; border: 8px solid rgba(255,255,255,.25); background: #ffe9c7; box-shadow: 0 8px 0 rgba(0,0,0,.35); padding: 0; cursor: pointer; }
+.cat-card.on { border-color: var(--me); box-shadow: 0 0 0 6px #fff, 0 8px 0 rgba(0,0,0,.35); }
+.cat-card canvas { width: 100%; height: 100%; display: block; border-radius: 32px; }
+.cat-card .crown { position: absolute; top: -34px; left: 50%; transform: translateX(-50%); font-size: 56px; }
+.cat-card:not(.on) .crown { display: none; }
+
+/* grown-ups' panel: a name is text now; the Edit button opens the setup form */
+b.name-in { width: auto; height: auto; border: 0; padding: 0; font-size: 28px; }
+.text-btn.add { background: #2f9bff; }
+
+/* parent setup: first-run wizard and the add/edit form (parent-facing, so it reads like a form) */
+.setup { justify-content: flex-start; gap: 18px; padding-top: 28px; padding-bottom: 36px; }
+.setup .title { font-size: 46px; }
+.setup .lede { max-width: 640px; margin: 0; font-size: 22px; line-height: 1.4; opacity: .9; }
+.setup .step { font-size: 30px; font-weight: bold; margin: 0; }
+.f-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.f-row.big { gap: 22px; justify-content: center; margin-top: 10px; }
+.f-count { width: 120px; height: 120px; border-radius: 28px; border: 6px solid rgba(255,255,255,.3); background: #fff; color: #1b2a49; font-size: 64px; font-weight: bold; box-shadow: 0 6px 0 rgba(0,0,0,.3); }
+/* the welcome screen (home-polish, 2026-12-07): one big Start, a smaller Set up players, small print */
+.setup.is-welcome { justify-content: center; gap: 28px; }
+.f-welcome { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.f-welcome .f-hint { margin: 0 0 22px; max-width: 520px; font-size: 18px; line-height: 1.4; }
+.f-go.f-play { height: 128px; min-width: 380px; padding: 0 64px 0 52px; border-radius: 64px; font-size: 60px; display: inline-flex; align-items: center; justify-content: center; gap: 22px; box-shadow: 0 8px 0 #1f8f52, 0 14px 24px rgba(0,0,0,.35); }
+.f-go.f-play:active { transform: translateY(6px); box-shadow: 0 2px 0 #1f8f52; }
+.f-play-icon { width: 0; height: 0; border-style: solid; border-width: 24px 0 24px 38px; border-color: transparent transparent transparent #fff; }
+.f-go.f-players { height: 72px; font-size: 26px; }
+.f-privacy { margin: 0; max-width: 520px; font-size: 16px; line-height: 1.4; }
+.f-go:focus-visible { outline: 5px solid #ffd400; outline-offset: 5px; }
+.f-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 28px; width: 100%; max-width: 1000px; text-align: left; }
+.f-field { background: rgba(255,255,255,.07); border-radius: 18px; padding: 14px 18px 16px; display: flex; flex-direction: column; gap: 10px; }
+.f-field:nth-child(1), .f-field:nth-child(4) { grid-column: auto; }
+.f-label { font-size: 20px; font-weight: bold; opacity: .85; }
+.f-hint { font-size: 16px; opacity: .7; }
+.f-in { height: 64px; width: 100%; font-size: 28px; font-family: inherit; border-radius: 14px; border: 3px solid #fff; padding: 0 14px; background: #fff; color: #1b2a49; -webkit-user-select: text; user-select: text; }
+.f-in.bad { border-color: #ff4d4d; box-shadow: 0 0 0 4px rgba(255,77,77,.5); }
+.f-btn { min-height: 64px; min-width: 64px; padding: 0 20px; border-radius: 16px; border: 4px solid transparent; background: #fff; color: #1b2a49; font-size: 24px; font-weight: bold; box-shadow: 0 4px 0 rgba(0,0,0,.3); }
+.f-btn.sq { font-size: 34px; padding: 0; }
+.f-btn.on { border-color: #2fbf71; background: #d8f6e5; }
+.f-daily { min-width: 110px; text-align: center; font-size: 30px; }
+.f-colours { gap: 12px; }
+.f-swatch { width: 64px; height: 64px; border-radius: 50%; border: 6px solid rgba(255,255,255,.3); padding: 0; }
+.f-swatch.on { border: 8px solid #fff; box-shadow: 0 0 0 4px #2fbf71; }
+.f-chars { gap: 16px; }
+.f-char { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 150px; padding: 8px 8px 10px; border-radius: 22px; border: 5px solid rgba(255,255,255,.25); background: #ffe9c7; color: #1b2a49; font-size: 22px; font-weight: bold; box-shadow: 0 5px 0 rgba(0,0,0,.3); }
+.f-char canvas { width: 100px; height: 100px; }
+.f-char.on { border-color: #2fbf71; box-shadow: 0 0 0 5px #fff, 0 5px 0 rgba(0,0,0,.3); }
+.f-actions { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; margin-top: 8px; }
+.f-go { height: 72px; padding: 0 44px; border-radius: 36px; border: 0; font-size: 28px; font-weight: bold; box-shadow: 0 5px 0 rgba(0,0,0,.3); }
+.f-go.ok { background: #2fbf71; color: #fff; }
+.f-go.ghost { background: #fff; color: #1b2a49; }
+.f-go.danger { background: #ff4d4d; color: #fff; }
+.f-summary { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 720px; }
+.f-sum { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; justify-content: flex-start; text-align: left; font-size: 24px; background: rgba(255,255,255,.08); border-left: 10px solid var(--c); border-radius: 16px; padding: 14px 18px; }
+.f-sum .dot { width: 28px; height: 28px; background: var(--c); }
+@media (max-width: 760px) {
+  .f-grid { grid-template-columns: 1fr; }
+  .setup .title { font-size: 34px; }
+  .f-row.big { gap: 12px; }
+  .f-count { width: 72px; height: 72px; font-size: 40px; }
+  .f-go { padding: 0 28px; font-size: 24px; }
+  .f-go.f-play { height: 112px; min-width: 280px; padding: 0 48px 0 40px; font-size: 52px; }
+  .f-go.f-players { font-size: 24px; }
+}
+
+/* OpenMoji button pictures (shared/openmoji.js): sized from the button font, never picked up by a press or hold */
+.om { width: 1.75em; height: 1.75em; vertical-align: middle; pointer-events: none; user-select: none; -webkit-user-drag: none; -webkit-touch-callout: none; }
+.overlay .big .om { width: 1.3em; height: 1.3em; }

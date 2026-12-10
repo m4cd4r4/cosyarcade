@@ -1,0 +1,246 @@
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: none; user-select: none; -webkit-user-select: none; }
+body {
+  font-family: "Trebuchet MS", "Arial Rounded MT Bold", Arial, sans-serif;
+  color: #1b2a49;
+  background: linear-gradient(#4aa8ff, #cdeeff);
+}
+canvas#scene, canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+canvas#confetti { pointer-events: none; z-index: 30; }
+.hidden { display: none !important; }
+
+.big-btn {
+  font: inherit; font-weight: 800; font-size: 22px; color: #1b2a49; text-decoration: none;
+  background: #fff; border: 4px solid #1b2a49; border-radius: 18px; padding: 10px 22px;
+  box-shadow: 0 5px 0 #1b2a49; cursor: pointer; min-height: 64px; display: inline-flex; align-items: center; justify-content: center;
+}
+.big-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #1b2a49; }
+.big-btn.alt { background: #ffe066; }
+.big-btn svg { flex: none; margin-right: 8px; } /* the house on every Home button (shared/home-icon.js) */
+.home-btn { position: fixed; top: calc(12px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left)); z-index: 50; min-width: 110px; }
+.huge-btn {
+  font: inherit; font-weight: 900; font-size: 34px; color: #fff; background: #2ecc40; border: 5px solid #1b2a49;
+  border-radius: 26px; padding: 12px 36px; box-shadow: 0 7px 0 #1b2a49; cursor: pointer; min-height: 72px;
+}
+.huge-btn:active { transform: translateY(4px); box-shadow: 0 3px 0 #1b2a49; }
+
+/* HUD */
+#hud { position: fixed; inset: 0; pointer-events: none; z-index: 20; }
+.pill {
+  position: absolute; background: #fff; border: 4px solid #1b2a49; border-radius: 16px; padding: 4px 16px;
+  font-weight: 900; font-size: 30px; box-shadow: 0 4px 0 #1b2a49;
+}
+#lap { top: calc(84px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left)); }
+#place { top: calc(84px + env(safe-area-inset-top)); left: calc(150px + env(safe-area-inset-left)); background: #ffe066; font-size: 36px; }
+.coin-pill { top: calc(140px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left)); display: flex; align-items: center; gap: 10px; }
+.coin-pill.bump { animation: bump .35s ease-out; }
+@keyframes bump { 0% { transform: scale(1); } 40% { transform: scale(1.22); } 100% { transform: scale(1); } }
+.coin-dot { width: 26px; height: 26px; border-radius: 50%; background: #ffc400; border: 3px solid #b88700; display: inline-block; }
+#mini {
+  position: absolute; top: calc(88px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right));
+  width: 120px; height: 120px; background: rgba(255,255,255,.7); border: 4px solid #1b2a49; border-radius: 16px;
+}
+
+/* Boost bar (round 2): fills each lap, coins top it up; a flame dances while it is spent */
+.boostbar { position: absolute; top: calc(196px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left)); display: flex; align-items: center; gap: 6px; }
+.bar-flame { width: 34px; height: 44px; display: block; filter: drop-shadow(0 3px 0 rgba(27,42,73,.6)); transform-origin: 50% 90%; }
+.bar-flame svg { width: 100%; height: 100%; display: block; }
+.boostbar.on .bar-flame { animation: flick .16s ease-in-out infinite alternate; }
+.boostbar.empty .bar-flame { filter: grayscale(1) opacity(.55); }
+@keyframes flick { from { transform: scale(1, 1) rotate(-4deg); } to { transform: scale(1.18, 1.3) rotate(4deg); } }
+.bar-track { width: 150px; height: 28px; background: #fff; border: 4px solid #1b2a49; border-radius: 14px; box-shadow: 0 4px 0 #1b2a49; overflow: hidden; }
+.bar-fill { height: 100%; width: 100%; background: linear-gradient(#ffd21f, #ff8a1f); transition: width .12s linear; }
+.boostbar.on .bar-fill { background: repeating-linear-gradient(-45deg, #ff8a1f 0 10px, #ffd21f 10px 20px); background-size: 28px 28px; animation: streak .3s linear infinite; }
+@keyframes streak { to { background-position: 28px 0; } }
+.boostbar.full .bar-track { animation: barFull .6s ease-out; }
+@keyframes barFull { 0%, 100% { box-shadow: 0 4px 0 #1b2a49; } 30% { box-shadow: 0 0 0 6px #ffd21f, 0 4px 0 #1b2a49; } }
+.plus1 { position: absolute; transform: translate(-50%, -50%); font-size: 38px; font-weight: 900; color: #ffd21f; -webkit-text-stroke: 2px #1b2a49; text-shadow: 0 4px 0 #1b2a49; opacity: 0; pointer-events: none; }
+.plus1.go { animation: plus1 .8s ease-out forwards; }
+@keyframes plus1 { 0% { opacity: 0; transform: translate(-50%, -30%) scale(.6); } 20% { opacity: 1; transform: translate(-50%, -60%) scale(1.15); } 100% { opacity: 0; transform: translate(-50%, -180%) scale(1); } }
+
+.toast {
+  position: fixed; top: 22%; left: 50%; transform: translate(-50%, 0); z-index: 25; pointer-events: none;
+  font-size: 44px; font-weight: 900; color: #fff; -webkit-text-stroke: 2px #1b2a49; text-shadow: 0 5px 0 #1b2a49;
+  opacity: 0; transition: opacity .25s;
+}
+.toast.show { opacity: 1; }
+.count {
+  position: fixed; inset: 0; display: flex; align-items: flex-start; justify-content: center; padding-top: max(236px, 18vh); z-index: 25; pointer-events: none;
+  font-size: min(24vh, 40vw, 190px); line-height: 1; font-weight: 900; color: #fff; -webkit-text-stroke: 5px #1b2a49; text-shadow: 0 10px 0 #1b2a49;
+}
+.count.pop { animation: pop .8s ease-out; }
+@keyframes pop { 0% { transform: scale(2.2); opacity: 0; } 30% { transform: scale(1); opacity: 1; } 100% { transform: scale(.9); opacity: .9; } }
+
+/* Touch controls */
+.touch { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; pointer-events: none; padding: 0 calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left)); display: flex; justify-content: space-between; align-items: flex-end; }
+.touch-left, .touch-right { display: flex; gap: 16px; align-items: flex-end; }
+.touch-col { display: flex; flex-direction: row; gap: 16px; align-items: flex-end; }
+.tbtn {
+  pointer-events: auto; touch-action: none; width: 112px; height: 112px; border-radius: 50%; border: 5px solid #1b2a49;
+  background: rgba(255,255,255,.85); font: inherit; font-weight: 900; font-size: 34px; color: #1b2a49; box-shadow: 0 6px 0 #1b2a49;
+}
+.tbtn.small { width: 92px; height: 92px; font-size: 22px; background: rgba(255, 224, 102, .9); }
+.tbtn.jump { width: 132px; height: 132px; background: rgba(46, 204, 64, .92); color: #fff; font-size: 28px; }
+.tbtn.boost { width: 92px; height: 92px; padding: 10px; background: rgba(255, 138, 31, .92); display: flex; align-items: center; justify-content: center; }
+.tbtn.boost svg { width: 70%; height: 80%; pointer-events: none; }
+.tbtn.down { transform: translateY(4px); box-shadow: 0 2px 0 #1b2a49; filter: brightness(.9); }
+
+/* Power-up button (K1b): the held power-up's icon, a big round button in the bottom-right corner.
+   Touch screens lift it above the Jump button so thumbs on Slow and Jump never cover it. */
+.use-btn {
+  position: fixed; z-index: 41; right: calc(24px + env(safe-area-inset-right)); bottom: calc(24px + env(safe-area-inset-bottom));
+  width: 124px; height: 124px; padding: 0; border-radius: 50%; border: 5px solid #1b2a49; background: rgba(255,255,255,.92);
+  box-shadow: 0 6px 0 #1b2a49; touch-action: none; cursor: pointer; transition: opacity .15s, transform .08s;
+}
+.use-btn canvas { display: block; width: 100%; height: 100%; pointer-events: none; }
+.use-btn.empty { opacity: .38; background: rgba(255,255,255,.55); box-shadow: 0 3px 0 rgba(27,42,73,.5); cursor: default; }
+.use-btn:not(.empty) { animation: usePulse 1s ease-in-out infinite; border-color: #1b2a49; }
+.use-btn.down { transform: translateY(4px); box-shadow: 0 2px 0 #1b2a49; }
+/* held power-up: the button pulses and glows in the power-up's own colour, so a child sees there is something to use */
+@keyframes usePulse { 0%, 100% { transform: scale(1); box-shadow: 0 6px 0 #1b2a49, 0 0 0 0 var(--pu, #ffd21f); } 50% { transform: scale(1.1); box-shadow: 0 6px 0 #1b2a49, 0 0 0 12px var(--pu, #ffd21f); } }
+body.touch-ui .use-btn { bottom: calc(172px + env(safe-area-inset-bottom)); }
+
+/* Screens */
+.screen { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; padding: 70px 12px 12px; overflow: auto; touch-action: pan-y; }
+.card {
+  background: rgba(255,255,255,.93); border: 5px solid #1b2a49; border-radius: 28px; padding: 18px 28px 22px;
+  box-shadow: 0 8px 0 #1b2a49; text-align: center; max-width: 760px; width: 100%;
+}
+.card h1 { margin: 0 0 4px; font-size: 52px; line-height: 1; color: #ff5a36; -webkit-text-stroke: 2px #1b2a49; text-shadow: 0 4px 0 #1b2a49; letter-spacing: 1px; }
+.card h2 { margin: 12px 0 8px; font-size: 22px; }
+.swatches { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+.sw { width: 64px; height: 64px; border-radius: 16px; border: 5px solid #1b2a49; cursor: pointer; box-shadow: 0 4px 0 #1b2a49; padding: 0; }
+.sw.sel { outline: 6px solid #fff; outline-offset: -2px; transform: scale(1.14); box-shadow: 0 0 0 4px #ffe066, 0 4px 0 #1b2a49; }
+.track-row { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+.trk {
+  font: inherit; cursor: pointer; background: #fff; border: 5px solid #1b2a49; border-radius: 20px; padding: 10px 16px; min-width: 240px;
+  box-shadow: 0 5px 0 #1b2a49; color: #1b2a49;
+}
+.trk b { display: block; font-size: 26px; }
+.trk-art { display: block; width: 100%; max-width: 220px; height: auto; aspect-ratio: 220 / 64; margin: 0 auto 4px; border-radius: 10px; }   /* shrinks with a half-width card on a phone */
+.trk span { font-size: 16px; }
+.trk.sel { background: #ffe066; transform: scale(1.04); }
+.help { margin: 14px 0 0; font-size: 15px; opacity: .8; }
+#results { background: rgba(27, 42, 73, .45); z-index: 45; } /* over the touch row and the power-up button */
+.results-card { background: #fff; position: relative; z-index: 1; }
+.results-card h1 { font-size: 46px; }
+.r-sub { font-size: 22px; font-weight: 700; margin: 6px 0; }
+.podium { list-style: none; padding: 0; margin: 10px auto; max-width: 560px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
+.podium li { display: flex; align-items: center; gap: 10px; background: #fff; border: 4px solid #1b2a49; border-radius: 14px; padding: 4px 12px; font-size: 22px; font-weight: 900; }
+.podium li.me { background: #ffe066; }
+.podium .sq { width: 28px; height: 28px; border-radius: 8px; border: 3px solid #1b2a49; }
+.podium .pl { width: 56px; text-align: left; }
+.btn-row { display: flex; gap: 14px; justify-content: center; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+
+@media (max-height: 520px) {
+  .screen { padding-top: 64px; align-items: flex-start; }
+  .card { padding: 10px 18px 14px; }
+  .card h1 { font-size: 36px; }
+  .card h2 { margin: 6px 0 4px; font-size: 18px; }
+  .trk { padding: 6px 12px; }
+  .trk b { font-size: 20px; }
+  .huge-btn { font-size: 26px; min-height: 64px; padding: 8px 28px; }
+  .help { display: none; }
+  .tbtn { width: 92px; height: 92px; }
+  .tbtn.jump { width: 108px; height: 108px; }
+  .use-btn { width: 96px; height: 96px; }
+  body.touch-ui .use-btn { bottom: calc(140px + env(safe-area-inset-bottom)); }
+}
+
+/* Phones (round 2): every touch button fits at 360-390 px wide, Boost included; HUD clear of the Sound pill */
+@media (max-width: 600px) {
+  .screen { padding-top: 90px; align-items: flex-start; }
+  .card { padding: 10px 14px 14px; }
+  .card h1 { font-size: 40px; }
+  .card h2 { margin: 6px 0 6px; font-size: 20px; }
+  .swatches { gap: 10px; }
+  .track-row { gap: 8px; }
+  .trk { padding: 6px 12px; }
+  .touch { padding: 0 calc(10px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left)); }
+  .touch-left, .touch-right { gap: 10px; }
+  .touch-col { flex-direction: column-reverse; gap: 10px; }
+  .tbtn { width: 78px; height: 78px; font-size: 28px; }
+  .tbtn.small { width: 66px; height: 66px; font-size: 17px; }
+  .tbtn.boost { width: 66px; height: 66px; padding: 8px; }
+  .tbtn.jump { width: 92px; height: 92px; font-size: 22px; }
+  .use-btn { width: 92px; height: 92px; }
+  body.touch-ui .use-btn { right: calc(10px + env(safe-area-inset-right)); bottom: calc(122px + env(safe-area-inset-bottom)); }
+  .pill { font-size: 24px; padding: 2px 12px; }
+  #place { left: calc(132px + env(safe-area-inset-left)); font-size: 28px; }
+  .coin-pill { top: calc(134px + env(safe-area-inset-top)); }
+  .boostbar { top: calc(182px + env(safe-area-inset-top)); }
+  .bar-track { width: 120px; }
+  .podium { grid-template-columns: 1fr; gap: 4px; max-width: 300px; }
+  .podium li { font-size: 19px; padding: 2px 10px; }
+  .podium .sq { width: 22px; height: 22px; }
+  .results-card h1 { font-size: 36px; }
+  .r-sub { font-size: 18px; margin: 3px 0; }
+}
+
+/* ---- Round 3 ---------------------------------------------------------------------------------------------------- */
+/* Going-fast lines: over the 3D scene, under the HUD (20), toasts (25) and the touch buttons (40) */
+canvas#speed { position: fixed; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; z-index: 15; }
+
+/* Menu: the race button and the Trophy race button side by side */
+.go-row { display: flex; gap: 14px; justify-content: center; align-items: center; flex-wrap: wrap; margin-top: 16px; }
+.cup-btn { background: #2f7bff; display: inline-flex; align-items: center; gap: 10px; }
+.cup-ico { width: 40px; height: 46px; flex: none; filter: drop-shadow(0 2px 0 rgba(27,42,73,.5)); }
+/* Let's go! wears a chequered flag, so the two start buttons differ by more than their words (UX audit 2026-12-06, finding 6) */
+.go-btn { display: inline-flex; align-items: center; gap: 10px; }
+.go-ico { width: 40px; height: 46px; flex: none; }
+
+/* Trophy colours (the menu button shows the child's best; none yet = white) */
+.gold { --tm: #ffd21f; --td: #e0a800; --tl: #fff7c2; }
+.silver { --tm: #dfe6ef; --td: #a9b6c6; --tl: #ffffff; }
+.bronze { --tm: #e0914a; --td: #b0642a; --tl: #ffd9b0; }
+.none { --tm: #ffffff; --td: #d6e4ff; --tl: #ffd21f; }
+
+/* Course intro flyover: the track's name on a sign card; a skip hint pulses in the corner */
+.intro { position: fixed; inset: 0; z-index: 26; pointer-events: none; }
+.intro-card {
+  position: absolute; left: 50%; bottom: calc(10% + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  background: #ffe066; border: 6px solid #1b2a49; border-radius: 26px; box-shadow: 0 8px 0 #1b2a49; padding: 10px 34px;
+  font-size: 56px; font-weight: 900; color: #1b2a49; white-space: nowrap; animation: sign .6s cubic-bezier(.2, 1.6, .4, 1) both;
+}
+@keyframes sign { from { transform: translateX(-50%) scale(.3) rotate(-6deg); opacity: 0; } to { transform: translateX(-50%) scale(1) rotate(0); opacity: 1; } }
+.intro-skip {
+  position: absolute; right: calc(20px + env(safe-area-inset-right)); bottom: calc(20px + env(safe-area-inset-bottom));
+  width: 76px; height: 76px; border-radius: 50%; background: rgba(255,255,255,.88); border: 5px solid #1b2a49; box-shadow: 0 5px 0 #1b2a49;
+  display: flex; align-items: center; justify-content: center; font-size: 26px; color: #1b2a49; letter-spacing: -4px; animation: skipPulse 1s ease-in-out infinite;
+}
+@keyframes skipPulse { 50% { transform: scale(1.1); } }
+
+/* Trophy race cards */
+.screen.over { background: rgba(27, 42, 73, .45); z-index: 45; }
+.standings .pts { margin-left: auto; font-size: 24px; }
+.standings .add { font-size: 16px; color: #2ecc40; -webkit-text-stroke: 0; margin-left: 4px; }
+.next-btn { font-size: 40px; min-width: 140px; }
+.trophy-card { padding-top: 10px; }
+.trophy-svg { width: 190px; height: 220px; display: block; margin: 0 auto 4px; filter: drop-shadow(0 6px 0 rgba(27,42,73,.35)); animation: trophyIn .9s cubic-bezier(.2, 1.5, .4, 1) both, trophyBob 2.4s ease-in-out .9s infinite; }
+.star-svg { width: 170px; height: 170px; display: block; margin: 0 auto 8px; animation: trophyIn .9s cubic-bezier(.2, 1.5, .4, 1) both, trophyBob 2.4s ease-in-out .9s infinite; }
+@keyframes trophyIn { from { transform: scale(.2) rotate(-20deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+@keyframes trophyBob { 50% { transform: translateY(-8px) rotate(3deg); } }
+.trophy-card h1 { font-size: 60px; }
+
+@media (max-height: 520px) {
+  .trophy-svg { width: 120px; height: 140px; }
+  .star-svg { width: 110px; height: 110px; }
+  .intro-card { font-size: 40px; }
+}
+@media (max-width: 600px) {
+  /* the two ring tracks side by side, so the tracks and both start buttons fit on a 390 x 844 phone */
+  .trk { min-width: 0; flex: 1 1 150px; }
+  .trk b { font-size: 22px; }
+  .trk span { font-size: 14px; }
+  .go-row { gap: 8px; flex-wrap: nowrap; }
+  .go-row .huge-btn { font-size: 23px; padding: 8px 12px; min-height: 64px; border-radius: 20px; }
+  .cup-btn { gap: 6px; }
+  .cup-ico { width: 26px; height: 30px; }
+  .go-btn { gap: 6px; }
+  .go-ico { width: 26px; height: 30px; }
+  .intro-card { font-size: 36px; padding: 8px 22px; bottom: calc(16% + env(safe-area-inset-bottom)); }
+  .trophy-svg { width: 140px; height: 160px; }
+  .star-svg { width: 130px; height: 130px; }
+  .trophy-card h1 { font-size: 46px; }
+  .standings .pts { font-size: 20px; }
+}

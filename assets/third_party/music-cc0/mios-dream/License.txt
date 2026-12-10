@@ -1,0 +1,7 @@
+Mio's Dream
+Author: code_box
+Source: https://freesound.org/people/code_box/sounds/554441/
+Licence: CC0 1.0 Universal (public domain dedication): https://creativecommons.org/publicdomain/zero/1.0/
+Downloaded: 2026-12-09. The licence was read on the page itself, where CC0 is the only licence listed.
+Original file: 554441__code_box__mios-dream.wav, 31568888 bytes, sha256 fae92924f0d46cd96829dde134c63a55a20e3a4aacffa3c8f389652da43bdbe5 (not kept in this repo).
+Changed here by scripts/music-ship.mjs: re-encoded to mios-dream.ogg (Vorbis, about 96 kbps) and mios-dream.m4a (AAC 96k), 44.1 kHz stereo, tags removed; level +3.1 dB.

@@ -1,0 +1,118 @@
+:root {
+  --ink: #5a2d0c;
+  --cream: #fff7d6;
+  --sun: #ffd23f;
+  --go: #4cc95a;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; height: 100%; overflow: hidden; background: #9fdcff;
+  font-family: "Trebuchet MS", "Verdana", system-ui, sans-serif; color: var(--ink);
+  touch-action: none; user-select: none; -webkit-user-select: none; overscroll-behavior: none;
+}
+#game { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+.hidden { display: none !important; }
+
+.chip {
+  position: fixed; z-index: 30; display: flex; align-items: center; justify-content: center;
+  width: 64px; height: 64px; padding: 0;
+  background: var(--cream); border: 4px solid var(--ink); border-radius: 999px;
+  box-shadow: 0 5px 0 var(--ink); color: var(--ink); text-decoration: none; cursor: pointer; font: inherit;
+}
+.chip:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
+#home { top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); }
+#to-levels { top: max(12px, env(safe-area-inset-top)); left: calc(max(12px, env(safe-area-inset-left)) + 80px); }
+/* --bar: the width of the shared top bar on the right plus a gap (game.js measures it) */
+#again { top: max(12px, env(safe-area-inset-top)); right: calc(max(12px, env(safe-area-inset-right)) + var(--bar, 80px)); }
+#undo { top: max(12px, env(safe-area-inset-top)); right: calc(max(12px, env(safe-area-inset-right)) + var(--bar, 80px) + 80px); }
+#hint { top: max(12px, env(safe-area-inset-top)); right: calc(max(12px, env(safe-area-inset-right)) + var(--bar, 80px) + 160px); }
+#undo:disabled, #hint:disabled { opacity: .4; cursor: default; }
+@media (max-width: 480px) {   /* a phone held upright: the shared bar fills the top row's right side (shared/world.js), so these take the second row's left */
+  #undo { top: calc(max(12px, env(safe-area-inset-top)) + 80px); left: max(12px, env(safe-area-inset-left)); right: auto; }
+  #hint { top: calc(max(12px, env(safe-area-inset-top)) + 80px); left: calc(max(12px, env(safe-area-inset-left)) + 80px); right: auto; }
+  #again { top: calc(max(12px, env(safe-area-inset-top)) + 80px); left: calc(max(12px, env(safe-area-inset-left)) + 160px); right: auto; }
+}
+
+/* Level picker: one strip per world (its icon, then its levels). Strips wrap and stretch to fill each row, so
+   twelve worlds fit a 1024x768 screen without scrolling. */
+.screen {
+  position: fixed; inset: 0; z-index: 20; display: flex;
+  padding: 92px 16px 16px; overflow: auto; touch-action: pan-y;
+}
+/* margin auto centres the strips when there is room, and (unlike centring on .screen) never clips the top row
+   when they are taller than the screen */
+.worlds { display: flex; flex-wrap: wrap; gap: 10px; margin: auto; width: min(1240px, 100%); }
+.world {
+  flex: 1 1 auto; min-width: 0; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 8px;
+  padding: 6px 12px 18px;
+  background: rgba(255, 247, 214, .92); border: 5px solid var(--ink); border-radius: 26px; box-shadow: 0 6px 0 var(--ink);
+}
+.world.locked { opacity: .55; }
+.world canvas { flex: none; width: clamp(60px, 9vmin, 92px); height: auto; aspect-ratio: 1; }
+.world .lv { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px 6px; min-width: 0; }
+/* the full game's eight rungs: two rows of four, so its strip shares a row on a tablet */
+@media (max-width: 1100px) { .world[data-world="game"] .lv { max-width: 274px; } }
+.lv-btn {
+  position: relative; width: 64px; height: 64px; border-radius: 50%;
+  background: #fff; border: 4px solid var(--ink); box-shadow: 0 5px 0 var(--ink);
+  font: 800 32px "Trebuchet MS", "Verdana", sans-serif; color: var(--ink); cursor: pointer; padding: 0;
+}
+.lv-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
+.lv-btn.won { background: var(--sun); }
+.lv-btn.locked { background: #e7dcc0; color: #a08a6a; cursor: default; box-shadow: 0 5px 0 #a08a6a; border-color: #a08a6a; }
+/* a tap on a locked level: the padlock wiggles (game.js notYet, with the soft nope), the same "not yet" as Sky Hop's map */
+.lv-btn.locked.nope { animation: lv-nope .34s ease-out; }
+@keyframes lv-nope { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-7px) rotate(-6deg); } 40% { transform: translateX(6px) rotate(5deg); } 60% { transform: translateX(-4px) rotate(-3deg); } 80% { transform: translateX(2px); } }
+.lv-btn .got { position: absolute; left: 50%; bottom: -17px; transform: translateX(-50%); font-size: 13px; white-space: nowrap; letter-spacing: -1px; }
+.lv-btn .got .off { filter: grayscale(1); opacity: .35; }
+/* a full game left half-way: a green dot on its rung */
+.lv-btn.going::after {
+  content: ""; position: absolute; top: -7px; right: -7px; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--go); border: 3px solid var(--ink);
+}
+
+/* Results */
+.overlay {
+  position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 36px; background: rgba(20, 40, 80, .55);
+}
+.done-stars { display: flex; gap: 18px; font-size: clamp(90px, 16vmin, 150px); line-height: 1; }
+.done-stars span { display: inline-block; animation: pop .5s cubic-bezier(.3, 1.6, .5, 1) both; }
+.done-stars span:nth-child(2) { animation-delay: .25s; } .done-stars span:nth-child(3) { animation-delay: .5s; }
+.done-stars span.off { filter: grayscale(1) brightness(1.4); opacity: .4; }
+@keyframes pop { from { transform: scale(0) rotate(-40deg); } to { transform: scale(1) rotate(0); } }
+.row { display: flex; gap: 28px; }
+.big-btn {
+  width: 120px; height: 120px; border-radius: 34px; display: flex; align-items: center; justify-content: center;
+  background: var(--cream); border: 5px solid var(--ink); box-shadow: 0 8px 0 var(--ink); cursor: pointer; padding: 0;
+}
+.big-btn.go { background: var(--go); }
+.big-btn:active { transform: translateY(5px); box-shadow: 0 3px 0 var(--ink); }
+
+/* Results after a lost race: no stars, just go again */
+.done.lost .done-stars { display: none; }
+
+/* Two players: the grown-up's eight set-ups, two columns of four (one column on a phone). The picked one has
+   a green edge; one the child has won on is gold; a game kept on one has the green dot. */
+.pair { gap: 18px; padding: 12px; overflow: auto; touch-action: pan-y; background: rgba(20, 40, 80, .9); }
+.setups { display: grid; grid-template-columns: repeat(2, auto); gap: 14px 18px; margin-top: auto; }
+.pair #pair-back { position: static; flex: none; margin-bottom: auto; }
+.setup-btn { position: relative; width: clamp(240px, 34vw, 340px); height: auto; aspect-ratio: 480 / 150; padding: 5px 7px; border-radius: 22px; }
+.setup-btn canvas { width: 100%; height: 100%; border-radius: 10px; }
+.setup-btn.won { background: var(--sun); }
+.setup-btn.picked { outline: 6px solid var(--go); outline-offset: 2px; }
+.setup-btn.going::after {
+  content: ""; position: absolute; top: -9px; right: -9px; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--go); border: 3px solid var(--ink);
+}
+@media (max-width: 620px) {
+  .pair { gap: 10px; }
+  .setups { grid-template-columns: auto; gap: 9px; }
+  .setup-btn { width: min(280px, 78vw); }
+}
+
+/* Promotion picker */
+.promo { background: rgba(20, 40, 80, .45); }
+.piece-btn { width: clamp(96px, 14vmin, 140px); height: clamp(96px, 14vmin, 140px); }
+.piece-btn canvas { width: 86%; height: 86%; }
+@media (max-width: 560px) { .promo .row { flex-wrap: wrap; justify-content: center; gap: 16px; } }

@@ -1,0 +1,7 @@
+A Small Fire Will Do (calming loop)
+Author: Trex0n
+Source: https://opengameart.org/content/a-small-fire-will-do-calming-loop
+Licence: CC0 1.0 Universal (public domain dedication): https://creativecommons.org/publicdomain/zero/1.0/
+Downloaded: 2026-12-09. The licence was read on the page itself, where CC0 is the only licence listed.
+Original file: a_small_fire_will_do.wav, 16934546 bytes, sha256 1cb42057e724224d6047f651b95598f5c094caaaba47f6430dd5d540c09c4414 (not kept in this repo).
+Changed here by scripts/music-ship.mjs: re-encoded to small-fire.ogg (Vorbis, about 96 kbps) and small-fire.m4a (AAC 96k), 44.1 kHz stereo, tags removed; level +4.2 dB; a 3 s fade-out on the last 3 s of 64.0 s, so it does not stop mid-note.

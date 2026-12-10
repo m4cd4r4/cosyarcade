@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; form-action 'none'">
+<title>Block Kart</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="scene"></canvas>
+<canvas id="confetti"></canvas>
+<canvas id="speed" aria-hidden="true"></canvas>
+
+<a id="home" class="big-btn home-btn" href="../../index.html" aria-label="Home"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M3 12 12 4l9 8v8a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="#ffd23f" stroke="#5a2d0c" stroke-width="2" stroke-linejoin="round"/></svg><span>Home</span></a>
+
+<div id="hud" class="hidden">
+  <div class="pill" id="lap">Lap 1/3</div>
+  <div class="pill place" id="place">1st</div>
+  <div class="pill coin-pill" id="coin-pill"><span class="coin-dot"></span><span id="coins">0</span></div>
+  <div id="boostbar" class="boostbar" aria-label="Boost"><span class="bar-flame"><svg viewBox="0 0 24 32" aria-hidden="true"><path d="M12 1C14 8 21 12 21 20a9 9 0 0 1-18 0c0-5 3-7 4-11 1 3 2 4 3 5 1-4 2-8 2-13z" fill="#ff8a1f" stroke="#1b2a49" stroke-width="2"/><path d="M12 14c1 3 4 5 4 8a4 4 0 0 1-8 0c0-2 1-3 2-5 0 1 1 2 1 2 0-2 1-3 1-5z" fill="#ffd21f"/></svg></span><div class="bar-track"><div id="bar-fill" class="bar-fill"></div></div></div>
+  <canvas id="mini" width="140" height="140"></canvas>
+</div>
+
+<button id="t-use" class="use-btn hidden empty" type="button" aria-label="Use power-up"><canvas id="use-cv" width="160" height="160"></canvas></button>
+
+<div id="toast" class="toast"></div>
+<!-- round 3: the course intro flyover's sign card; any key, tap or pad button skips it -->
+<div id="intro" class="intro hidden"><div class="intro-card"><span id="intro-name"></span></div><div class="intro-skip" aria-hidden="true">&#9654;&#9654;</div></div>
+<div id="count" class="count hidden"></div>
+
+<div id="touch" class="touch hidden">
+  <div class="touch-left">
+    <button id="t-left" class="tbtn" type="button" aria-label="Steer left">&#9664;</button>
+    <button id="t-right" class="tbtn" type="button" aria-label="Steer right">&#9654;</button>
+  </div>
+  <div class="touch-right">
+    <div class="touch-col">
+      <button id="t-boost" class="tbtn boost" type="button" aria-label="Boost"><svg viewBox="0 0 24 32" aria-hidden="true"><path d="M12 1C14 8 21 12 21 20a9 9 0 0 1-18 0c0-5 3-7 4-11 1 3 2 4 3 5 1-4 2-8 2-13z" fill="#ff8a1f" stroke="#1b2a49" stroke-width="2"/><path d="M12 14c1 3 4 5 4 8a4 4 0 0 1-8 0c0-2 1-3 2-5 0 1 1 2 1 2 0-2 1-3 1-5z" fill="#ffd21f"/></svg></button>
+      <button id="t-go" class="tbtn small" type="button">SLOW</button>
+    </div>
+    <button id="t-jump" class="tbtn jump" type="button">JUMP</button>
+  </div>
+</div>
+
+<section id="start" class="screen">
+  <div class="card start-card">
+    <h1>Block Kart</h1>
+    <h2>Pick your colour</h2>
+    <div id="colors" class="swatches"></div>
+    <h2>Pick a track</h2>
+    <div id="tracks" class="track-row"></div>
+    <div class="go-row">
+      <button id="play" class="huge-btn go-btn" type="button" data-pad-primary><svg class="go-ico" viewBox="0 0 40 46" aria-hidden="true"><rect x="4" y="3" width="4" height="41" rx="2" fill="#1b2a49"/><path d="M8 5h28v20H8z" fill="#fff" stroke="#1b2a49" stroke-width="2.5"/><path d="M8 5h7v5H8zM22 5h7v5h-7zM15 10h7v5h-7zM29 10h7v5h-7zM8 15h7v5H8zM22 15h7v5h-7zM15 20h7v5h-7zM29 20h7v5h-7z" fill="#1b2a49"/></svg><span>Let's go!</span></button>
+      <button id="cup" class="huge-btn cup-btn" type="button"><svg class="cup-ico none" viewBox="0 0 120 140" aria-hidden="true"><use href="#trophy-shape"/></svg><span>Trophy race</span></button>
+    </div>
+    <p id="help" class="help">Arrows steer, Space hops, Up boosts</p>
+  </div>
+</section>
+
+<section id="results" class="screen hidden">
+  <div class="card results-card">
+    <h1 id="r-title">Hooray!</h1>
+    <p id="r-sub" class="r-sub"></p>
+    <ol id="r-list" class="podium"></ol>
+    <p id="r-stats" class="r-sub"></p>
+    <div class="btn-row">
+      <button id="again" class="huge-btn" type="button" data-pad-primary>Again!</button>
+      <button id="change" class="big-btn alt" type="button">Change</button>
+      <a class="big-btn alt" href="../../index.html" aria-label="Home"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M3 12 12 4l9 8v8a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="#ffd23f" stroke="#5a2d0c" stroke-width="2" stroke-linejoin="round"/></svg><span>Home</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- round 3: Trophy race. Standings between races, the trophy at the end. -->
+<section id="standings" class="screen over hidden">
+  <div class="card results-card">
+    <h1>Trophy race</h1>
+    <p id="s-sub" class="r-sub"></p>
+    <ol id="s-list" class="podium standings"></ol>
+    <div class="btn-row">
+      <button id="next" class="huge-btn next-btn" type="button" data-pad-primary aria-label="Next race">&#9654;</button>
+      <button id="s-change" class="big-btn alt" type="button">Change</button>
+      <a class="big-btn alt" href="../../index.html" aria-label="Home"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M3 12 12 4l9 8v8a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="#ffd23f" stroke="#5a2d0c" stroke-width="2" stroke-linejoin="round"/></svg><span>Home</span></a>
+    </div>
+  </div>
+</section>
+
+<section id="trophy" class="screen over hidden">
+  <div class="card results-card trophy-card">
+    <svg id="trophy-art" class="trophy-svg gold" viewBox="0 0 120 140" aria-hidden="true"><use href="#trophy-shape"/></svg>
+    <svg id="star-art" class="star-svg hidden" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 6l15 33 36 4-27 24 8 36-32-19-32 19 8-36L9 43l36-4z" fill="#ffd21f" stroke="#1b2a49" stroke-width="6" stroke-linejoin="round"/><circle cx="47" cy="60" r="5" fill="#1b2a49"/><circle cx="73" cy="60" r="5" fill="#1b2a49"/><path d="M48 74q12 10 24 0" fill="none" stroke="#1b2a49" stroke-width="5" stroke-linecap="round"/></svg>
+    <h1 id="t-title">Gold</h1>
+    <p id="t-sub" class="r-sub"></p>
+    <ol id="t-list" class="podium standings"></ol>
+    <div class="btn-row">
+      <button id="cup-again" class="huge-btn" type="button" data-pad-primary>Again!</button>
+      <button id="t-change" class="big-btn alt" type="button">Change</button>
+      <a class="big-btn alt" href="../../index.html" aria-label="Home"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M3 12 12 4l9 8v8a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="#ffd23f" stroke="#5a2d0c" stroke-width="2" stroke-linejoin="round"/></svg><span>Home</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- the trophy, drawn once and used by the menu button and the trophy card (colours from style.css: .gold .silver .bronze) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="trophy-shape">
+      <path d="M31 26C10 26 9 62 40 66" fill="none" stroke="#1b2a49" stroke-width="13" stroke-linecap="round"/>
+      <path d="M89 26C110 26 111 62 80 66" fill="none" stroke="#1b2a49" stroke-width="13" stroke-linecap="round"/>
+      <path d="M31 26C10 26 9 62 40 66" fill="none" style="stroke: var(--tm)" stroke-width="6" stroke-linecap="round"/>
+      <path d="M89 26C110 26 111 62 80 66" fill="none" style="stroke: var(--tm)" stroke-width="6" stroke-linecap="round"/>
+      <path d="M26 14H94V38C94 66 78 82 60 82S26 66 26 38Z" style="fill: var(--tm)" stroke="#1b2a49" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M78 18V38C78 58 70 72 60 78C74 76 90 62 90 38V18Z" style="fill: var(--td)"/>
+      <path d="M60 30l5.5 11.5 12.5 1.5-9.3 8.6 2.5 12.4L60 57.8 48.8 64l2.5-12.4-9.3-8.6 12.5-1.5z" style="fill: var(--tl)"/>
+      <path d="M36 22v16c0 12 5 22 12 28" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".6"/>
+      <rect x="52" y="82" width="16" height="18" style="fill: var(--td)" stroke="#1b2a49" stroke-width="5"/>
+      <rect x="36" y="99" width="48" height="13" rx="3" style="fill: var(--tm)" stroke="#1b2a49" stroke-width="5"/>
+      <rect x="27" y="112" width="66" height="20" rx="5" fill="#1b2a49"/>
+    </g>
+  </defs>
+</svg>
+
+<script type="module" src="game.js"></script>
+</body>
+</html>

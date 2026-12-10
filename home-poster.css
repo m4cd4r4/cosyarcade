@@ -1,0 +1,81 @@
+/* The poster home screen (index.html, 2026-11-17): world canvas, 3D cats canvas, then the Start button and title.
+   Load home.css first: this file sets the page's sky colour and keeps the poster's own classes (poster, poster-title)
+   apart from the dashboard's (screen, title, row) that share the page. */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #6cc0f2; }
+body { -webkit-user-select: none; user-select: none; }
+#world { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+.poster { position: absolute; inset: 0; pointer-events: none; }
+
+/* Start: one big round play button, the only thing to press. */
+.start {
+  --s: min(17vh, 15vw);
+  position: absolute; left: 50%; top: 66vh; width: var(--s); height: var(--s);
+  transform: translate(-50%, -50%);
+  pointer-events: auto; cursor: pointer; outline: none; border-radius: 50%;
+  display: grid; place-items: center;
+  background: radial-gradient(circle at 38% 30%, #8df06a, #34b53a 62%, #23862a);
+  box-shadow: 0 0 0 calc(var(--s) * .07) #fff, 0 0 0 calc(var(--s) * .12) #2b2233, 0 calc(var(--s) * .14) calc(var(--s) * .16) rgba(30, 30, 60, .45);
+  animation: breathe 1.6s ease-in-out infinite;
+}
+.start svg { width: 62%; height: 62%; fill: #fff; filter: drop-shadow(0 calc(var(--s) * .03) 0 rgba(0, 60, 10, .45)); }
+.start:focus-visible, .start.pad-focus { outline: none !important; box-shadow: 0 0 0 calc(var(--s) * .07) #ffd400, 0 0 0 calc(var(--s) * .12) #2b2233, 0 calc(var(--s) * .14) calc(var(--s) * .16) rgba(30, 30, 60, .45) !important; }
+.start.go { animation: press .42s ease-out; }
+@keyframes breathe { 50% { transform: translate(-50%, -50%) scale(1.07); } }
+@keyframes press {
+  0% { transform: translate(-50%, -50%) scale(1); }
+  25% { transform: translate(-50%, -50%) rotate(-10deg) scale(1.22); }
+  55% { transform: translate(-50%, -50%) rotate(8deg) scale(1.15); }
+  100% { transform: translate(-50%, -50%) rotate(0deg) scale(1.1); }
+}
+
+/* Title: chunky letters in our own colours, a thick white edge and a dark drop (no web fonts). */
+.poster-title {
+  letter-spacing: 0; /* home.css h1 adds 1px; the poster title never had it */
+  font-family: "Arial Black", "Arial Bold", Arial, sans-serif;
+  --e: min(.55vh, .45vw);
+  position: absolute; left: 0; right: 0; top: 77vh; margin: 0; text-align: center; line-height: .95;
+  transform: rotate(-3deg);
+}
+.poster-title .row { display: block; font-size: calc(min(6.4vh, 5vw) * var(--fit, 1)); letter-spacing: .02em; }
+.poster-title .row.big { font-size: min(10vh, 8vw); }
+.poster-title .l {
+  display: inline-block;
+  text-shadow:
+    var(--e) 0 #fff, calc(var(--e) * -1) 0 #fff, 0 var(--e) #fff, 0 calc(var(--e) * -1) #fff,
+    var(--e) var(--e) #fff, calc(var(--e) * -1) var(--e) #fff, var(--e) calc(var(--e) * -1) #fff, calc(var(--e) * -1) calc(var(--e) * -1) #fff,
+    calc(var(--e) * 2) calc(var(--e) * 2.6) 0 #2b2233;
+}
+
+/* Tall (a phone upright): the cast fills the middle, Start and the title stack below. */
+@media (max-aspect-ratio: 1/1) {
+  .start { --s: 30vw; top: 68vh; }
+  .poster-title { top: 79vh; }
+  .poster-title .row { font-size: calc(8.4vw * var(--fit, 1)); }
+  .poster-title .row.big { font-size: 13vw; }
+  .poster-title { --e: .9vw; }
+  /* R2f-6 (the new home, body.r2f): on a tablet upright Start and the title are capped by the height, so the title
+     clears the child's pills at the bottom; a phone (taller than 2:1 or so) keeps the sizes above */
+  body.r2f .start { --s: min(30vw, 19vh); }
+  body.r2f .poster-title { top: 78vh; --e: min(.9vw, .42vh); } /* the drop shadow, else a ghost title on a tablet */
+  body.r2f .poster-title .row { font-size: calc(min(8.4vw, 4vh) * var(--fit, 1)); }
+  body.r2f .poster-title .row.big { font-size: min(13vw, 6vh); }
+}
+/* A phone sideways (wide and under 520 px high, R2f-9): the child's strip and pills drop from 64 to 48 px, so the
+   picture fits between them (home-intro.js layout); Start keeps 76 px (2 cm) or more and sits just above the title,
+   which keeps to the middle, clear of the pills. */
+@media (min-aspect-ratio: 1/1) and (max-height: 519px) {
+  body.r2f .hud .hub-top { top: 8px; gap: 8px; }
+  body.r2f .hud .hub-bottom { bottom: 8px; gap: 8px; }
+  body.r2f .hud .round { width: 48px; height: 48px; font-size: 22px; }
+  body.r2f .hud .round.ltw-mute svg { width: 26px; height: 26px; }
+  body.r2f .hud .chip { height: 40px; padding: 0 10px; font-size: 20px; }
+  body.r2f .hud .me { font-size: 22px; }
+  body.r2f .hud .switch-btn { height: 48px; }
+  body.r2f .hud .pill-btn { height: 48px; min-width: 60px; padding: 0 12px; border-width: 3px; font-size: 24px; }
+  body.r2f .start { --s: max(76px, 21vh); top: calc(100vh - 10px - 14.5vh - var(--s) * .62); }
+  body.r2f .poster-title { top: auto; bottom: 6px; }
+  body.r2f .poster-title .row { font-size: calc(min(6vh, 5vw) * var(--fit, 1)); }
+  body.r2f .poster-title .row.big { font-size: min(9vh, 8vw); }
+}
+@media (prefers-reduced-motion: reduce) { .start, .start.go { animation: none; } }

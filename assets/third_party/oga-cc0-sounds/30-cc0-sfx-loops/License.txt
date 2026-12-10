@@ -1,0 +1,6 @@
+30 CC0 SFX loops
+Author: rubberduck
+Source: https://opengameart.org/content/30-cc0-sfx-loops
+Licence: CC0 1.0 Universal (public domain dedication): https://creativecommons.org/publicdomain/zero/1.0/
+Downloaded: 2026-12-06. The licence was read on the page itself, where CC0 is the only licence listed.
+The sound files in this folder are byte for byte as downloaded; only file names with spaces or quotes were tidied.

@@ -1,0 +1,7 @@
+Sunset Plains
+Author: Yoiyami
+Source: https://opengameart.org/content/sunset-plains
+Licence: CC0 1.0 Universal (public domain dedication): https://creativecommons.org/publicdomain/zero/1.0/
+Downloaded: 2026-12-09. The licence was read on the page itself, where CC0 is the only licence listed.
+Original file: sunset_plains.wav, 63298600 bytes, sha256 f3750f8eda8bf42662b12f5726404675689b50f05ccaa968c5cb2e33d9172a62 (not kept in this repo).
+Changed here by scripts/music-ship.mjs: re-encoded to sunset-plains.ogg (Vorbis, about 96 kbps) and sunset-plains.m4a (AAC 96k), 44.1 kHz stereo, tags removed; level -1.8 dB; a 3 s fade-out on the last 3 s of 329.7 s, so it does not stop mid-note.

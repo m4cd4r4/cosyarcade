@@ -1,0 +1,7 @@
+Children's Game Music 1: Picnic
+Author: heartade
+Source: https://opengameart.org/content/childrens-game-music-1-picnic
+Licence: CC0 1.0 Universal (public domain dedication): https://creativecommons.org/publicdomain/zero/1.0/
+Downloaded: 2026-12-09. The licence was read on the page itself, where CC0 is the only licence listed.
+Original file: children_soundtrack_1.wav, 13024422 bytes, sha256 a2875ff8fa27787fcab55e2cd61dff85b0a2f346a1712240c621f23dfaee70ac (not kept in this repo).
+Changed here by scripts/music-ship.mjs: re-encoded to picnic.ogg (Vorbis, about 96 kbps) and picnic.m4a (AAC 96k), 44.1 kHz stereo, tags removed; level -5.4 dB.

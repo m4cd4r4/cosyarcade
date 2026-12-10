@@ -1,0 +1,7 @@
+Forget Me Not (looped)
+Author: Kistol
+Source: https://opengameart.org/content/forget-me-not
+Licence: CC0 1.0 Universal (public domain dedication): https://creativecommons.org/publicdomain/zero/1.0/
+Downloaded: 2026-12-09. The licence was read on the page itself, where CC0 is the only licence listed.
+Original file: forget_me_not_in_f_major_looped.ogg, 3341384 bytes, sha256 2b9b9fc512c34d52b999ed1fd7e01f960f830f3defc5d2241f6e02f8be81ef77 (not kept in this repo).
+Changed here by scripts/music-ship.mjs: re-encoded to forget-me-not.ogg (Vorbis, about 96 kbps) and forget-me-not.m4a (AAC 96k), 44.1 kHz stereo, tags removed; level +3.1 dB; a 3 s fade-out on the last 3 s of 124.1 s, so it does not stop mid-note.

@@ -1,0 +1,7 @@
+Calming Piano Loop 60bpm
+Author: Seth_Makes_Sounds
+Source: https://freesound.org/people/Seth_Makes_Sounds/sounds/679738/
+Licence: CC0 1.0 Universal (public domain dedication): https://creativecommons.org/publicdomain/zero/1.0/
+Downloaded: 2026-12-09. The licence was read on the page itself, where CC0 is the only licence listed.
+Original file: 679738__seth_makes_sounds__calming-piano-loop-60bpm.wav, 28842136 bytes, sha256 058d0598db304744663b60cb1495b98387d3401cd33a70158b1e17990aee0b97 (not kept in this repo).
+Changed here by scripts/music-ship.mjs: re-encoded to calming-piano-loop.ogg (Vorbis, about 96 kbps) and calming-piano-loop.m4a (AAC 96k), 44.1 kHz stereo, tags removed; level -5.9 dB.

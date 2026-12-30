@@ -198,7 +198,7 @@ export function makeDecor(ctx) {
     return false;
   }
   // Worth the arrow now: the chest while it has something (or a piece is going back); a free square only with a piece in
-  // the paw; a piece standing in a room unless the paw holds a toy or the broom. With a piece in the paw, nothing else
+  // the paw; a piece standing in a room unless the paw holds a toy. With a piece in the paw, nothing else
   // in the house but the ways out (going out puts it back).
   function active(t) {
     if (!here()) return true;

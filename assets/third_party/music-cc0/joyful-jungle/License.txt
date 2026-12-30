@@ -1,0 +1,7 @@
+Joyful Jungle
+Author: MintoDog
+Source: https://opengameart.org/content/joyful-jungle
+Licence: CC0 1.0 Universal (public domain dedication): https://creativecommons.org/publicdomain/zero/1.0/
+Downloaded: 2026-12-09. The licence was read on the page itself, where CC0 is the only licence listed.
+Original file: joyful_jungle_bpm140_0.ogg, 3206641 bytes, sha256 cb51965c9f2ee728cf30d6dce3d9b43e88921ed93f8e82782d94f695a02ae21c (not kept in this repo).
+Changed here by scripts/music-ship.mjs: re-encoded to joyful-jungle.ogg (Vorbis, about 96 kbps) and joyful-jungle.m4a (AAC 96k), 44.1 kHz stereo, tags removed; level -7.1 dB; a 3 s fade-out on the last 3 s of 85.7 s, so it does not stop mid-note.

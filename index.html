@@ -7,25 +7,49 @@
 <title>Cosy Arcade</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="home.css">
-<link rel="stylesheet" href="home-poster.css">
+<link rel="stylesheet" href="home-wood.css">
+<script type="module" src="home-wood-first.js"></script>
 <script type="module" src="home.js"></script>
-<script type="module" src="home-poster.js"></script>
+<script type="module" src="home-wood.js"></script>
 </head>
 <body>
 
-<!-- The home Start screen (R2f, 2026-12-05): the picture (2D, and the cats in 3D on a canvas home-start.js adds) behind everything, then Start and the title,
-     then the child's strip (home.js). Start opens the Games page (home-montage.html), which holds the game tiles. -->
+<!-- The wooden homepage (docs/home/PROJECT-PLAN.md): the 3D picture (home-wood.js) behind everything. Start and the title
+     are drawn in the picture; the link and heading here are what a press, a key, the pad and a screen reader use, and
+     they show as plain ones until the picture is up, or if it cannot be drawn. Then the child's strip (home.js). -->
 <canvas id="world" aria-hidden="true"></canvas>
 
 <main id="home-menu">
 <section id="poster" class="poster">
-  <a id="start" class="start" href="home-montage.html" data-pad-primary aria-label="Play">
+  <a id="start" class="start" href="home-wood-games.html" data-pad-primary aria-label="Play">
     <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M36 24 L78 50 L36 76 Z"/></svg>
   </a>
-  <h1 class="poster-title" aria-label="Cosy Arcade">
-    <span class="row"></span>
-    <span class="row big"></span>
-  </h1>
+  <h1 class="poster-title">Cosy Arcade</h1>
+  <!-- Until somebody is set up, in the strip's place (home-wood-first.js) -->
+  <div id="newcomer" class="newcomer" hidden>
+    <button id="newcomer-more" type="button">Grown-ups’ settings</button>
+  </div>
+</section>
+
+<!-- For the grown-up, until somebody is set up: what the arcade is, behind the small board (home-wood-first.js).
+     2026-12-29: the cover stays clear, and a button opens this. -->
+<section id="welcome" class="overlay welcome" role="dialog" aria-modal="true" aria-labelledby="w-title" hidden>
+  <div class="w-card">
+    <button id="w-close" type="button" aria-label="Close">✖</button>
+    <h2 id="w-title">Welcome to Cosy Arcade</h2>
+    <p class="w-sub">Safe games for small children.</p>
+    <ul class="w-list">
+      <li><svg viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="25" fill="#fffdf6" stroke="#2c3f68" stroke-width="3"/><text x="27" y="33.5" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="19" fill="#2c3f68">AD</text><circle cx="27" cy="27" r="20.5" fill="none" stroke="#d8593f" stroke-width="5"/><path d="M13 13L41 41" stroke="#d8593f" stroke-width="4"/></svg><div><b>Free, with no adverts</b><span>No sign-up, and nothing to buy.</span></div></li>
+      <li><svg viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="25" fill="#a8700c" stroke="#2c3f68" stroke-width="3"/><rect x="16" y="25" width="22" height="14" rx="3" fill="#fffaf0"/><path d="M20 25v-4a7 7 0 0 1 14 0v4" stroke="#fffaf0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><div><b>Safe and private</b><span>No chat, and no links to other websites. Names and progress stay on this device.</span></div></li>
+      <li><svg viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="25" fill="#2f8f8b" stroke="#2c3f68" stroke-width="3"/><path d="M17 37v-7M27 37V24M37 37V16" stroke="#fffaf0" stroke-width="7" stroke-linecap="round"/></svg><div><b>Difficulty by age</b><span>Choose Age 4, 5, 6 or 7 for each child.</span></div></li>
+      <li><svg viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="25" fill="#3d5a94" stroke="#2c3f68" stroke-width="3"/><circle cx="27" cy="27" r="13" stroke="#fffaf0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M27 19v8l6 4" stroke="#fffaf0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><div><b>A play clock</b><span>Set how many minutes each child can play a day. It is off until you turn it on.</span></div></li>
+    </ul>
+    <div class="w-acts">
+      <button id="newcomer-setup" type="button">Set up players</button>
+      <button id="w-play" type="button" data-pad-primary>Play now</button>
+    </div>
+    <p class="w-later">Play now starts as Player 1, age 6. To change settings later, hold the key on the home screen for 3 seconds.</p>
+  </div>
 </section>
 
 <!-- The child's own strip over the poster: switch player, name and stars on the left; sound, time left and the

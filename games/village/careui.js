@@ -16,7 +16,7 @@ export const CARE_VIS = {
   // is centred (0, barrel.y, 0) with half-widths barrel.rx, ry, rz (horse.js buildHorseRound)
   patches: [[0.3, 0.55], [-0.3, 0.15], [0.3, -0.25], [-0.3, -0.65]],
   barrel: { y: 1.5, rx: 0.65, ry: 0.56, rz: 1.0 },
-  patch: { r: 0.27, flat: 0.4, dust: 0xbfa27a, glow: 0xfff0b0, pulse: 5, shrink: 0.8, popMs: 320 },
+  patch: { r: 0.27, flat: 0.4, dust: 0xbfa27a, earth: 0x7a5230, glow: 0xfff0b0, pulse: 5, shrink: 0.8, popMs: 320 },
   soap: { r: 0.34, flat: 0.55, dust: 0xffffff, glow: 0xa8dcff },     // the wash's soapy patches (phase 4): bigger and rounder than the dust, white glowing blue
   rinse: { drops: 16, dropFrom: 520, dropEvery: 45, fillAt: 700, fillMs: 900, spread: 1.1 },   // the rinse bucket over the horse's back: its drops, and when the wash counts done   // a patch: size, how flat, its two colours and how fast it pulses between them, how much it shrinks as it is brushed, its pop in
   saddle: 0.6,                                                          // the saddle from the stand in the paw (scale)

@@ -42,8 +42,8 @@ three.js is vendored at release 170: `vendor/three.module.js`, with `vendor/GLTF
 ### How a page loads
 
 Every page carries a content security policy that allows only its own files (`default-src 'self'`, no outside
-scripts, no frames). The home page `index.html` loads `home.js` and `home-poster.js` as modules. Start goes to
-`home-montage.html`, the Games page, which has one tile per game. Each game page loads one module,
+scripts, no frames). The home page `index.html` loads `home-wood-first.js`, `home.js` and `home-wood.js` as modules.
+Start goes to `home-wood-games.html`, the Games page, which has one card per game. Each game page loads one module,
 `games/<folder>/game.js`, and its `style.css`.
 
 Every game then does the same three things:
@@ -80,33 +80,47 @@ Without the parameter none of these exist.
 | `window.__world` | `shared/world.js` | The play clock: `clock`, `open`, `advance(ms, active)` |
 | `window.__voice` | `shared/voice.js` | `log`, `dropped`, `clear()`: every line the game asked to play |
 | `window.__sound` | `shared/sound/index.js` | `log`, `dropped`, `active()`, `muted`, `paused` and the audio context |
-| `window.__home` | `home.js`, `home-start.js` | The home page's overlays and the intro clock |
-| `window.__montage` | `home-montage.js` | The Games page |
+| `window.__home` | `home.js` | The home page's overlays |
+| `window.__wood` | `home-wood.js` | The home page's picture: `state()`, the opening's clock, `frame(dt)` |
+| `window.__games` | `home-wood-games.js` | The Games page: `state()`, `pick(id)`, `frame(dt)` |
 | `__skyhop`, `__kart`, `__village`, `__chess` | each game's `game.js` | Described in each game's doc |
 
-The home page also takes `?intro` (play the intro again) and `?t=1.86` (freeze the intro at 1.86 seconds, with a
-label naming the frame).
+The home page also takes `?intro` (play the opening again) and `?t=1.4` (freeze it at 1.4 seconds). It and the Games
+page take `?quality=full`, `dpr1`, `small-shadows` or `no-shadows` (draw at that level and never change it).
 
 ## Shared features
 
 ### Home page
 
-![The home page after the intro: the two cats on a torn paper page, with a panel for each game around it](../games/img/home/cover.jpg)
+![The home page after the opening: two wooden cats leaning through a torn school page, with a wooden picture for each game around it](../games/img/home/cover.jpg)
 
-The home page is three layers: a 2D canvas for the paper picture (`home-intro-paper.js`), a transparent three.js
-canvas on top for the live 3D cats and the horse (`home-intro-cats.js`), and the DOM for the title, Start and the
-child's strip.
+The home page is one three.js picture in painted wood (`home-wood-scene.js`), with the DOM on top for Start, the title
+and the child's strip. Start works before the picture is up. If the browser has no WebGL, a plain Start and title show
+instead. Everything is built in code from the shapes and wood grain in `home-wood-stuff.js`, with no model or image
+files: the cats (`home-wood-cats.js`), the school page (`home-wood-page.js`), the four pictures
+(`home-wood-scenes.js`) and the carved letters (`home-wood-letters.js`).
 
-The intro is a timeline in `home-intro.js`, a pure module with no DOM: the page wobbles, cracks, tears open on a
-sunburst, Batman jumps through, Roxy follows, and the four game panels slide in, settling at 4.1 seconds. It plays
-once per day per device (`ltw.homeIntro` holds the date), any press skips to the settled frame, and reduced motion
-shows the settled frame still. Sound cues are timed on the same clock, and a skip plays none of them. The poses come
-from small pure functions in `home-motion.js` (squash, hop, blink, glance, breathe), so a frozen `?t=` frame is the
-same every time. The [design notes](../design/README.md) show the storyboard frame by frame.
+The opening is a timeline in `home-wood-plan.js`, a pure module with no DOM: the page wobbles, cracks and tears open on
+a sunburst, Batman jumps through, Roxy follows, the four pictures slide in and Batman waves, settling at 4.6 seconds.
+It plays once per day per device (`ltw.homeIntro` holds the date), any press skips to the settled frame, and reduced
+motion shows the settled frame still. Sound cues are timed on the same clock, and a skip plays none of them. The first
+version was a paper picture; the [design notes](../design/README.md) show its storyboard frame by frame.
 
-After the intro a tap on a cat hops it, and a tap on a panel plays that game's moment with the game's own sound.
-The Games page (`home-montage.html`) draws each game's cast with the game's own drawing code into offscreen canvases,
-then gives each a white die-cut edge as a sticker (`home-montage-sticker.js`).
+After the opening, a tap on a cat hops it. A tap on a picture plays that game's moment with the game's own sound, then
+opens the game. When nobody touches the page for 9 seconds, the cats start doing small things by themselves
+(`home-wood-acts.js`).
+
+The Games page (`home-wood-games.html`) is a ring of four cards in the same wood. The arrow keys, WASD, the two
+arrows, a swipe or the controller turn it. Pressing the front card opens that game; pressing any other card turns the
+ring to it. Its places are in `home-wood-games-plan.js`, and the picked game's scenery behind the
+ring is in `home-wood-games-sets.js`.
+
+Both pages pick how finely they draw. `home-wood-quality.js` lists the levels and `shared/quality.js` chooses one: when
+frames are missed the page steps down to one pixel per point, then a smaller shadow map, then no shadows. The device
+remembers its level, and a later visit tries one step higher.
+
+The paper home page and its Games page are still here as `home-old.html` and `home-montage.html`. Nothing links to
+them.
 
 ### Players and picking a child
 
@@ -119,8 +133,9 @@ and a `games` object with one entry per game. Up to four players; eight colours;
 `update(fn)` is a read-modify-write, so two callers cannot overwrite each other. Every function takes an optional
 `storage` argument, so the unit tests run in node.
 
-The setup wizard (`setup.js`) runs when there are no players. With more than one player the home page shows "who's
-playing" once per browser window (`ltw.picked` in `sessionStorage`). The cats' room sets the child's cat for every
+The home page comes first for everyone (`home-wood-first.js`). With no players, Start makes Player 1 and opens the
+games. "Grown-ups' settings" opens the welcome card, whose "Set up players" opens the setup wizard (`setup.js`). With more than one player, Start or a picture asks
+"who's playing" once per browser window (`ltw.picked` in `sessionStorage`). The cats' room sets the child's cat for every
 game, and the colours picker sets their colour.
 
 ### Grown-ups' gate and panel
@@ -248,7 +263,8 @@ rejects (a missing file gives `null`, and the game draws a stand-in), and sets e
 | `ltw.music` | `shared/music-toggle.js` | Music on or off for the device |
 | `ltw.effectsVolume`, `ltw.musicVolume` | `shared/volume.js` | The Sound Effects and Music sliders, 0 to 1, for the device |
 | `ltw.voice`, `ltw.voice.days`, `ltw.voice.pack` | `shared/voice.js` | The voice switch, the per-day repeat caps and an optional family voice pack |
-| `ltw.homeIntro` | `home-intro.js` | The date the intro last played |
+| `ltw.homeIntro` | `home-intro.js` | The date the opening last played |
+| `ltw.homeWood.quality` | `home-wood-quality.js` | How finely the home page and the Games page draw on this device |
 | `ltw.picked` (`sessionStorage`) | `home.js` | Who's playing was shown in this window |
 | `skyhop.v1` | `games/platformer/game.js` | Sky Hop's save from before profiles; with nobody picked, the whole save |
 

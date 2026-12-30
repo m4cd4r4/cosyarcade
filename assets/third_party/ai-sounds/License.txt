@@ -1,0 +1,10 @@
+Soft bounces, thuds and a kookaburra laugh
+Licence: Stability AI Community License (https://stability.ai/community-license-agreement), which leaves the output ours to pass on.
+Made: 2026-12-29 with Stable Audio 3 (Stability AI) through fal.ai: https://fal.ai/models/fal-ai/stable-audio-3/small/sfx/text-to-audio
+AI-made: none of these is a recording. Each was cut to one sound, faded at the end and levelled.
+
+spring.ogg: "One soft muffled wooden plank bounce, low round felt thump with a gentle upward wobble, quiet, cosy, no metal, clean recording" (seed 101)
+ball.ogg: "One soft rubber beach ball bounce, low rounded hollow bop, quiet, cosy, no metal, clean recording" (seed 102)
+land.ogg: "One tiny soft paw landing on grass, very quiet dull pat, clean recording" (seed 104)
+stomp.ogg: "One soft squash of a plush toy, short dull padded puff, quiet, cosy, clean recording" (seed 103)
+kookaburra.ogg: "One short kookaburra laugh, warm and chuckling, gentle, close, clean recording, no background noise" (seed 104)

@@ -76,7 +76,11 @@ export function toonMaterial(src, { rim = false } = {}) {
 // Only lit materials change: unlit ones (flames, headlights, sky, particles) keep their glow.
 const lit = (m) => m.isMeshLambertMaterial || m.isMeshStandardMaterial || m.isMeshPhongMaterial;
 const swap = (m, opts) => (lit(m) ? toonMaterial(m, opts) : m);
+// Another look (a clay island, a felt one) may take over the shading: a function(root, opts), or null for the cartoon.
+let dress = null;
+export const setDress = (fn) => { dress = fn; };
 export function toonify(root, opts = {}) {
+  if (dress) return dress(root, opts);
   root.traverse((o) => {
     if (!o.isMesh || o.userData.outline || o.userData.noToon) return;
     o.material = Array.isArray(o.material) ? o.material.map((x) => swap(x, opts)) : swap(o.material, opts);
@@ -159,10 +163,11 @@ export function disposeOwned(root) {
     if (h) { h.dispose(); hullFor.delete(g.uuid); }
   }
   for (const m of mats) {
+    if (m.map && m.map.userData.once) m.map.dispose();   // a picture painted for this one thing (a dock's sign), never a shared one
     m.dispose();
     for (const [k, v] of toonFor) if (v === m) toonFor.delete(k);
   }
 }
 
 // Both at once: the usual call for a character or a prop.
-export const cartoon = (root, opts = {}) => addOutlines(toonify(root, opts), opts);
+export const cartoon = (root, opts = {}) => (dress ? dress(root, opts) : addOutlines(toonify(root, opts), opts));

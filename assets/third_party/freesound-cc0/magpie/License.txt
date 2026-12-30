@@ -1,0 +1,6 @@
+An Australian magpie in Kings Park, Perth
+Recording: "Australian Magpie" by dbache
+Source: https://freesound.org/people/dbache/sounds/353060/
+Licence: CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/)
+Fetched: 2026-12-30
+Changed: one call cut out (34 s to 35.15 s), low rumble filtered, ends faded, levelled.

@@ -8,13 +8,19 @@ import * as sound from '../../shared/sound/index.js';
 import { bank } from './sounds.js';
 
 // base is relative to Sky Hop's page; this module is also imported by the home page and skyhop3d, so resolve it here
-const cues = { ...bank.cues };
-const BANK = { ...bank, base: new URL(bank.base, import.meta.url).href, cues };
-sound.useBank(BANK); // the engine registers the cues now and fetches the takes on the first tap
+const MUSIC_BASE = new URL(bank.music.base, import.meta.url).href;
+sound.useBank({ ...bank, base: new URL(bank.base, import.meta.url).href }); // the engine registers the cues now and fetches the takes on the first tap
 
 export function unlock() { sound.unlock(); }
 export function setMuted(m) { sound.setMuted(m); }
 export function isMuted() { return sound.isMuted(); }
+
+// The island's track (sounds.js bank.music): on in its levels, off with no island. Only the game calls this, never the home
+// page or skyhop3d. Asked for before the first tap, it waits for it in the engine; asked for again, it plays on.
+export function islandMusic(island) {
+  const id = 'sky.' + island, p = bank.music.places[id];
+  if (p) sound.music.play(id, p.files, { base: MUSIC_BASE, formats: bank.music.formats, mode: p.mode }); else sound.music.stop();
+}
 
 // The view: its centre in world px and its width. Half a view is HALF_M metres, so the screen's edge pans part way.
 let view = null;
@@ -31,36 +37,6 @@ const play = (id, x, o = {}) => sound.play(id, { at: at(x), ...o });
 function run(semis, gap, o = {}) {
   semis.forEach((s, i) => sound.play('sky.note', { rate: Math.pow(2, s / 12), delay: (o.delay || 0) + i * gap, gain: o.gain }));
 }
-
-// The synthesised few: the old tone shapes, built into the engine's voice (so mute, gaps and caps apply).
-function tones(list) {
-  return (ctx, out, { t, rate = 1 }) => {
-    const oscs = list.map(([f, dur, o = {}]) => {
-      const t0 = t + (o.delay || 0), osc = ctx.createOscillator(), g = ctx.createGain();
-      osc.type = o.type || 'sine';
-      osc.frequency.setValueAtTime(f * rate, t0);
-      if (o.slideTo) osc.frequency.exponentialRampToValueAtTime(o.slideTo * rate, t0 + dur);
-      g.gain.setValueAtTime(0.0001, t0);
-      g.gain.exponentialRampToValueAtTime(o.gain || 0.1, t0 + 0.012);
-      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-      osc.connect(g).connect(out);
-      osc.start(t0); osc.stop(t0 + dur + 0.05);
-      return osc;
-    });
-    return { stop: (when) => oscs.forEach((o) => { try { o.stop(when); } catch (_) { /* ignore */ } }) };
-  };
-}
-const SYNTH = {
-  // magpie: a warbling call as it warns
-  'sky.magWarn': [[880, 0.09, { slideTo: 1180, type: 'triangle', gain: 0.16 }], [1320, 0.09, { slideTo: 990, type: 'triangle', gain: 0.16, delay: 0.1 }], [1170, 0.09, { slideTo: 1400, type: 'triangle', gain: 0.16, delay: 0.2 }]],
-  // kookaburra: a rising-and-tumbling chuckle (triangle now: the old square was the harshest sound in the game)
-  'sky.kooka': [520, 640, 760, 900, 820, 1000, 900, 1150, 1020].map((f, i) => [f, 0.07, { type: 'triangle', gain: 0.1, delay: i * 0.06 }]),
-  // black swan: a soft two-note honk
-  'sky.honk': [[620, 0.16, { slideTo: 520, type: 'sawtooth', gain: 0.08 }], [660, 0.22, { slideTo: 540, type: 'sawtooth', gain: 0.08, delay: 0.22 }]],
-  // a sunbather's grumpy hum
-  'sky.grumble': [[170, 0.18, { slideTo: 140, type: 'sawtooth', gain: 0.06 }], [150, 0.22, { slideTo: 120, type: 'sawtooth', gain: 0.06, delay: 0.2 }]],
-};
-for (const [id, list] of Object.entries(SYNTH)) cues[id] = { ...cues[id], synth: tones(list) };
 
 // The names the game (and the home shell) call. A world x (px) places a sound left or right; everything else is centred.
 export const sfx = {
@@ -103,7 +79,6 @@ export const sfx = {
   drainIn() { play('sky.gurgle'); },
   drainOut() { play('sky.plopOut'); },
   rootSnap() { play('sky.rootSnap'); },
-  grumble(x) { play('sky.grumble', x); },
   basketPop(x) { play('sky.pop', x); run([0, 4, 7], 0.07, { delay: 0.06, gain: 0.8 }); },
   gullCall(x) { play('sky.gull', x); },
   chipsThrow() { play('sky.rustle'); },

@@ -2,12 +2,20 @@
 // so node --test proves them. The island is islands/games.js; the boards on screen are pairsui.js (and the later games'
 // own files); the wiring is gamesgame.js. Every number is TUNING.GAMES.
 //
-// Each game has two sizes, by the child's profile level: young (kindy, pre-primary) and old (year 1, year 2).
+// Each game has a ladder of sizes (TUNING.GAMES.<GAME>.SIZES). The child's profile level says where on it they start and
+// the furthest they go: young (kindy, pre-primary) or old (year 1, year 2). Every GROW_EVERY rounds finished, a step up.
 // Nothing in any game can be failed: a wrong move turns back or hops back, and leaving costs nothing.
 import { TUNING } from './sim.js';
 
 const G = (T) => T.GAMES;
 export const bandOf = (level, T = TUNING) => G(T).BAND[level] || G(T).BAND_DEFAULT;
+
+// The size this child plays now: never under where their level starts, so a child who moves up a year starts there at least.
+function rungOf(state, game, level, T) {
+  const [from, to] = G(T).RUNGS[game][bandOf(level, T)];
+  return Math.min(to, Math.max(from, state?.games?.size?.[game] ?? 0));
+}
+export const sizeOf = (state, game, level, T = TUNING) => G(T)[game.toUpperCase()].SIZES[rungOf(state, game, level, T)];
 
 function shuffle(a, rng) {
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
@@ -18,9 +26,11 @@ function shuffle(a, rng) {
 // A round finished: always a star (the World's level end, given by the caller) and a cheer. The first round of this
 // game today also pays a heart (once a day, as the first ride of a day gives a rosette), so replaying one game cannot
 // open every island. The first round ever of a game gives its sticker. Returns { hearts, stars, sticker }.
-export function roundDone(state, game, T = TUNING) {
+// Every GROW_EVERY rounds the game grows a step for this child, from the next round on.
+export function roundDone(state, game, T = TUNING, level = undefined) {
   const g = state.games, firstEver = !(g.done[game] >= 1);
   g.done[game] = (g.done[game] || 0) + 1;
+  if (g.done[game] % G(T).GROW_EVERY === 0) g.size[game] = Math.min(G(T).RUNGS[game][bandOf(level, T)][1], rungOf(state, game, level, T) + 1);
   let hearts = 0;
   if (g.day[game] !== state.day) { g.day[game] = state.day; hearts = G(T).HEARTS; state.hearts += hearts; }
   return { hearts, stars: 1, sticker: firstEver ? G(T).STICKERS[game] ?? null : null };
@@ -29,7 +39,6 @@ export function roundDone(state, game, T = TUNING) {
 // ------------------------------------------------------------------ pairs --
 // Cards face down in a grid. Turn two: the same stay up; different stay up until hideMiss (the board waits
 // PAIRS.MISS_MS), or until the next card is turned, which turns them back first. The round ends when all are up.
-export const pairsSize = (level, T = TUNING) => G(T).PAIRS.CARDS[bandOf(level, T)];
 export const pairsPreview = (level, T = TUNING) => G(T).PAIRS.PREVIEW_MS[bandOf(level, T)];
 
 export class Pairs {
@@ -79,21 +88,21 @@ export class Pairs {
 // Things in a row, three baskets. Take a thing, then a basket: the right basket keeps it, a wrong one sends it back to
 // the row (nothing lost). A colour round sorts by colour (each basket painted its colour), a shape round by shape (round,
 // long, star; every thing a different colour, so colour is no help), a counting round fills each basket with as many as
-// its dots (1, 2, 3; any thing fits until the basket is full). Young plays one colour round; old plays colour, shape and
-// counting in a row on one board, and the three together are one round for the rewards.
-export const sortRounds = (level, T = TUNING) => G(T).SORT.ROUNDS[bandOf(level, T)].slice();
+// its dots (1, 2, 3; any thing fits until the basket is full). The size says which rounds follow one another on one board
+// (together they are one round for the rewards) and whether a fourth basket stands there.
 
 export class Sort {
   // kind: 'colour' | 'shape' | 'count'. rng() is 0..1.
-  constructor(kind, rng = Math.random, T = TUNING) {
+  constructor(kind, rng = Math.random, T = TUNING, baskets = 3) {
     const S = G(T).SORT;
     this.kind = kind;
     if (kind === 'count') {
       const pic = S.COUNT_KINDS[Math.floor(rng() * S.COUNT_KINDS.length)];
-      this.baskets = S.COUNTS.map((n) => ({ key: n, need: n, got: 0 }));
-      this.things = Array.from({ length: S.COUNTS.reduce((a, b) => a + b, 0) }, () => ({ key: null, pic }));
+      const counts = S.COUNTS.slice(0, baskets);
+      this.baskets = counts.map((n) => ({ key: n, need: n, got: 0 }));
+      this.things = Array.from({ length: counts.reduce((a, b) => a + b, 0) }, () => ({ key: null, pic }));
     } else {
-      const keys = kind === 'colour' ? Object.keys(S.COLOURS) : S.SHAPES, each = S.THINGS / keys.length;
+      const keys = (kind === 'colour' ? Object.keys(S.COLOURS) : S.SHAPES).slice(0, baskets), each = S.EACH;
       this.baskets = keys.map((k) => ({ key: k, need: each, got: 0 }));
       this.things = [];
       for (const k of keys) {
@@ -134,8 +143,7 @@ export class Sort {
 // the tray goes to the next dent: the colour the row has there is kept, any other bounces back (nothing lost). The round
 // ends when every dent is filled. No two pebbles side by side in the row are the same colour, so every step is a change
 // a child can see.
-export const patternLen = (level, T = TUNING) => G(T).PATTERN.LEN[bandOf(level, T)];
-export const patternColours = (level, T = TUNING) => G(T).PATTERN.KINDS.slice(0, G(T).PATTERN.COLOURS[bandOf(level, T)]);
+export const patternColours = (size, T = TUNING) => G(T).PATTERN.KINDS.slice(0, size.colours);
 
 export class Pattern {
   // len pebbles from `colours` (ids, e.g. ['red', 'blue', 'yellow']). rng() is 0..1.
@@ -169,22 +177,20 @@ export class Pattern {
 // On the pier: a cast puts the float in the water; a fish's shadow swims to it (FISH.WAIT_MS, picked each cast); the
 // float dips and a pull within the bite window (by level) lands the fish. The window running out: the fish swims off
 // (a miss, nothing lost) and the next one sets out after FISH.AGAIN_MS, the float still in the water. A fish landed is
-// held up and let go; then the next cast. FISH.ROUND fish is a round. A pull at any other time does nothing.
+// held up and let go; then the next cast. The size says how many fish are a round. A pull at any other time does nothing.
 //   idle --cast--> wait --(timer)--> bite --pull--> landed --letGo--> idle (or done after the last fish)
 //                                     bite --(timer)--> gone --(timer)--> wait
-export const fishWindow = (level, T = TUNING) => G(T).FISH.WINDOW_MS[bandOf(level, T)];
 
 export class Fishing {
-  // win: the bite window in ms (fishWindow(level)). rng() is 0..1.
-  constructor(win, rng = Math.random, T = TUNING) {
-    this.F = G(T).FISH; this.win = win; this.rng = rng;
+  // win: the bite window in ms; round: how many fish. rng() is 0..1.
+  constructor({ win, round }, rng = Math.random, T = TUNING) {
+    this.F = G(T).FISH; this.win = win; this.need = round; this.rng = rng;
     this.phase = 'idle';
     this.timer = 0;              // ms left in this phase (wait, bite, gone)
     this.caught = 0;
     this.misses = 0;
     this.kind = null;            // the fish just landed
   }
-  get need() { return this.F.ROUND; }
   get done() { return this.phase === 'done'; }
   waitMs() { const [a, b] = this.F.WAIT_MS; return Math.round(a + (b - a) * this.rng()); }
   // Cast: only with the line in (idle). { ok, wait } or { ok: false }.
@@ -220,20 +226,20 @@ export class Fishing {
   }
 }
 
-// The rounds on one board: a Sort for each kind in sortRounds(level), in order. next() deals the following round once
+// The rounds on one board: a Sort for each kind in size.rounds, in order. next() deals the following round once
 // this one is done; finished once the last is done.
 export class SortGame {
-  constructor(level, rng = Math.random, T = TUNING) {
-    this.kinds = sortRounds(level, T); this.rng = rng; this.T = T;
+  constructor({ rounds, baskets }, rng = Math.random, T = TUNING) {
+    this.kinds = rounds.slice(); this.baskets = baskets; this.rng = rng; this.T = T;
     this.round = 0;
-    this.sort = new Sort(this.kinds[0], rng, T);
+    this.sort = new Sort(this.kinds[0], rng, T, baskets);
   }
   get last() { return this.round >= this.kinds.length - 1; }
   get finished() { return this.last && this.sort.done; }
   next() {
     if (!this.sort.done || this.last) return false;
     this.round++;
-    this.sort = new Sort(this.kinds[this.round], this.rng, this.T);
+    this.sort = new Sort(this.kinds[this.round], this.rng, this.T, this.baskets);
     return true;
   }
 }

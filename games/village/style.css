@@ -19,6 +19,15 @@ canvas#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: bl
 }
 .hand-btn.idle { background: #fff; opacity: 0.85; }
 .hand-btn.pulse { animation: hand-pulse 0.7s ease-in-out infinite; }
+/* a job done by holding: a green ring fills as it gets done; the button sinks while it is held, and asks to be pressed while it is not */
+.hand-btn.hold::after { content: ''; position: absolute; inset: -17px; border-radius: 50%; pointer-events: none;
+  background: conic-gradient(#2fbf71 var(--done, 0%), rgba(255, 255, 255, 0.85) 0);
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 13px), #000 calc(100% - 12px)); mask: radial-gradient(closest-side, transparent calc(100% - 13px), #000 calc(100% - 12px)); }
+.hand-btn.hold { animation: hand-press 1.1s ease-in-out infinite; }
+.hand-btn.hold.down { animation: hand-work 0.32s ease-in-out infinite alternate; }
+@keyframes hand-press { 0%, 45%, 100% { transform: none; } 65%, 85% { transform: translateY(5px) scale(0.9); } }
+@keyframes hand-work { from { transform: translateY(4px) scale(0.94) rotate(-7deg); } to { transform: translateY(4px) scale(0.94) rotate(7deg); } }
+@media (prefers-reduced-motion: reduce) { .hand-btn.hold, .hand-btn.hold.down { animation: none; } }
 @keyframes hand-pulse { 50% { transform: scale(1.08); } }
 
 /* The pocket bar: slots along the bottom, an icon each and a big number for a stack. */
@@ -65,7 +74,7 @@ canvas#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: bl
   max-width: calc(100vw - 16px); background: rgba(255, 255, 255, 0.92); border: 4px solid #1b2a49; border-radius: 22px; box-shadow: 0 5px 0 #1b2a49;
   animation: seeds-in 0.22s ease-out;
 }
-.seeds[hidden] { display: none; }
+.seeds[hidden], .seed[hidden] { display: none; }
 @keyframes seeds-in { from { opacity: 0; transform: translateY(14px) scale(0.92); } }
 .seed {
   position: relative; width: 76px; height: 92px; padding: 0; font: inherit; cursor: pointer; touch-action: none;
@@ -92,6 +101,11 @@ canvas#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: bl
 .night .moon { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); font-size: min(26vh, 200px); line-height: 1; filter: drop-shadow(0 0 40px rgba(255, 246, 200, 0.6)); }
 .night .day { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); font-size: min(22vh, 170px); font-weight: 900; color: #fff6c8; line-height: 1; text-shadow: 0 6px 0 rgba(0, 0, 0, 0.25); }
 .night .moon[hidden] { display: none; }
+
+/* A look's crossing (looks/voyage.js): the last picture, fading, while the scene changes behind it; and what is put away meanwhile. */
+.cut { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 20; pointer-events: none; }
+.cut[hidden] { display: none; }
+body.sailing :is(.pocket, .hand-btn, .today-pointer, .req, .need, .bond) { visibility: hidden; }
 
 /* The crossing: sky and sea over everything while the boat sails to the next island. --k runs 0 to 1 across. */
 .sail {
@@ -128,6 +142,8 @@ canvas#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: bl
   border-right: 4px solid #1b2a49; border-bottom: 4px solid #1b2a49; transform: translateX(-50%) rotate(45deg);
 }
 .need .empty { opacity: 0.55; }
+.need .part { position: relative; }
+.need .part i { position: absolute; inset: 0; font-style: normal; clip-path: inset(calc(100% * (1 - (0.12 + 0.76 * var(--k)))) 0 0 0); }   /* part of the way: filled from the bottom */
 .need.in { animation: need-in 0.28s ease-out; }
 @keyframes need-in { from { transform: translate(-50%, -100%) scale(0.4); opacity: 0; } }
 @media (max-width: 480px) { .need { font-size: 28px; padding: 8px 10px; } .need.many { font-size: 22px; gap: 3px; } }   /* more than one row of hearts on a phone: smaller, so a tall bubble stays clear of the top bar */
@@ -225,7 +241,7 @@ canvas#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: bl
 /* the board's close cross sits just under the World's top bar (mute and pause, 64px, at the top right), not beneath it */
 .jig-close { position: absolute; top: calc(max(12px, env(safe-area-inset-top)) + 80px); right: 16px; width: 72px; height: 72px; border-radius: 50%; border: 5px solid #1b2a49; background: #fff; font-size: 34px; color: #1b2a49; box-shadow: 0 5px 0 #1b2a49; cursor: pointer; }
 /* the sofa nap: Zzz drifting up over the cat */
-.zzz { position: fixed; z-index: 40; pointer-events: none; font-size: 40px; transform: translate(-50%, -100%); animation: zzz-up 1.6s ease-in-out infinite; }
+.zzz { position: fixed; z-index: 40; pointer-events: none; font-size: 46px; filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 2px 2px #2b2a5a88); transform: translate(-50%, -100%); animation: zzz-up 1.6s ease-in-out infinite; }
 .zzz[hidden] { display: none; }
 @keyframes zzz-up { 0% { opacity: 0; margin-top: 10px; } 40% { opacity: 1; } 100% { opacity: 0; margin-top: -40px; } }
 .recipe .pic { margin-top: 22px; }
@@ -384,6 +400,29 @@ canvas#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: bl
 .need .word { grid-column: 1 / -1; font-size: 20px; margin-top: 2px; }
 @media (max-width: 480px) { .need .word, .req .word { font-size: 18px; } }
 
+/* the story's words (speechui.js): a plain panel, large sentence case, short lines, each word a thing to tap. The picture of who
+   speaks and the ear sit on its top corners. The rest of the screen's buttons wait, but Home and the hand. */
+.speech { position: fixed; z-index: 48; left: 50%; transform: translateX(-50%); bottom: calc(22px + env(safe-area-inset-bottom)); width: max-content; max-width: min(760px, calc(100vw - 260px));
+  padding: 26px 34px 20px; background: #fffdf7; border: 5px solid #1b2a49; border-radius: 26px; box-shadow: 0 6px 0 #1b2a49; animation: speech-in 0.2s ease-out; }
+.speech[hidden], .speech .ear[hidden], .speech .who[hidden] { display: none; }
+.speech p { margin: 0; font-size: 36px; line-height: 1.5; text-align: left; }
+.speech[data-level="listen"] p { font-size: 52px; text-align: center; }
+.speech .w { font: inherit; font-weight: 700; color: #1b2a49; background: none; border: 0; border-radius: 12px; margin: 0 -3px; padding: 0 6px; min-height: 48px; cursor: pointer; }
+.speech .w.at { box-shadow: inset 0 -5px 0 #3b82d6; }
+.speech .w.on { background: #ffe14d; }
+.speech .who { position: absolute; left: -18px; top: -38px; font-style: normal; font-size: 46px; line-height: 1; }
+.speech .ear .ltw-slash { display: none; }   /* the speaker without its sound-off stroke */
+.speech .ear { position: absolute; right: -14px; top: -36px; width: 64px; height: 64px; border-radius: 50%; border: 4px solid #1b2a49; background: #fff; display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; }
+@keyframes speech-in { from { opacity: 0; transform: translateX(-50%) translateY(14px); } }
+body.telling :is(.pocket, .today-btn, .today-pointer, .req, .need, .bond) { visibility: hidden; }
+/* a phone held upright: at the top, where the hearts are, so the cat, whoever it is about and the hand stay in sight */
+@media (max-width: 720px) { body.telling .hearts { visibility: hidden; } .speech { bottom: auto; top: calc(116px + env(safe-area-inset-top)); max-width: calc(100vw - 32px); } }
+@media (max-width: 480px) {
+  .speech { padding: 20px 16px 10px; } .speech p { line-height: 44px; } .speech[data-level="listen"] p { line-height: 1.4; } .speech .w { min-height: 44px; } .speech p { font-size: 27px; } .speech[data-level="listen"] p { font-size: 44px; }
+  .speech .w { margin: 0 -4px; padding: 0 5px; } .speech .who { left: 4px; } .speech .ear { right: 2px; width: 56px; height: 56px; }
+}
+@media (prefers-reduced-motion: reduce) { .speech { animation: none; } }
+
 /* for grown-ups (phase 7, slice 4): today's jobs on the World's pause screen, plain words for a parent */
 .pause-list p { margin: 4px 0; }
 .pause-list .pause-list-title { font-weight: bold; font-size: 20px; }
@@ -437,3 +476,42 @@ canvas#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: bl
 .today .today-board { position: relative; }
 .today-book { position: absolute; top: calc(100% + 18px); right: -6px; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; padding: 0; border: 4px solid #1b2a49; border-radius: 18px; background: #fff; box-shadow: 0 4px 0 #1b2a49; cursor: pointer; }
 .today-book svg { width: 48px; height: 48px; }
+
+/* a place opens (opengame.js): its picture over its boat or its door */
+.open-pop { position: fixed; z-index: 55; transform: translate(-50%, -100%); pointer-events: none; font-size: 64px; line-height: 1; padding: 14px 18px; background: #fff; border: 5px solid #f59f00; border-radius: 34px; box-shadow: 0 6px 0 #f59f00; }
+.open-pop[hidden] { display: none; }
+.open-pop.in { animation: book-pop 0.45s cubic-bezier(.3, 1.6, .5, 1); }
+/* a phone: a request too near another shows its first picture only; the jobs button makes room for a board's cross */
+.req.mini { padding: 4px 8px; font-size: 24px; } .req.mini .pics span:not(:first-child), .req.mini .words, .req.mini .fr { display: none; }
+@media (max-width: 480px) { body:has(.gboard:not([hidden])) .today-btn { visibility: hidden; } }
+
+/* ---------------------------------------------------------------- islands with a look (looks/cards.js, looks/photo.js)
+   Everything is laid on one thick handmade card: --card is its painting, a corner every 80 of its 240, stretched by border-image.
+   The trim changes with the island; the size, the place and the yellow ring round the choice do not. */
+.photo { display: block; width: 1em; height: 1em; object-fit: contain; pointer-events: none; }
+body.looks :is(.need, .seeds) {
+  background: none; box-shadow: none; border: 14px solid transparent; border-radius: 0; border-image: var(--card) 80 fill / 36px / 7px round;
+  filter: drop-shadow(0 5px 3px rgba(74, 38, 22, 0.38));
+}
+body.looks .need { padding: 8px 10px; font-size: 38px; margin-top: -20px; }
+body.looks .need::after {
+  bottom: -27px; width: 20px; height: 20px; background: #fdeed3; border: solid var(--trim-dark); border-width: 0 5px 5px 0; border-radius: 4px 0 7px 0;
+}
+body.looks .need .empty { opacity: 1; }
+body.looks .need.in .full { animation: heart-press 0.42s calc(0.16s + var(--i) * 0.07s) cubic-bezier(0.3, 1.7, 0.5, 1) both; }
+@keyframes heart-press { from { transform: scale(0.2) rotate(-24deg); opacity: 0; } }
+body.looks .seeds { padding: 6px; gap: 12px; }
+/* a seed packet: folded paper, its top band crimped, the grown crop on the front */
+body.looks .seed {
+  border: 0; border-radius: 5px 5px 8px 8px; background: linear-gradient(#fffaf0, #f7e6c6);
+  box-shadow: inset 0 0 0 2px rgba(150, 100, 56, 0.28), inset 0 -7px 9px rgba(170, 112, 62, 0.2), 0 4px 5px rgba(74, 38, 22, 0.36);
+}
+body.looks .seed::before {
+  height: 25px; border: 0; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.28) 0 2px, transparent 2px 6px), var(--tint, #ccc);
+  clip-path: polygon(0 0, 100% 0, 100% 80%, 95% 100%, 90% 80%, 85% 100%, 80% 80%, 75% 100%, 70% 80%, 65% 100%, 60% 80%, 55% 100%, 50% 80%, 45% 100%, 40% 80%, 35% 100%, 30% 80%, 25% 100%, 20% 80%, 15% 100%, 10% 80%, 5% 100%, 0 80%);
+}
+body.looks .seed .pic { font-size: 58px; margin-top: 22px; }
+body.looks .seed .num { color: #6b3f22; }
+body.looks .seed.sel { box-shadow: inset 0 0 0 2px rgba(150, 100, 56, 0.28), 0 0 0 5px #ffd400, 0 8px 8px 3px rgba(74, 38, 22, 0.42); }
+@media (max-width: 480px) { body.looks .need { font-size: 30px; padding: 4px 5px; } body.looks .need.many { font-size: 23px; } }
+@media (prefers-reduced-motion: reduce) { body.looks .need.in .full { animation: none; } }

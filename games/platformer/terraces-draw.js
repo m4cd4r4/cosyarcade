@@ -182,6 +182,38 @@ export function drawChips(c, x, y, s = 1, t = 0) {
   c.restore();
 }
 
+// The chips in the cat's paw, in front of it and as big as they looked on the ground. from: where they were picked up;
+// k: 0-1, how far along they are from there to the paw.
+export function drawChipsHeld(c, x, y, from, k, t) {
+  const e = 1 - (1 - k) * (1 - k);
+  const px = from ? from.x + (x - from.x) * e : x, py = from ? from.y + (y - from.y) * e - Math.sin(k * Math.PI) * 26 : y;
+  drawChips(c, px, py + (k >= 1 ? Math.sin(t * 5) * 1.2 : 0), 1.3);
+}
+
+// Where a throw would land (terraces.js aimChips): dots along the arc and a ring on the ground.
+export function drawChipsAim(c, aim, t) {
+  c.save(); c.strokeStyle = 'rgba(43,58,85,.75)'; c.lineWidth = 1.5;
+  aim.pts.forEach((q, i) => {
+    if (i < 1) return; // the first dot sits on the bag itself
+    dot(c, q.x, q.y, 3 + 1.4 * Math.max(0, Math.sin(t * 7 - i * 0.7)), '#ffffff'); c.stroke();
+  });
+  const r = 14 + Math.sin(t * 7) * 2;
+  c.beginPath(); c.ellipse(aim.x, aim.y - 2, r, 5, 0, 0, Math.PI * 2); c.strokeStyle = '#2b3a55'; c.lineWidth = 5; c.stroke();
+  c.strokeStyle = '#ffd23f'; c.lineWidth = 3; c.stroke();
+  c.restore();
+}
+
+// The button that throws, over the cat's head: the X key, or the pad's round X.
+export function drawThrowKey(c, x, y, isPad, t) {
+  const down = Math.sin(t * 6) > 0.3 ? 2 : 0;
+  c.save(); c.translate(x, y); c.lineWidth = 2.5; c.strokeStyle = '#2b3a55';
+  if (isPad) { dot(c, 0, 4, 12, '#2b3a55'); dot(c, 0, down, 11, '#3d8be0'); c.stroke(); }
+  else { c.fillStyle = '#2b3a55'; rr(c, -12, -8, 24, 24, 6); c.fill(); c.fillStyle = '#ffffff'; rr(c, -12, -12 + down, 24, 23, 6); c.fill(); c.stroke(); }
+  c.strokeStyle = isPad ? '#ffffff' : '#2b3a55'; c.lineWidth = 3.2; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(-4, down - 4); c.lineTo(4, down + 4); c.moveTo(4, down - 4); c.lineTo(-4, down + 4); c.stroke();
+  c.restore();
+}
+
 // Chips thrown on the lawn: the cup tipped over, chips spilt in front of it.
 export function drawChipsDown(c, ch, t) {
   if (ch.state === 'fly') { c.save(); c.translate(ch.x + ch.w / 2, ch.y + ch.h / 2); c.rotate(t * 10); drawChips(c, 0, 0, 0.9); c.restore(); return; }

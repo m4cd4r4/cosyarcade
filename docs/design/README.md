@@ -5,6 +5,9 @@ mock-up, not a painting, so the finished game can differ in small ways.
 
 ## The home screen
 
+These drawings are of the first home screen, made in paper. It has since been remade in painted wood, with the same
+story.
+
 Three ideas for the first open of the day, each drawn as a short strip. B was picked, then drawn frame by frame.
 
 ![Concept A: a brick wall over the home, which cracks as Batman punches through](img/concept-a.jpg)

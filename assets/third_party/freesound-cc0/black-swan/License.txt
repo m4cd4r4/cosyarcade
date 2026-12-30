@@ -1,0 +1,6 @@
+A black swan honk
+Recording: "Waterfowl - Black Swans, Take 3" by TheKingOfGeeks360
+Source: https://freesound.org/people/TheKingOfGeeks360/sounds/861149/
+Licence: CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/)
+Fetched: 2026-12-30
+Changed: one call cut out (5.08 s to 5.73 s), low rumble filtered, ends faded, levelled.

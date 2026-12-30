@@ -6,7 +6,7 @@ export const PAIRS_UI = {
   aspect: 1.25,                 // card height over width
   gap: 14,                      // px between cards
   maxW: 190,                    // the widest a card gets (a big screen)
-  cols: { wide: { 6: 3, 12: 4 }, tall: { 6: 2, 12: 3 } },   // columns by screen shape and card count
+  cols: { wide: { 6: 3, 8: 4, 10: 5, 12: 4, 16: 4, 18: 6 }, tall: { 6: 2, 8: 2, 10: 2, 12: 3, 16: 4, 18: 3 } },   // columns by screen shape and card count
   top: 168,                     // on a tall screen the board starts under the World's two rows (style.css .pairs.tall)
   bars: 100,                    // on a wide screen this much is kept clear at the top (the World's row) and at the bottom (the pocket)
   frame: 48,                    // the board's own padding and border, both sides (style.css .pairs-board)

@@ -201,6 +201,15 @@ export const TUNING = {
   sandwichRest: 30,     // px above the basket's lid where the sandwich comes to rest
   chipsThrowV: 260,     // px/s a thrown bag of chips flies forward
   chipsThrowVy: -320,   // and up (it lands about 4 tiles ahead)
+  quokkaWaveR: 170,     // px: a cat this near gets a wave from a quokka that still has its gumnut to give
+  rooGiveR: 170,        // px: the trampoline kangaroo gives its heart to a cat this near
+  rooStayS: 0.5,        // s it stays on after the heart has arrived
+  rooLeaveV: 300,       // px/s it bounces away to the right
+  rooLeaveUp: -1000,    // px/s up off the mat: over the 6-tile cliff
+  rooLeaveHop: -430,    // px/s up in each hop after that
+  giftS: 0.7,           // s a friend's present takes to fly over to the cat (gift.js)
+  giftArc: 54,          // px the present rises over the straight line on its way
+  chipsPickS: 0.35,     // s a picked-up bag takes to fly into the cat's paw
   chipsS: 4,            // s the chips lie on the lawn before the gulls have eaten them all
   gullDecoyRange: 480,  // px from the chips a gull's post can be and still fly down to them (about a screen)
   gullDiveV: 300,       // px/s a gull flies down to the chips

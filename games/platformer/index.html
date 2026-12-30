@@ -10,6 +10,8 @@
 </head>
 <body>
 <canvas id="game"></canvas>
+<!-- the hero picker and the map in painted wood (wood.js); the game itself is drawn on #game -->
+<canvas id="wood" aria-hidden="true"></canvas>
 
 <a id="home" class="chip" href="../../index.html" aria-label="Home">
   <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M3 12 12 4l9 8v8a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="#ffd23f" stroke="#5a2d0c" stroke-width="2" stroke-linejoin="round"/></svg>
@@ -34,6 +36,7 @@
 <!-- World map: drawn on the canvas; this layer takes taps and holds the hero button. A div, not a
      section.screen, so the gamepad drives the map itself instead of focusing menu buttons. -->
 <div id="screen-map" class="map-ui hidden">
+  <div id="map-lives" class="map-lives"><svg viewBox="0 0 40 36" width="38" height="34" aria-hidden="true"><path class="fur" d="M5 3l9 6q6-2 12 0l9-6v17q0 14-15 14T5 20z" stroke-width="2.5" stroke-linejoin="round"/><path d="M20 12l-4 11q-5 8 4 9 9-1 4-9z" fill="#fff"/><g fill="#f2c33c"><circle cx="12" cy="19" r="3.4"/><circle cx="28" cy="19" r="3.4"/></g><g fill="#120d14"><circle cx="12" cy="19" r="1.8"/><circle cx="28" cy="19" r="1.8"/></g><path d="M18 25h4l-2 2z" fill="#f58fa5"/></svg><b></b></div>
   <div class="map-bar">
     <button id="change-hero" class="btn ghost" type="button">Change hero</button>
   </div>

@@ -1,0 +1,7 @@
+Sky Hop: Perth
+Author: Stable Audio 3 (AI-made)
+Source: https://fal.ai/models/fal-ai/stable-audio-3/medium/text-to-audio
+Licence: Stability AI Community License (https://stability.ai/community-license-agreement), which leaves the output ours to pass on.
+Made: 2026-12-29 with Stable Audio 3 (Stability AI) through fal.ai. AI-made, not a recording. Seed 201. Prompt: Breezy instrumental, bossa nova nylon guitar with brushed drums, by the river, relaxed, 100 bpm
+Original file: perth-2-20261229-143653.flac, 8899975 bytes, sha256 493e94e66080978ec9dfd035ee3456ba9dfc0d2f81b22a3358229f696387b981 (not kept in this repo).
+Changed here by scripts/music-ship.mjs: re-encoded to sky-perth.ogg (Vorbis, about 96 kbps) and sky-perth.m4a (AAC 96k), 44.1 kHz stereo, tags removed; level -4.8 dB.

@@ -1,0 +1,24 @@
+/* The loading picture: both cats in the clay boat, until the island stands (game.js takes #loading away).
+   The page is busy for seconds at a time while the island is made, so only transform and opacity move: the browser keeps those going by itself.
+   The pictures in loading/ are photos of the game's own clay models. --u: one unit of the picture; --lift: how far it is raised on a tall screen. */
+#loading { --u: min(100vw / 550, 100vh / 760); --lift: max(0px, (100vh - var(--u) * 800) * 0.42);
+  position: fixed; inset: 0; z-index: 56; overflow: hidden; pointer-events: none; background: linear-gradient(#ffd0a0, #ffe9cb 62%); transition: opacity 0.45s; }
+#loading.gone { opacity: 0; }
+#loading ~ .home-btn { z-index: 57; }
+#loading img { position: absolute; display: block; max-width: none; left: calc(var(--u) * var(--x)); top: calc(var(--u) * var(--y)); width: calc(var(--u) * var(--w)); height: calc(var(--u) * var(--h)); }
+#loading .shut { opacity: 0; animation: load-blink 4.3s steps(1) infinite; }
+#loading .bob { position: absolute; left: 50%; bottom: calc(var(--lift) + var(--u) * 188); width: 0; height: 0; animation: load-bob 3.4s ease-in-out infinite; }
+#loading .cat { position: absolute; transform-origin: 0 calc(var(--u) * -95); animation: load-breathe 1.7s ease-in-out infinite; }
+#loading .cat + .cat { animation-delay: -0.8s; }
+/* A row of waves: --b how high it stands, --k its size, --s the seconds one wave takes to pass. Deep water fills in below it. */
+#loading .row { --w: calc(var(--u) * 369 * var(--k)); --h: calc(var(--u) * 196 * var(--k)); position: absolute; left: 0; bottom: calc(var(--lift) + var(--u) * var(--b)); width: calc(100vw + var(--w)); height: var(--h);
+  background: var(--pic) 0 0 / var(--w) var(--h) repeat-x, var(--pic) calc(var(--w) / 2) 0 / var(--w) var(--h) repeat-x; animation: load-roll var(--s) linear infinite; }
+#loading .row::before { content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: 70%; height: 100vh; background: #3d4b98; }
+#loading .w0 { --pic: url(loading/wave0.webp); }
+#loading .w1 { --pic: url(loading/wave1.webp); }
+#loading .w2 { --pic: url(loading/wave2.webp); }
+@keyframes load-roll { to { transform: translateX(calc(var(--w) * -1)); } }
+@keyframes load-bob { 0%, 100% { transform: translateY(calc(var(--u) * 7)) rotate(-4deg); } 50% { transform: translateY(calc(var(--u) * -9)) rotate(4deg); } }
+@keyframes load-breathe { 50% { transform: scaleY(1.035); } }
+@keyframes load-blink { 0%, 100% { opacity: 0; } 46% { opacity: 1; } 49.5% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #loading, #loading * { animation: none; transition: none; } }

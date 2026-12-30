@@ -8,9 +8,9 @@ import { houseSvg } from '../../shared/home-icon.js';
 function placePic(el, id) { const p = BOAT_VIS.places[id] || ''; if (p === '🏠') el.innerHTML = houseSvg('1em'); else el.textContent = p; }
 
 export const BOAT_VIS = {
-  crossing: { in: 0.3, hold: 0.4, armMs: 350, fadeEase: 9, boat: '⛵', waves: 3 },   // share of SAIL_MS fading in and sailing (the rest fades out on the new island); a press this soon after starting is not a skip; fade speed; the boat; rows of waves
-  places: { home: '🏠', stable: '🐴', village: '🛖', games: '🧩' },                                           // the picture of each island: where the boat leaves from and where it is going
-  need: { ms: 2800, full: '❤️', empty: '🤍', edge: 10, catPad: 30, perRow: 10 },                 // how long the bubble stays, its two hearts, the gap it keeps from the screen edge (px), half the room it leaves the cat across (px), hearts in a row
+  crossing: { in: 0.3, hold: 0.4, armMs: 350, fadeEase: 9, boat: '⛵', waves: 3, frameMs: 100 },   // frameMs: the most one frame counts for (building an island is one long frame and must not use up the crossing); share of SAIL_MS fading in and sailing (the rest fades out on the new island); a press this soon after starting is not a skip; fade speed; the boat; rows of waves
+  places: { home: '🏠', stable: '🐴', village: '🛖', games: '🧩', reef: '🐚' },                                           // the picture of each island: where the boat leaves from and where it is going
+  need: { ms: 2800, full: '❤️', empty: '🤍', edge: 10, catPad: 30, perRow: 10, each: [[65, 10], [20, 5]] },                 // how long the bubble stays, its two hearts, the gap it keeps from the screen edge (px), half the room it leaves the cat across (px), hearts in a row
 };
 
 const div = (cls, text = '') => { const el = document.createElement('div'); el.className = cls; el.textContent = text; return el; };
@@ -45,6 +45,7 @@ export function makeCrossing(ms) {
     },
     step(dtMs) {
       if (!run) return;
+      dtMs = Math.min(dtMs, V.frameMs);
       run.t += dtMs;
       if (!run.mid && run.t >= ms * V.in) mid();
       const sailing = ms * (V.in + V.hold), covered = run.t < sailing;
@@ -71,12 +72,18 @@ export function makeNeedBubble() {
     // word (phase 7, slice 3): a reader's label under the pictures ("need 25 hearts", words.js), or null for no label element
     show(have, need, icons = V, word = null) {    // icons: { full, empty } (the saddle stand shows bond hearts); html: true = pictures drawn in code (svg: the stall board's rosettes)
       shown = { have, need, word };
-      el.style.setProperty('--cols', Math.min(need, V.perRow));    // rows of ten: a locked room needs up to 30
-      el.replaceChildren(...Array.from({ length: need }, (_, i) => { const s = document.createElement('span'); s[icons.html ? 'innerHTML' : 'textContent'] = i < have ? icons.full : icons.empty; s.className = i < have ? 'full' : 'empty'; return s; }));
+      const each = V.each.find(([over]) => need > over)?.[1] || 1, n = Math.ceil(need / each);   // a far-off island: each heart drawn stands for 5 or 10, and fills from the bottom as they come in
+      el.style.setProperty('--cols', Math.min(n, V.perRow));       // rows of ten
+      el.replaceChildren(...Array.from({ length: n }, (_, i) => {
+        const s = document.createElement('span'), k = Math.max(0, Math.min(1, (have - i * each) / each)), put = (to, pic) => { to[icons.html ? 'innerHTML' : 'textContent'] = pic; };
+        put(s, k === 1 ? icons.full : icons.empty); s.className = k === 1 ? 'full' : k > 0 ? 'part' : 'empty'; s.style.setProperty('--i', i);
+        if (k > 0 && k < 1) { const p = document.createElement('i'); put(p, icons.full); p.style.setProperty('--k', k); s.appendChild(p); }
+        return s;
+      }));
       if (word) { const w = document.createElement('span'); w.className = 'word'; w.textContent = word; el.appendChild(w); }
       el.hidden = false;                                           // shown before measuring: a phone gets fewer hearts a row until the bubble fits the screen (25 in rows of ten did not at 390)
-      el.classList.toggle('many', need > V.perRow);               // a phone: two rows or more get smaller hearts (style.css), so the bubble stays clear of the top bar
-      for (let cols = Math.min(need, V.perRow); cols > 1 && el.offsetWidth > window.innerWidth - 2 * V.edge; cols--) el.style.setProperty('--cols', cols - 1);
+      el.classList.toggle('many', n > V.perRow);               // a phone: two rows or more get smaller hearts (style.css), so the bubble stays clear of the top bar
+      for (let cols = Math.min(n, V.perRow); cols > 1 && el.offsetWidth > window.innerWidth - 2 * V.edge; cols--) el.style.setProperty('--cols', cols - 1);
       left = V.ms;
       el.classList.remove('in'); void el.offsetWidth; el.classList.add('in');
     },

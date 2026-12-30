@@ -1,4 +1,4 @@
-// The child's side of the home page (index.html, under the poster that home-poster.js draws): first-run parent
+// The child's side of the home page (index.html, over the picture home-wood.js draws; and home-old.html): first-run parent
 // setup, who's playing, the child's strip (name, stars, time, cats, stickers, colours), the lock screen,
 // and the grown-ups' panel behind the key (held for 3 seconds, shared/gate.js). The games are on the Games page.
 import * as profiles from './shared/profiles.js';

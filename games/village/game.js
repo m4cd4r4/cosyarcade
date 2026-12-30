@@ -3,9 +3,9 @@
 // toon shading, outlines, bright colours, a round walking cat, and bouncy motion.
 import * as THREE from '../../vendor/three.module.js';
 import { mergeGeometries } from '../../vendor/BufferGeometryUtils.js';
-import { TUNING, ISLANDS, tuningFor, Walker, edgeR, settle, inside, pickTarget, pickTap, newState, shakeTree, pickUp, slotsFor, emptyPocket, sleep as sleepState, migrate, nextVariant, FRUITS, CROPS, plantSeed, waterSquare, harvestSquare, isGrown, canSail, sailTo, COATS, chooseCoat, SADDLES, bookIds } from './sim.js';
+import { TUNING, ISLANDS, tuningFor, Walker, edgeR, settle, inside, pickTarget, pickTap, stopBeside, newState, shakeTree, pickUp, slotsFor, emptyPocket, sleep as sleepState, migrate, nextVariant, FRUITS, CROPS, plantSeed, waterSquare, harvestSquare, isGrown, canSail, sailTo, COATS, chooseCoat, SADDLES, bookIds } from './sim.js';
 import { Horse, Brushing, care, careDone, giveTreat, treatIn, horseAction, soaping, saddleOpen, chooseSaddle, bondHearts } from './horsesim.js';
-import { HORSE_VIS, buildHorseRound, animateHorseRound, coatIcon, buildSaddle, saddleIcon } from './horse.js';
+import { HORSE_VIS, buildHorseRound, animateHorseRound, coatIcon, buildSaddle, seatSaddle, saddleIcon } from './horse.js';
 import { makePicker } from './picker.js';
 import { buildDock, animateDock, dockPoints, addSignWord } from './dock.js';
 import { buildStable, buildPaddock, buildFence, buildTrough, buildHayStore, setTroughLevel, buildHayBundle, buildBucket, buildBrush, buildWashTub, buildSponge, buildMuckPile, buildBarrow, buildStrawBed, buildSaddleStand, buildTrail, buildTrailLog, buildOldLog, buildStallBoard } from './stableprops.js';
@@ -16,10 +16,11 @@ import { makeVillage } from './villagegame.js';
 import { makeSwap } from './swapgame.js';
 import { makeDecor } from './decorgame.js';
 import { buildChest } from './decorprops.js';
-import { buildHut, buildPorch, buildSwapStall, furnitureIcon } from './villageprops.js';
+import { buildHut, buildPorch, buildPond, buildSwapStall, furnitureIcon } from './villageprops.js';
 import { buildPlaza, buildPairsTable, buildSortStand, buildPebblePath, buildPier, pairsIcon } from './gamesprops.js';
 import { refresh as refreshToday, presentsWaiting, boxesFilled, grownUpsList } from './todaysim.js';
 import { makePresents } from './presentgame.js';
+import { makeOpenings } from './opengame.js';
 import { makeTodayUI, pausePanel } from './todayui.js';
 import { makeBugs, bookPic, buildBookStand } from './bookgame.js';
 import { makeBookUI, BOOK_ICON, friendIcon } from './bookui.js';
@@ -27,10 +28,24 @@ import { omImg, OM } from '../../shared/openmoji.js';
 import { findGarden, findFriends, payPages, openBook as openBookRule, bookTotals } from './booksim.js';
 import { makeGames } from './gamesgame.js';
 import { CARE_VIS, CARE_ICONS, buildPatches, animatePatches, makeBondMeter } from './careui.js';
-import { makeCrossing, makeNeedBubble } from './boatui.js';
+import { BOAT_VIS, makeCrossing, makeNeedBubble } from './boatui.js';
 import { HOUSE_VIS } from './houseprops.js';
 import { makeHouse } from './housegame.js';
 import { makeUpstairs } from './upstairsgame.js';
+import { makeCafe, showWear } from './cafegame.js';
+import { buildCafe } from './cafeprops.js';
+import { makeArcade } from './arcadegame.js';
+import { buildArcade } from './arcadeprops.js';
+import { makePress } from './pressgame.js';
+import { makeReef } from './reefgame.js';
+import { makeReefIsle } from './reefisle.js';
+import { buildQueenBed } from './reefprops.js';
+import { setUpPhotos } from './looks/photo.js';
+import { buildPressHouse } from './pressprops.js';
+import { makeWhale, buildWhale, buildPump, buildCrate, buildBallBox } from './whalegame.js';
+import { makeVisit } from './visitgame.js';
+import { makeStory } from './storygame.js';
+import { homeLookNext, sailsAlong, LEVELS as READING } from './storysim.js';
 import { makePaws } from './pawsgame.js';
 import { sleepStars, canClimb, gardenMud, bedtimeBegun } from './housesim.js';
 import { makeFade, HOUSE_UI } from './houseui.js';
@@ -44,19 +59,22 @@ import { Input } from '../../shared/input.js';
 import { mountWorld } from '../../shared/world.js';
 import { dayOf } from '../../shared/clock.js';
 import { reads, label } from './words.js';
+import { onBox, touched } from './taps.js';
 import { buildCatRound, animateCatRound, catFor, buddyOf } from '../../shared/cats.js';
 import { loadModels } from '../../shared/models.js';
-import { cartoon, toonify, setOutlineSize, greenLeaves, disposeOwned } from '../../shared/toon.js';
+import { cartoon, toonify, setOutlineSize, greenLeaves, disposeOwned, setDress } from '../../shared/toon.js';
 
 // Every visual number lives here (gameplay numbers are in sim.js TUNING).
 export const VIS = {
+  aside: { turn: 1.05, horse: 1.3, ms: 380 },   // the cat steps this far round (radians) from in front of what it is busy with, over this long
+  hayInPaw: 1.7,                                // the hay in its paw, big enough to see from behind
   sandY: 1.0, grassY: 1.2,    // top of the sand ring and of the grass
   colours: {
     skyTop: 0x3fb4ff, skyHorizon: 0xd8f4ff, sea: 0x1fb6ea, shallows: 0x6fe3f2, foam: 0xffffff,
-    sand: 0xffe0a0, sandSide: 0xe8b86a, grass: 0x6fd64a, grassSide: 0x4fae37, cloud: 0xffffff,
+    sand: 0xffe0a0, sandSide: 0xe8b86a, shell: 0xfff2d6, shellSide: 0xf0d3a0, grass: 0x6fd64a, grassSide: 0x4fae37, cloud: 0xffffff,
   },
   edgePoints: 128,            // points round the island outline
-  cam: { up: 12, back: 18, portraitUp: 17, portraitBack: 25, follow: 4, look: 1, dockLean: 7, dockNear: 6, dockFar: 14 },  // dockLean: near a dock the camera drifts this far out to sea, so the boat (towards the viewer, under the pocket bar otherwise) is in the picture; in full within dockNear of the dock, none beyond dockFar
+  cam: { up: 12, back: 18, portraitUp: 17, portraitBack: 25, follow: 4, look: 1, turn: 2.2, turnBack: 5, dockLean: 7, dockNear: 6, dockFar: 14 },  // dockLean: near a dock the camera drifts this far out to sea, so the boat (towards the viewer, under the pocket bar otherwise) is in the picture; in full within dockNear of the dock, none beyond dockFar
   fov: 50,
   sunDir: [0.5, 1, 0.35], hemi: 1.25, sun: 1.6, sunColour: 0xfff1d6,
   shadowSize: 2048, shadowRange: 40,
@@ -66,6 +84,7 @@ export const VIS = {
   kindScale: { tree: 1.5, flower: 2, mushroom: 2, grass: 1.6 }, // on top of LAYOUT s, so the cat reads as small among them
   hop: { stride: 1.5, height: 0.22, squash: 0.14 },  // a hop per stride, squashing on each landing
   breathe: 0.025,             // idle body swell
+  ashore: 5.5,                                       // a look's crossing: how far up the beach from its dock the cat steps off
   pop: { ms: 520, stagger: 18, overshoot: 1.7 },     // props pop up in a ripple out from the cat
   wobble: { kick: 0.32, spring: 60, damp: 6, reach: 0.35 }, // trees and bushes the cat brushes against
   sway: { flower: 0.09, speed: 2.1 },
@@ -127,6 +146,14 @@ export const VIS = {
   minFps: 40,                 // below this for 2 s the pixel ratio and shadows step down
 };
 
+// A look of its own for each island (looks/index.js), everybody's since 30 December 2026: it takes over the shading of everything drawn here,
+// moulds the island's big things and draws the frame through a lens. ?look=old: the cartoon the islands were before.
+// &isle=stable opens on that island, to look at it without sailing there.
+const look3 = new URLSearchParams(location.search).get('look') !== 'old' ? await import('./looks/index.js') : null;
+const storyOn = new URLSearchParams(location.search).get('story') !== '0';   // the story (storysim.js); ?story=0 leaves it out
+const readAs = READING.find((l) => l === new URLSearchParams(location.search).get('read')) || null;   // ?read=listen, sound, read or story: look at one reading level
+if (look3) { setDress(look3.dress); const { cam, ...rest } = look3.VIS; Object.assign(VIS, rest); Object.assign(VIS.cam, cam); }
+
 // Model for each LAYOUT kind (Kenney Nature Kit, CC0, assets/README.md).
 const MODELS = {
   treeOak: 'kenney-nature-kit/tree_oak.glb',
@@ -149,6 +176,10 @@ const MODELS = {
 };
 // Loaded once, at module level (never in the frame loop).
 const modelsReady = loadModels(MODELS);
+// The loading picture (index.html, loading.css) goes once the island stands; after 30 s whatever happens, so a model that never comes cannot leave it up.
+let loading = document.getElementById('loading');
+function dropLoading() { const el = loading; if (!el) return; loading = null; el.classList.add('gone'); setTimeout(() => el.remove(), 500); }
+setTimeout(dropLoading, 30000);
 
 const $ = (id) => document.getElementById(id);
 const ITEM_ICONS = { ...VIS.fruitIcons, ...VIS.crops.icons };   // pocket and basket pictures: fruit and crops
@@ -159,7 +190,7 @@ const dayVariant = () => ((state.day - 1) % VIS.lineVariants + VIS.lineVariants)
 
 // ---------------------------------------------------------------- renderer --
 const canvas = $('scene');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !look3 });
 let pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
 renderer.setPixelRatio(pixelRatio);
 renderer.shadowMap.enabled = true;
@@ -185,6 +216,8 @@ sun.shadow.mapSize.set(VIS.shadowSize, VIS.shadowSize);
 Object.assign(sun.shadow.camera, { left: -VIS.shadowRange, right: VIS.shadowRange, top: VIS.shadowRange, bottom: -VIS.shadowRange, near: 1, far: 200 });
 sun.shadow.bias = -0.0005;
 scene.add(sun, sun.target);
+if (look3) { look3.setUp({ renderer, scene, sun, animals: { cat: () => catBody, horse: () => buildHorseRound(state.horse.coat || COATS[0]) } }); Object.assign(BOAT_VIS.need, look3.hearts()); } else setUpPhotos(renderer, scene);
+const lens = look3 ? look3.makeLens(renderer) : null;
 
 // Sky: a dome fading from deep blue overhead to pale at the horizon.
 {
@@ -199,7 +232,7 @@ scene.add(sun, sun.target);
   geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   const sky = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }));
   sky.renderOrder = -1;
-  scene.add(sky);
+  if (!look3) scene.add(sky);
 }
 
 // ------------------------------------------------------------------ island --
@@ -209,6 +242,7 @@ let isl = null;
 // This child's island: day, hearts, trees, fruit on the ground, pocket, basket, where the cat is (the v1 save blob).
 // Read once from the profile through migrate(), written back on every change that matters.
 let state = migrate(profiles.gameData('village'), ISLANDS.home.layout);
+if (look3 && storyOn) look3.whoStays(() => homeLookNext(state));   // the Queen of Feltland at Home Isle: it is felt for the day
 // today's jobs (phase 7): the button and board, set up after the hearts; a test may name the real day (?test=1&day=YYYY-MM-DD)
 let todayUi = null, sayBoardFor = '', todayOverride = (() => { const q = new URLSearchParams(location.search); return q.has('test') ? q.get('day') : null; })();
 let bookUi = null;                                   // the picture book (phase 8): made with today's board, below
@@ -254,13 +288,15 @@ const sea = new THREE.Mesh(new THREE.CircleGeometry(600, 48), toonMat(C.sea));
 sea.rotation.x = -Math.PI / 2; sea.receiveShadow = true;
 scene.add(sea);
 function buildTerrain() {
+  sea.visible = !isl.isle;                               // a look brings its own sea
+  if (isl.isle) return isl.isle.terrain();
   const g = new THREE.Group();
   const shallows = new THREE.Mesh(new THREE.ExtrudeGeometry(blobShape(-7), { depth: 0.05, bevelEnabled: false, curveSegments: 1 }).rotateX(-Math.PI / 2), toonMat(C.shallows, { transparent: true, opacity: 0.7 }));
   shallows.position.y = 0.02;
   const foam = new THREE.Mesh(new THREE.ExtrudeGeometry(blobShape(-1.8), { depth: 0.05, bevelEnabled: false, curveSegments: 1 }).rotateX(-Math.PI / 2), toonMat(C.foam, { transparent: true, opacity: 0.85 }));
   foam.position.y = 0.06;
   const sand = slab(0, VIS.sandY - 0.25, C.sand, C.sandSide);
-  const grass = slab(isl.T.BEACH, VIS.grassY - 0.25, C.grass, C.grassSide);
+  const grass = isl.data.sand ? slab(isl.T.BEACH, VIS.grassY - 0.25, C.shell, C.shellSide) : slab(isl.T.BEACH, VIS.grassY - 0.25, C.grass, C.grassSide);
   cartoon(sand); cartoon(grass);
   g.add(shallows, foam, sand, grass);
   return { group: g, foam };
@@ -287,7 +323,7 @@ function groundY(x, z) {
   if (isl.data.indoor) return HOUSE_VIS.floorY;        // the house: one flat floor
   const d = Math.hypot(x, z), e = edge(Math.atan2(z, x)) - isl.T.BEACH;
   const t = Math.max(0, Math.min(1, (d - (e - 0.6)) / 1.2));
-  return VIS.grassY + (VIS.sandY - VIS.grassY) * t;
+  return VIS.grassY + (VIS.sandY - VIS.grassY) * t + (isl.isle ? isl.isle.relief(x, z) : 0);
 }
 
 // ------------------------------------------------------------------- fruit --
@@ -353,6 +389,15 @@ function animateFruit(dtMs, t) {
     placeFruit(e, t);
   }
 }
+// A moulded crown is lumpy, so each fruit is moved in from the ring until it sits in the leaves.
+const crownRay = new THREE.Raycaster();
+function pressOn(f, q, w) {
+  const { x, y, z } = f.position, l = Math.hypot(x, z) || 1, out = new THREE.Vector3(x / l, 0, z / l);
+  crownRay.set(out.clone().multiplyScalar(w).setY(y).add(q.pivot.position), out.clone().negate());
+  q.pivot.updateWorldMatrix(true, true);
+  const [leaf] = crownRay.intersectObject(q.owned, true);
+  if (leaf) f.position.copy(leaf.point).sub(q.pivot.position).addScaledVector(out, 0.08);
+}
 // Fruit hanging on a tree: a ring of small fruit on its crown, shown while the tree is full.
 function hangFruit(q) {
   const F = VIS.fruit.onTree, box = new THREE.Box3().setFromObject(q.pivot);
@@ -363,6 +408,7 @@ function hangFruit(q) {
     f.scale.setScalar(F.scale);
     f.position.set(cx + Math.cos(a) * w * F.radius, q.top * (F.low + (F.high - F.low) * ((i * 0.37) % 1)) - 0.25, cz + Math.sin(a) * w * F.radius);
     f.rotation.y = i;
+    if (isl.isle) pressOn(f, q, w);
     g.add(f);
   }
   q.pivot.add(g);
@@ -633,8 +679,12 @@ const CODE_KINDS = {
   washTub: buildWashTub, muckPile: buildMuckPile, barrow: buildBarrow, strawBed: buildStrawBed, saddleStand: buildSaddleStand, trail: buildTrail, trailLog: buildTrailLog, oldLog: buildOldLog, stallBoard: buildStallBoard, bunting: () => new THREE.Group(),   // Stable Isle (stableprops.js); a fence post is only a solid, the fence draws them all
   chest: buildChest,                                                 // the furniture chest in the house (decorprops.js, phase 5)
   bookStand: buildBookStand,                                         // the picture book on its stand in the house (bookgame.js, phase 8)
-  hut: buildHut, resident: buildPorch, swapStall: buildSwapStall,   // Critter Village (villageprops.js): a resident's critter is built into its group by villagegame.js once it has moved in
+  hut: buildHut, resident: buildPorch, pond: buildPond, cafe: buildCafe, cafeDoor: () => new THREE.Group(), swapStall: buildSwapStall,   // Critter Village (villageprops.js): a resident's critter is built into its group by villagegame.js once it has moved in
   plaza: buildPlaza, pairsTable: buildPairsTable, sortStand: buildSortStand, pebblePath: buildPebblePath, pier: buildPier,   // Games Isle (gamesprops.js, phase 6)
+  whale: buildWhale, whaleBlock: () => new THREE.Group(), whaleDoor: () => new THREE.Group(), whalePump: buildPump, whaleCrate: buildCrate, whaleBox: buildBallBox,   // its indoor playground (whaleprops.js)
+  pressHouse: buildPressHouse, pressDoor: () => new THREE.Group(),   // Stable Isle's press house (pressprops.js)
+  queenBed: buildQueenBed,                                           // the Queen's gift on the reef's island (reefprops.js)
+  arcade: buildArcade,                                               // and its arcade machine (arcadeprops.js)
 };
 function placeholder(p) {
   const g = new THREE.Group();
@@ -662,7 +712,7 @@ let props = [];
 function placeProps(models, pop) {
   clearProps();
   props = isl.layout.map((p, i) => {
-    const model = models && models[p.kind], built = CODE_KINDS[p.kind];
+    const moulded = isl.look && isl.look.kinds[p.kind], model = !moulded && models && models[p.kind], built = moulded || CODE_KINDS[p.kind];
     const made = built || (isl.data.indoor && floor().codeKinds[p.kind]);   // the house's furniture is housegame.js's (upstairs: upstairsgame.js)
     const m = made ? made(p) : model ? model.clone() : placeholder(p);
     const ks = Object.entries(VIS.kindScale).find(([k]) => p.kind.startsWith(k));
@@ -701,10 +751,18 @@ function placeProps(models, pop) {
   if (typeof stall !== 'undefined') stall.placed();    // the muck-out: the piles still to shovel, the barrow's load (phase 4)
   if (typeof board !== 'undefined') board.placed();    // the stall board's rosettes, the yard's bunting (phase 4)
   if (typeof village !== 'undefined') village.placed(); // Critter Village: the residents at their huts, their request bubbles (phase 5)
+  if (typeof visit !== 'undefined') visit.placed();     // a friend who sailed home with the cat: at its heels, or up to something in the house
   if (typeof swap !== 'undefined') swap.placed();       // Critter Village's swap stall: the buddy cat behind the counter (phase 5)
   if (typeof decor !== 'undefined') decor.placed();     // the furniture standing on the house's floor squares (phase 5, slice 4)
   if (typeof games !== 'undefined') games.placed();     // Games Isle: no board open on arrival (phase 6)
+  if (typeof openings !== 'undefined') openings.placed();   // the boats' sails: up at the places open to this child
   if (typeof presents !== 'undefined') presents.placed();   // today's presents: the box by the door, the gifts, the swing and slide; the pointer's trail (phase 7)
+  if (typeof press !== 'undefined') press.dressIsland();    // the child's own paper on the boats' sails and the stable's walls
+  if (typeof reef !== 'undefined') reef.placed();           // the coral picked last, at the prow of every boat until the next crossing
+  if (typeof reefIsle !== 'undefined') reefIsle.placed();   // the reef's island: its corals where the child planted them, those on the beach
+  if (typeof whale !== 'undefined') whale.arrive();         // a pail, an apple or a ball for the whale: in the paw on Games Isle, left behind anywhere else
+  if (typeof story !== 'undefined' && story) story.placed();   // the story: the letterbox, the Queen, the hats she gave; last, for the dish in the paw
+  if (typeof arcade !== 'undefined') arcade.placed();       // the arcade machine: a jump through its screen stops here
   if (typeof bugs !== 'undefined') bugs.placed();           // the picture book's bugs on their perches (phase 8), on the props just built
 }
 let models = null;
@@ -729,6 +787,7 @@ function setHorseCoat(coat) {
   horse.mesh.rotation.order = 'YXZ';                                      // a nose up or down on a jump is about its own side-to-side axis
   horse.thing.q.top = new THREE.Box3().setFromObject(horse.mesh).max.y;   // measured standing at the origin
   isl.group.add(horse.mesh);
+  press.dressHorse(horse.mesh);                                           // a blanket of the child's own paper
   presents.dressHorse(horse.mesh);                                        // a bow from a present (phase 7)
   const worn = horse.saddleId; horse.saddleId = null; horse.saddle = null;
   setHorseSaddle(worn);                                                   // the saddle sat on the old mesh: put it on the new one
@@ -739,8 +798,9 @@ function setHorseSaddle(id) {
   if (!horse || horse.saddleId === id) return;
   if (horse.saddle) { horse.saddle.parent.remove(horse.saddle); disposeOwned(horse.saddle); horse.saddle = null; }
   horse.saddleId = id;
-  if (id) { horse.saddle = cartoon(buildSaddle(id)); horse.mesh.userData.body.add(horse.saddle); }
+  if (id) horse.saddle = saddleUp(horse.mesh, id);
 }
+function saddleUp(mesh, id) { const { body } = mesh.userData, s = cartoon(seatSaddle(buildSaddle(id), body)); body.add(s); return s; }
 // The saddle stand shows its saddle until the cat takes it or the horse wears one of its own.
 function syncStand() {
   for (const q of props) if (q.p.kind === 'saddleStand' && q.owned.userData.saddle) q.owned.userData.saddle.visible = !state.horse.saddle && holding !== 'saddle';
@@ -783,6 +843,23 @@ function animateHorse(dt, dtMs, t) {
 let walker = null;
 const fruitHere = () => isl.id === 'home';           // the fruit on the ground in the save lies on Home Isle (its trees dropped it)
 const needBubble = makeNeedBubble();                 // the hearts the boat still needs (see the boat section)
+// A photograph of Home Isle from the air, taken as the cat goes indoors (under the white fade): the jigsaw's picture.
+const PHOTO = { px: 600, up: 80, back: 60, margin: 0.92 };
+let homePhoto = null;
+function photographHome() {
+  if (!props.length || crossing.active) return;                                          // nothing stands here yet, or a boat has the screen
+  const w = renderer.domElement.width, h = renderer.domElement.height, s = Math.min(w, h), eye = new THREE.PerspectiveCamera(50, w / h, 1, 900);
+  eye.position.set(0, PHOTO.up, PHOTO.back); eye.lookAt(0, 0, 0);
+  eye.fov = THREE.MathUtils.radToDeg(2 * Math.atan(isl.T.ISLAND_R * PHOTO.margin / Math.hypot(PHOTO.up, PHOTO.back) * h / s)); eye.updateProjectionMatrix();
+  const hidden = [marker, cat, ring].filter((o) => o.visible), { near, far } = scene.fog;
+  for (const o of hidden) o.visible = false;
+  scene.fog.near = 2000; scene.fog.far = 3000;                                           // the air is clear up here
+  renderer.setRenderTarget(null); renderer.render(scene, eye);
+  homePhoto = homePhoto || Object.assign(document.createElement('canvas'), { width: PHOTO.px, height: PHOTO.px });
+  homePhoto.getContext('2d').drawImage(renderer.domElement, (w - s) / 2, (h - s) / 2, s, s, 0, 0, PHOTO.px, PHOTO.px);
+  scene.fog.near = near; scene.fog.far = far;
+  for (const o of hidden) o.visible = true;
+}
 function unloadIsland() {
   if (!isl) return;
   groundFruit.clear();
@@ -791,42 +868,51 @@ function unloadIsland() {
   if (isl.data.indoor) floor().unload();
   resetCare();
   removeHorse();
-  village.unload();
+  if (story) story.unload();
+  village.unload(); visit.unload();
   swap.unload();
   decor.unload();
   games.unload();
-  presents.unload();
+  presents.unload(); reef.unload(); reefIsle.unload();
   bugs.unload();
   clearProps();
   scene.remove(isl.group);
   disposeOwned(isl.terrain);
+  if (isl.isle) isl.isle.free(isl.planting);
   isl = null;
 }
 // What the cat walks round: the island's props, plus the horse wherever it has got to, upstairs the gates of the rooms
 // still locked, and the village's residents (rebuilt when one moves in mid-visit: village resolid).
 function walkLayout() {
-  const extra = [...(horse ? [horse.solid] : []), ...(isl.data.indoor && floor().solids ? floor().solids() : []), ...village.solids(), ...decor.solids(), ...presents.solids()];
+  const extra = [...(horse ? [horse.solid] : []), ...(isl.data.indoor && floor().solids ? floor().solids() : []), ...village.solids(), ...decor.solids(), ...presents.solids(), ...visit.solids(), ...reefIsle.solids(), ...(story ? story.solids() : [])];
   return extra.length ? [...isl.layout, ...extra] : isl.layout;
 }
 // Build island `id` and put the cat on it (at `at`, else the island's start). Replaces the island in view.
+const NEEDS = { reef: () => canSail(state, 'reef', TUNING, openEvery), queen: () => state.story.done.includes('queen') };   // a prop's `needs`: it is on the island only when this says so
+const stands = (p) => !p.needs || NEEDS[p.needs]();
 function loadIsland(id, at = null) {
   const data = ISLANDS[id];
   if (!data) throw new Error('unknown island ' + id);
   unloadIsland();
-  const T = tuningFor(data);
-  isl = { id, data, T, layout: data.layout, group: new THREE.Group(), stand: new THREE.Group(), ground: new THREE.Group(), terrain: null, foam: null, dock: data.layout.find((p) => p.kind === 'dock') || null, docks: data.layout.filter((p) => p.kind === 'dock') };
+  const T = tuningFor(data), layout = data.layout.filter(stands);
+  isl = { id, data, T, layout, group: new THREE.Group(), stand: new THREE.Group(), ground: new THREE.Group(), terrain: null, foam: null, dock: layout.find((p) => p.kind === 'dock') || null, docks: layout.filter((p) => p.kind === 'dock') };
+  isl.look = look3 ? look3.enter(id, { scene, sun, hemi: hemiLight }) : null;
+  isl.isle = isl.look ? look3.makeIsle(id, { data, edge, beach: T.BEACH }) : null;
   const t = buildTerrain();
   isl.terrain = t.group; isl.foam = t.foam;
   isl.group.add(isl.terrain, isl.stand, isl.ground);
+  isl.planting = isl.isle ? isl.isle.planting(isl.group) : null;
   scene.add(isl.group);
   addHorse();
   village.arrive();                                   // Critter Village: the first resident moves in on the first visit; each gets its next request
+  reefIsle.arrive();                                  // the reef's island: the corals that came with the boat are on its beach
   const walk = walkLayout();
   walker = new Walker({ layout: walk, tuning: T });
   groundFruit.clear();
   if (fruitHere()) for (const item of state.ground) addGroundFruit(item);
   if (at) { const p = settle(at.x, at.z, walk, T); walker.x = p.x; walker.z = p.z; }
   placeProps(models, !!models);
+  wearDish();                                         // the pattern of what the cat ate today, over this island's own coat
   checkToday();                                       // today's jobs: each island load checks the board (a job that died elsewhere is swapped)
   if (findFriends(state, id).length) { persist(); bookFound('friends'); }   // the picture book's Friends page: the horse once met, each critter in the village (phase 8)
   return isl;
@@ -871,22 +957,32 @@ scene.add(marker);
 // The house's chores and bedtime (housegame.js), and upstairs (upstairsgame.js): handed what they need from here, read lazily.
 const floorCtx = {
   scene, sfx, voice, rng, sparkleGroup, icons: ITEM_ICONS, gap: VIS.crops.pickerGap, onInput: unlock,
-  get state() { return state; }, get isl() { return isl; }, get props() { return props; }, get catHead() { return catBody.userData.head; },
-  lights: { hemi: hemiLight, sun, hemiDay: VIS.hemi, sunDay: VIS.sun },
+  get state() { return state; }, get isl() { return isl; }, get props() { return props; }, get catHead() { return catBody.userData.head; }, get catBody() { return catBody; }, moving: () => moveBlend > 0.3, get homePhoto() { return homePhoto; },
+  lights: { hemi: hemiLight, sun, hemiDay: VIS.hemi, sunDay: VIS.sun, night: look3 ? (dark) => look3.night(dark, { scene, sun, hemi: hemiLight }) : null },   // a look has a night of its own
   anchor: () => handBtn, toScreen: (x, y, z) => toScreen(x, y, z), flyHearts: (n, x, y) => flyHearts(n, x, y),
   setPaw: (m, s) => setPaw(m, s), faceThing: (t) => faceThing(t), persist: () => persist(), renderPocket: () => renderPocket(),
   levelDone: (o) => ltw.levelDone(o), level: () => ltw.child && ltw.child.level, sleep: () => startSleep(), pushAct: () => actions.push('act'),
   halt: () => { keys.clear(); pending = null; walker.target = null; },
   slideCat: (x, z, k) => { walker.x += (x - walker.x) * k; walker.z += (z - walker.z) * k; }, shakeHead: () => { headShakeMs = VIS.fullPocket.shakeMs; },
   itemMesh: (k) => (FRUITS.includes(k) ? { mesh: fruitMesh(k), size: 0.8 } : { mesh: cropItem(k), size: VIS.crops.itemScale }),
-  get cat() { return cat; }, get walker() { return walker; }, refuseRoom: (t, need) => refuseRoom(t, need),
+  get cat() { return cat; }, get walker() { return walker; }, refuseRoom: (t, need) => refuseRoom(t, need), stepAside: (at) => stepAside(at), showOff: () => showOff(),
 };
 const house = makeHouse(floorCtx);
 // Upstairs (phase 3b): the same hooks as the house; `floor()` is whichever indoor floor is loaded.
 const upstairs = makeUpstairs(floorCtx);
-const floor = () => (isl && isl.id === 'upstairs' ? upstairs : house);
+// The café on Critter Village (cafegame.js): a room of its own with the same hooks.
+const cafe = makeCafe(Object.assign(Object.create(floorCtx), { icons: ITEM_ICONS, showWear: () => wearDish(), fading: () => fade.active }));
+// The wooden whale on Games Isle (whalegame.js): a room with the same hooks, and what the cat carries into it from outside.
+const whale = makeWhale(Object.assign(Object.create(floorCtx), { settle: (x, z) => settle(x, z, walker.layout, isl.T), groundY: (x, z) => groundY(x, z), playing: () => handMode() || crossing.active }));
+// The press house on Stable Isle (pressgame.js): a room with the same hooks; what is printed there is worn on every island.
+const press = makePress(Object.assign(Object.create(floorCtx), { settle: (x, z) => settle(x, z, walker.layout, isl.T), fading: () => fade.active }));
+// The arcade machine on Games Isle (arcadegame.js): through its screen, and every island is drawn in squares till the cat comes back or sleeps.
+const arcade = makeArcade({ renderer, sfx, get props() { return props; }, get cat() { return cat; }, get walker() { return walker; }, groundY: (x, z) => groundY(x, z), halt: () => floorCtx.halt(), catId: () => catFor(ltw.child) });
+const wearDish = () => showWear(catBody, state, 'cat');
+const floor = () => (isl && isl.id === 'upstairs' ? upstairs : isl && isl.id === 'cafe' ? cafe : isl && isl.id === 'whale' ? whale : isl && isl.id === 'press' ? press : house);
 // Muddy paws and the broom (phase 3b) on either indoor floor; it also drops the broom when the cat goes outside.
-const paws = makePaws(Object.assign(Object.create(floorCtx), { heldToy: () => house.heldToy }));
+// `meant`: the child tapped this very thing, so it is the one even with a paw print beside it.
+const paws = makePaws(Object.assign(Object.create(floorCtx), { heldToy: () => house.heldToy, meant: (t) => tapping || pending === t }));
 // Mucking out the stable (phase 4): the piles the hay makes, the wheelbarrow, fresh straw (stallgame.js).
 const stall = makeStall({
   get state() { return state; }, get isl() { return isl; }, props: () => props, scene, sfx, sparkleGroup: (n) => sparkleGroup(n),
@@ -914,12 +1010,34 @@ const village = makeVillage({
   groundY: (x, z) => groundY(x, z), faceThing: (t) => faceThing(t), persist: () => persist(), renderPocket: () => renderPocket(),
   levelDone: (o) => ltw.levelDone(o), level: () => ltw.child && ltw.child.level, icons: ITEM_ICONS, shakeHead: () => { headShakeMs = VIS.fullPocket.shakeMs; },
   word: (key, args) => wordFor(key, args), reads: () => readsWords(),   // a reader's label (words.js), null for a child who does not read
+  catBody: () => catBody, thing: (k) => (FRUITS.includes(k) ? { mesh: fruitMesh(k), size: 0.8 } : { mesh: cropItem(k), size: VIS.crops.itemScale }),   // villagefun.js
   toScreen: (x, y, z) => toScreen(x, y, z),
   flyHearts: (n, x, y) => flyHearts(n, x, y), canvasRect: () => canvasRect(),
   catScreen: () => toScreen(walker.x, groundY(walker.x, walker.z) + catTop * 0.7, walker.z),
+  stepAside: (at) => stepAside(at), storyFirst: () => !!(story && story.first()), storyHolds: (t) => story.holds(t),
   resolid: () => { walker.layout = walkLayout(); },     // a critter moved in mid-visit: its porch is a solid from now on
   meet: () => { const m = findFriends(state, isl.id); if (m.length) bookFound('friends'); return m; },   // a hand-over moved a critter in: on the Friends page (phase 8)
 });
+// A friend sails home with the cat (visitgame.js; rules visitsim.js).
+const visit = makeVisit({
+  get state() { return state; }, get isl() { return isl; }, props: () => props, scene, sfx, looks: !!look3, sparkleGroup: (n) => sparkleGroup(n),
+  groundY: (x, z) => groundY(x, z), faceThing: (t) => faceThing(t), persist: () => persist(), toScreen: (x, y, z) => toScreen(x, y, z),
+  flyHearts: (n, x, y) => flyHearts(n, x, y), levelDone: (o) => ltw.levelDone(o), halt: () => { keys.clear(); pending = null; walker.target = null; },
+  get walker() { return walker; }, get cat() { return cat; }, settle: (x, z) => settle(x, z, walker.layout, isl.T), sailing: () => crossing.active,
+  dressHorse: (mesh) => { press.dressHorse(mesh); presents.dressHorse(mesh); if (state.horse.saddle) saddleUp(mesh, state.horse.saddle); },   // it comes as it is on Stable Isle
+  away: (id) => { if (id === 'horse') { if (horse) horse.mesh.visible = false; } else village.away(id); },   // it is on the boat, not at its door
+  resolid: () => { walker.layout = walkLayout(); const p = settle(walker.x, walker.z, walker.layout, isl.T); walker.x = p.x; walker.z = p.z; },
+});
+// The story (storygame.js; rules storysim.js), null with ?story=0.
+const story = storyOn ? makeStory({
+  get state() { return state; }, get isl() { return isl; }, props: () => props, scene, sfx, looks: !!look3, sparkleGroup: (n) => sparkleGroup(n),
+  groundY: (x, z) => groundY(x, z), faceThing: (t) => faceThing(t), persist: () => persist(), toScreen: (x, y, z) => toScreen(x, y, z),
+  halt: () => { keys.clear(); pending = null; walker.target = null; }, unlock: () => unlock(), anchor: () => handBtn, gap: VIS.crops.pickerGap,
+  year: () => ltw.child && ltw.child.level, level: () => readAs, quiet: new URLSearchParams(location.search).has('test'),   // a test makes no voice
+  get walker() { return walker; }, get catBody() { return catBody; }, settle: (x, z) => settle(x, z, walker.layout, isl.T), sailing: () => crossing.active,
+  setPaw: (m, s) => setPaw(m, s), showOff: () => showOff(), stepAside: (at, turn, behind) => stepAside(at, turn, behind), dressCat: () => presents.dressCat(), critter: (id) => village.mesh(id), cheer: () => village.cheer(),
+  resolid: () => { if (!walker) return; walker.layout = walkLayout(); const p = settle(walker.x, walker.z, walker.layout, isl.T); walker.x = p.x; walker.z = p.z; },
+}) : null;
 // Critter Village's swap stall (phase 5, slice 2): furniture for things, into the bag (swapgame.js; rules critsim.js).
 const swap = makeSwap({
   get state() { return state; }, get isl() { return isl; }, props: () => props, scene, sfx, voice, sparkleGroup: (n) => sparkleGroup(n),
@@ -936,7 +1054,7 @@ const decor = makeDecor({
   setPaw: (m, s) => setPaw(m, s), faceThing: (t) => faceThing(t), shakeHead: () => { headShakeMs = VIS.fullPocket.shakeMs; },
   anchor: () => handBtn, gap: VIS.crops.pickerGap, unlock: () => unlock(),
   halt: () => { keys.clear(); pending = null; walker.target = null; },
-  otherPaw: () => !!(house.heldToy || paws.held),
+  otherPaw: () => !!house.heldToy,                          // the broom is no bar: it goes back on its hook (paws.putBy)
   get walker() { return walker; }, settle: (x, z) => settle(x, z, walker.layout, isl.T),
   slideCat: (x, z, k) => { walker.x += (x - walker.x) * k; walker.z += (z - walker.z) * k; },
   resolid: () => { walker.layout = walkLayout(); const p = settle(walker.x, walker.z, walker.layout, isl.T); walker.x = p.x; walker.z = p.z; },   // a piece placed or lifted: the cat walks round it from now on
@@ -952,12 +1070,13 @@ const games = makeGames({
 });
 // Today's jobs' presents (phase 7, slice 2): the box by the door, the gifts, the swing and slide, the pointer (presentgame.js).
 const presents = makePresents({
+  showOff: () => showOff(),
   get state() { return state; }, get isl() { return isl; }, T: () => isl.T, props: () => props, scene, sfx, voice, sparkleGroup: (n) => sparkleGroup(n),
   groundY: (x, z) => groundY(x, z), persist: () => persist(), unlock: () => unlock(),
   toScreen: (x, y, z) => toScreen(x, y, z),
   settle: (x, z) => settle(x, z, walker.layout, isl.T), halt: () => { keys.clear(); pending = null; walker.target = null; },
   get walker() { return walker; }, get cat() { return cat; }, get catBody() { return catBody; },
-  pic: (k) => jobPic(k), board: () => renderToday(),
+  pic: (k) => jobPic(k), board: () => renderToday(), story: () => story && story.goal(), hatOn: () => !!(story && story.hatOn),
   addStars: (n) => { if (n > 0 && ltw.child) profiles.addStars(n); },   // the present's star: the child's at the box's opening (saved with the gift), never the World's level end
   sayStars: (n) => { if (n > 0 && ltw.child) voice.say('stars.' + Math.min(3, n), { queue: true }); },   // and said after the card
   redressHorse: () => { if (horse) presents.dressHorse(horse.mesh); },
@@ -965,8 +1084,34 @@ const presents = makePresents({
   busy: () => modalUp() || sleeping || crossing.active || fade.active,   // no pointer, no box opening while anything is up or the scene is changing
   nearBug: () => bugs.nearest(),                          // a bug job's pointer: the nearest bug out (phase 8)
 });
+// "Open every level" for this child (the grown-ups' panel): the boat sails to every island. Rooms and today's board keep their hearts.
+const openEvery = (() => { try { return settingOf(profiles.current(), 'levels.openAll') === true; } catch (_) { return false; } })();
+// A place opens (opengame.js): its boat raises its sail, or the room's door sparkles, once.
+// The reef under the boat (reefgame.js; rules reefsim.js): once a present is opened, the child picks the coral that board becomes.
+const reef = makeReef({
+  get state() { return state; }, get isl() { return isl; }, props: () => props, scene, sfx, sparkleGroup: (n) => sparkleGroup(n), persist: () => persist(),
+  child: () => (ltw.child && ltw.child.id) || '', anchor: () => handBtn, gap: VIS.crops.pickerGap, onInput: () => unlock(), showOff: () => showOff(),
+  get walker() { return walker; }, catHead: () => groundY(walker.x, walker.z) + catTop,
+  halt: () => { keys.clear(); pending = null; walker.target = null; },
+  busy: () => modalUp() || sleeping || crossing.active || fade.active || presents.showing || !!walker.target || walker.speed > 0.05,   // it comes up only while the cat stands still and nothing else is on
+});
+// On the reef's island (reefisle.js): the corals lifted, planted and played; the Queen's bed.
+const reefIsle = makeReefIsle({
+  get state() { return state; }, get isl() { return isl; }, scene, sfx, sparkleGroup: (n) => sparkleGroup(n), persist: () => persist(),
+  groundY: (x, z) => groundY(x, z), faceThing: (t) => faceThing(t), setPaw: (m, s) => setPaw(m, s), pawFull: () => !!pawItem,
+  get walker() { return walker; }, get cat() { return cat; }, get catBody() { return catBody; }, settle: (x, z) => settle(x, z, walker.layout, isl.T),
+  halt: () => { keys.clear(); pending = null; walker.target = null; },
+  resolid: () => { walker.layout = walkLayout(); const p = settle(walker.x, walker.z, walker.layout, isl.T); walker.x = p.x; walker.z = p.z; },
+});
+const openings = makeOpenings({
+  get state() { return state; }, get isl() { return isl; }, T: () => isl.T, props: () => props, scene, sfx, persist: () => persist(),
+  sparkleGroup: (n) => sparkleGroup(n), groundY: (x, z) => groundY(x, z), toScreen: (x, y, z) => toScreen(x, y, z),
+  halt: () => { keys.clear(); pending = null; walker.target = null; needBubble.hide(); }, get openEvery() { return openEvery; },   // busy, !models: the props are built again when the models are in, which would cut a show short
+  busy: () => !models || modalUp() || sleeping || crossing.active || fade.active || flying > 0 || !!village.focus || village.busy || !!eating || !!pour || !!water || walker.speed > 0.5,
+});
 // The picture book's bugs and the net (phase 8, slice 1): bugs on their perches, Action swings the net (bookgame.js, booksim.js).
 const bugs = makeBugs({
+  showOff: () => showOff(), stepAside: (at) => stepAside(at),
   get state() { return state; }, get isl() { return isl; }, T: () => isl.T, props: () => props, sfx, voice, unlock: () => unlock(),
   groundY: (x, z) => groundY(x, z), toScreen: (x, y, z) => toScreen(x, y, z), persist: () => persist(), faceThing: (t) => faceThing(t),
   halt: () => { keys.clear(); pending = null; walker.target = null; }, level: () => ltw.child && ltw.child.level,
@@ -989,7 +1134,8 @@ const payBook = (pages) => givePages(payPages(state, pages, TUNING));
 // Something found on a Garden or Friends page: a page now whole pops at the top of the screen.
 function bookFound(page) { const paid = payBook([page]); if (paid.length) bugs.showPages(paid); }
 presents.dressCat();                                         // the hat and scarf from presents, on every island and indoors
-loadIsland(state.island, state.cat);
+const firstIsle = look3 && ISLANDS[new URLSearchParams(location.search).get('isle')] ? new URLSearchParams(location.search).get('isle') : state.island;
+loadIsland(firstIsle, firstIsle === state.island ? state.cat : null);
 savedAt = placeKey();                                        // standing still where we loaded is not a change to save
 modelsReady.then((m) => {
   for (const k of Object.keys(m)) {               // once per model; every clone shares it
@@ -1151,7 +1297,7 @@ window.addEventListener('blur', () => { keys.clear(); heldKeys.clear(); handHeld
 
 // The action: Space or Enter, the pad's A button, or the big hand on screen.
 const handBtn = $('hand');
-let target = null, pending = null, handIcon = '';
+let target = null, pending = null, tapping = false, handIcon = '';   // tapping: a tap is being read, so everything it could mean counts
 const actions = [];                                  // presses waiting for the next frame
 const heldKeys = new Set();                          // Space or Enter held down (brushing is a hold)
 let handHeld = false;                                // the hand button held down
@@ -1169,11 +1315,11 @@ window.addEventListener('pointerdown', unlock, { capture: true });
 // The hay store has nothing more once the cat holds hay or the horse has had its hay today; the trough is full once it has been filled today.
 const thingActive = (t) => (!isl.data.indoor || (floor().active(t) && paws.active(t))) && !(t.act === 'shake' && state.trees[t.id] !== 'full') && !(t.act === 'plant' && squareWaiting(state.garden[t.id]))
   && !(t.act === 'hay' && (holding || careDone(state, 'hay'))) && !(t.act === 'trough' && careDone(state, 'water'))
-  && !(t.act === 'sponge' && (holding || careDone(state, 'wash') || !state.horse.coat)) && stall.active(t) && board.active(t) && village.active(t) && swap.active(t) && decor.active(t) && games.active(t) && presents.active(t) && bugs.active(t)
+  && !(t.act === 'sponge' && (holding || careDone(state, 'wash') || !state.horse.coat)) && stall.active(t) && board.active(t) && village.active(t) && swap.active(t) && decor.active(t) && games.active(t) && presents.active(t) && bugs.active(t) && openings.active(t) && reefIsle.active(t) && (!story || story.active(t))
   && !(t.act === 'saddle' && (holding || state.horse.saddle || !state.horse.coat));   // the saddle stand: once the horse is met, until it wears a saddle   // the wash tub: one sponge, once a day, once the horse is met
 const squareWaiting = (s) => s !== 'empty' && !!s && !isGrown(s) && s.watered;
 const activeThings = () => [...(isl.things || []), ...bugs.things()].filter(thingActive);   // the bugs on their perches too (phase 8; pickTarget takes one only when nothing else is in reach)
-const reachOf = (t) => Math.hypot(t.x - walker.x, t.z - walker.z) <= isl.T.REACH + 0.05;
+const reachOf = (t) => Math.hypot(t.x - walker.x, t.z - walker.z) <= (t.reach ?? isl.T.REACH) + 0.05;
 
 // ------------------------------------------------------------- seed picker ---
 // Action on an empty square opens a row of seed packets above the hand button, one per crop, each showing
@@ -1182,9 +1328,43 @@ const reachOf = (t) => Math.hypot(t.x - walker.x, t.z - walker.z) <= isl.T.REACH
 let seedFor = null, lastSeed = 0;
 const seeds = makePicker({
   className: 'seeds', itemClass: 'seed', dataKey: 'crop', label: 'Seeds', anchor: () => handBtn, gap: VIS.crops.pickerGap, onInput: unlock,
-  items: CROPS.map((k) => ({ id: k, tint: VIS.crops.packet[k], pic: VIS.crops.icons[k] })),
+  items: CROPS.map((k) => ({ id: k, tint: VIS.crops.packet[k], pic: VIS.crops.icons[k], html: look3 && look3.photo(k) })),
   onMove: () => sfx.heart(), onChoose: chooseSeed, onClose: () => { seedFor = null; },
 });
+// The cat in front of the thing it is busy with hides it: the camera looks north over its back. So it trots a little way round,
+// keeping its distance, until the thing shows beside it; a child who walks off is never held. `behind`: from behind the thing too.
+let aside = null;             // { x0, z0, x1, z1, t, at }
+function stepAside(at, turn = VIS.aside.turn, behind = false) {
+  const dx = walker.x - at.x, dz = walker.z - at.z, d = Math.hypot(dx, dz), a = Math.atan2(dx, dz);   // a = 0: straight in front, as the camera sees it
+  if (d < 0.5 || (Math.abs(a) >= turn * 0.85 && !(behind && Math.abs(a) > turn * 1.15))) return;
+  const go = (s) => { const x = at.x + Math.sin(s * turn) * d, z = at.z + Math.cos(turn) * d, p = settle(x, z, walker.layout, isl.T); return { x: p.x, z: p.z, off: Math.hypot(p.x - x, p.z - z) }; };
+  const near = go(a < 0 ? -1 : 1), far = go(a < 0 ? 1 : -1), to = near.off <= far.off + 0.3 ? near : far;
+  if (to.off > 1.2) return;
+  walker.target = null;
+  aside = { x0: walker.x, z0: walker.z, x1: to.x, z1: to.z, t: 0, at };
+}
+function stepAsideOn(dtMs, pushed) {
+  if (!aside) return;
+  if (pushed && !modalUp()) { aside = null; return; }
+  const k = Math.min(1, (aside.t += dtMs) / VIS.aside.ms), e = k * k * (3 - 2 * k);
+  walker.x = aside.x0 + (aside.x1 - aside.x0) * e; walker.z = aside.z0 + (aside.z1 - aside.z0) * e;
+  faceThing(aside.at);
+  if (k >= 1) aside = null;
+}
+// A new find or a new hat: the cat turns round to show it (its face to the viewer) until the child walks on.
+let turning = null;          // { from, by, t }
+function showOff() {
+  if (ride.on) return;
+  const by = Math.atan2(Math.sin(-walker.heading), Math.cos(-walker.heading));
+  aside = null; walker.target = null; turning = { from: walker.heading, by, t: 0 };
+}
+function showOffOn(dtMs, pushed) {
+  if (!turning) return;
+  if (pushed || walker.target) { turning = null; return; }
+  const k = Math.min(1, (turning.t += dtMs) / VIS.aside.ms), e = k * k * (3 - 2 * k);
+  walker.heading = turning.from + turning.by * e;
+  if (k >= 1) turning = null;
+}
 function faceThing(t) {
   const dx = t.x - walker.x, dz = t.z - walker.z;
   if (Math.hypot(dx, dz) > 0.3) walker.heading = Math.atan2(dx, dz);
@@ -1275,13 +1455,13 @@ function refuseRide() {
 }
 // The horse is glad to see the child: it nuzzles, with a happy whinny. Always, however long they were away.
 function greetHorse() { horse.nuzzleMs = HORSE_VIS.nuzzleMs; sfx.neigh(); }
-const picking = () => (seeds.isOpen ? seeds : coats.isOpen ? coats : saddles.isOpen ? saddles : board.picker.isOpen ? board.picker : swap.picker.isOpen ? swap.picker : decor.picker ? decor.picker : house.picker.isOpen ? house.picker : null);
+const picking = () => (seeds.isOpen ? seeds : coats.isOpen ? coats : saddles.isOpen ? saddles : board.picker.isOpen ? board.picker : swap.picker.isOpen ? swap.picker : decor.picker ? decor.picker : house.picker.isOpen ? house.picker : cafe.picker.isOpen ? cafe.picker : press.picker.isOpen ? press.picker : reef.picker.isOpen ? reef.picker : story && story.picker.isOpen ? story.picker : null);
 // What is up, in one place (a new mode or screen is added here only):
 //   handMode: the hand button drives a mode of its own (the brush, the stove or sink, a ride, a Games Isle board, fishing,
 //     the swing or slide); the arrow over a thing hides and the button shows that mode.
 //   modalUp: the cat stands still: a hand mode, a picker, or today's board on screen.
-const handMode = () => !!(brushOn || floor().busy || ride.on || games.busy || games.fishing.on || presents.busy || bugs.busy);   // bugs.busy: the net's swing, a caught bug held up (phase 8)
-const modalUp = () => !!(handMode() || picking() || (todayUi && todayUi.isOpen) || (bookUi && bookUi.isOpen));
+const handMode = () => !!(brushOn || floor().busy || ride.on || games.busy || games.fishing.on || presents.busy || bugs.busy || visit.busy || arcade.busy || reefIsle.busy || (story && story.busy));   // bugs.busy: the net's swing, a caught bug held up (phase 8)
+const modalUp = () => !!(openings.busy || handMode() || picking() || (todayUi && todayUi.isOpen) || (bookUi && bookUi.isOpen));
 
 // -------------------------------------------------------------------- care ---
 // Looking after the horse. The rules are horsesim.js (care, giveTreat, horseAction, Brushing), what is shown
@@ -1322,6 +1502,7 @@ function setPaw(mesh, size = 1) {
 }
 let eating = null;            // the horse eating from the paw: { t, kind, r, paid }
 function startEat(kind, r) {
+  stepAside({ x: horse.sim.x, z: horse.sim.z });
   eating = { t: 0, kind, r, paid: false };
   persist();
   sfx.munch();
@@ -1355,6 +1536,8 @@ brushTool.scale.setScalar(CARE_VIS.brush.size); brushTool.visible = false; brush
 const spongeTool = buildSponge(); spongeTool.scale.setScalar(CARE_VIS.brush.size); spongeTool.visible = false;
 scene.add(brushTool, brushStars, spongeTool);
 const tool = () => (brushMode === 'wash' ? spongeTool : brushTool);
+// dust that shows on every coat: pale on a dark horse, earth brown on a pale one
+const dustFor = (coat) => { const c = new THREE.Color((HORSE_VIS.coats[coat] || {}).main ?? 0), l = c.r * 0.3 + c.g * 0.6 + c.b * 0.1; return l > 0.3 ? { ...CARE_VIS.patch, dust: CARE_VIS.patch.earth } : CARE_VIS.patch; };
 const curB = () => (brushMode === 'wash' ? horse.washing : horse.brushing);
 const curPatches = () => (brushMode === 'wash' ? horse.soap : horse.patches);
 function startBrush(mode = 'brush') {
@@ -1365,7 +1548,7 @@ function startBrush(mode = 'brush') {
     setPaw(null);                                                          // the sponge leaves the paw for the horse's back
   } else {
     if (!horse.brushing || horse.brushing.done) horse.brushing = new Brushing(isl.T);
-    if (!horse.patches) { horse.patches = buildPatches(); horse.mesh.userData.body.add(horse.patches.group); }
+    if (!horse.patches) { horse.patches = buildPatches(dustFor(horse.coat)); horse.mesh.userData.body.add(horse.patches.group); }
   }
   const b = curB();
   curPatches().group.visible = true;
@@ -1373,6 +1556,7 @@ function startBrush(mode = 'brush') {
   brushOn = true; brushPop = 0; dragId = null; brushMoves.length = 0;
   brushHeading = Math.sin(horse.sim.heading) >= 0 ? Math.PI / 2 : -Math.PI / 2;   // side on to the camera, the shorter way round
   keys.clear(); pending = null; walker.target = null;
+  stepAside({ x: horse.sim.x, z: horse.sim.z }, VIS.aside.horse);
   horse.mesh.updateMatrixWorld(true);
   curPatches().meshes[b.at].getWorldPosition(tool().position);
   tool().position.y += CARE_VIS.brush.lift;
@@ -1553,8 +1737,14 @@ function careIcon(t) {
 
 // Do what the thing asks (each stage adds an act: shake, pick, basket, door).
 function act(t) {
+  if (isl.data.indoor) paws.putBy(t);                      // the broom goes back on its hook when the paw is wanted for something else
   if (t.act === 'jobs') { openToday(); return; }
   if (t.act === 'book') { openBook(); return; }                // the picture book on its stand in the house (phase 8)
+  if (story && story.act(t)) return;                      // the letterbox, the Queen, somebody with a woolly hat
+  if (visit.act(t)) return;                               // a friend come to stay, or the furniture it is in
+  if (reefIsle.act(t)) return;                            // the reef's island: a coral, a free spot, the Queen's bed
+  if (arcade.act(t)) return;                              // Games Isle's arcade machine: into the screen, or out of it
+  if (whale.act(t)) return;                               // Games Isle's whale: what stands by its door, and its rides
   if (presents.act(t)) return;                            // the swing or the slide (phase 7's first big present)           // today's jobs' sign by the house door (phase 7): the board on screen
   if (bugs.act(t)) return;                                // a bug on its perch: the net (phase 8)
   if (decor.act(t)) return;                               // the furniture chest, a free floor square, a piece in a room (phase 5)
@@ -1564,7 +1754,7 @@ function act(t) {
   if (swap.act(t)) return;                                 // the swap stall: the furniture row, prices as pictures
   if (t.act === 'stairs') { if (canClimb(state, isl.T)) goThrough('upstairs'); else refuseRoom(t, isl.T.HOUSE.ROOM_HEARTS.bath); return; }
   if (t.act === 'down') { goThrough('house', { ...VIS.stairsFoot }); return; }
-  if (t.act === 'exit') { const d = ISLANDS.home.layout.find((p) => p.act === 'door'); goThrough('home', { x: d.x, z: d.z + VIS.doorStep }); return; }
+  if (t.act === 'exit') { const to = isl.data.out ? isl.data.out.to : 'home', d = ISLANDS[to].layout.find((p) => p.act === 'door'); goThrough(to, { x: d.x, z: d.z + VIS.doorStep }); return; }
   if (t.act === 'shake') {
     const q = t.q, dx = q.p.x - walker.x, dz = q.p.z - walker.z, d = Math.hypot(dx, dz) || 1;
     q.wobV += VIS.shake.kick * 10; q.wx = dx / d; q.wz = dz / d;
@@ -1576,7 +1766,7 @@ function act(t) {
       syncTrees(); persist();
     }
   } else if (t.act === 'door') {
-    goThrough('house');
+    goThrough(t.q.p.to || 'house');
   } else if (t.act === 'basket') {
     const q = t.q, r = emptyPocket(state, isl.T);
     q.wobV += VIS.shake.bareKick * 10; q.wx = 0; q.wz = 1;
@@ -1593,7 +1783,7 @@ function act(t) {
   } else if (t.act === 'boat') {
     if (canSail(state, t.q.p.to, isl.T, openEvery)) startSail(t.q.p.to); else refuseBoat(t);
   } else if (t.act === 'hay') {
-    holding = 'hay'; setPaw(pawHay);
+    holding = 'hay'; setPaw(pawHay, VIS.hayInPaw);
     faceThing(t); sfx.rustle();
   } else if (t.act === 'trough') {
     const r = care(state, 'water', isl.T);
@@ -1637,6 +1827,7 @@ function goThrough(to, at = null) {
   pending = null; walker.target = null; keys.clear();
   sfx.pop();
   fade.start(() => {
+    if (isl.id === 'home') photographHome();
     loadIsland(to, at);
     target = null; pending = null;
     aimCamera(0, true);
@@ -1646,57 +1837,80 @@ function goThrough(to, at = null) {
 }
 
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -VIS.grassY), hit = new THREE.Vector3();
-// Where the cat walks to for a thing: the side of it we are on (a tree's trunk is solid, so not its middle).
+// Where the cat walks to for a thing: the side of it we are on (a tree's trunk is solid, so not its middle), never behind a solid one.
+const besideIt = (at, far, solid) => { const p = stopBeside(walker, at, far, solid ? (isl.data.indoor ? 0 : turn) : null, (x, z) => settle(x, z, walker.layout, isl.T)); return [p.x, p.z]; };
 function approach(t) {
-  const ax = walker.x - t.x, az = walker.z - t.z, ad = Math.hypot(ax, az) || 1, ar = t.q.p.stand ?? (t.q.p.solid ? t.q.p.r + isl.T.CAT_R + 0.15 : 0);   // stand: a thing the cat stops further from (a Critter Village resident: the cat would hide it)
-  return [t.x + ax / ad * ar, t.z + az / ad * ar];
+  const { solid, r, stand } = t.q.p;                    // stand: a thing the cat stops further from (a Critter Village resident: the cat would hide it)
+  return besideIt(t, stand ?? (solid ? r + isl.T.CAT_R + 0.15 : 0), solid || stand);
 }
+// Where the tap's ray meets the ground (into `hit`). An island's look may lift the ground, so the height is looked up again where the ray came
+// down: on one flat plane a tap on a rise fell metres short of it.
+function groundAt() {
+  let y = groundY(0, 0);
+  for (let i = 0; i < 6; i++) { plane.constant = -y; if (!ray.ray.intersectPlane(plane, hit)) return false; const at = groundY(hit.x, hit.z); if (Math.abs(at - y) < 0.01) break; y = at; }
+  return true;
+}
+// What a tap means, in order: taps.js.
 function tapAt(clientX, clientY) {
-  const r = canvas.getBoundingClientRect();
+  if (onBox(topEls.hearts(), clientX, clientY)) return;                     // the hearts are a thing to look at: the island behind them is not tapped
+  tapping = true;
+  const r = canvas.getBoundingClientRect(), things = activeThings();
+  tapping = false;
+  const go = (x, z) => {
+    walker.setTarget(x, z);
+    ring.position.set(walker.target.x, groundY(walker.target.x, walker.target.z) + 0.05, walker.target.z); ringMs = VIS.tapRing.ms;
+  };
+  // walk to the side of it we are on (a tree's trunk is solid), then act on arrival
+  const goTo = (t) => { pending = t; go(...approach(t)); };
+  const told = presents.tapped(clientX, clientY), says = told ? things.find((t) => t.id === told.id) : (story && story.tapped(clientX, clientY)) || village.tapped(clientX, clientY);
+  if (says && things.includes(says)) { goTo(says); return; }
+  if (told) { pending = null; go(told.x, told.z); return; }
   ndc.set(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ndc, camera);
   // a tap on a thing (by screen distance) walks to it and does its action on arrival
   // (a bug only when nothing else is that near: sim.js pickTap, as pickTarget for the button)
   const hits = [];
-  for (const t of activeThings()) {
+  for (const t of things) {
     const base = groundY(t.x, t.z);
     for (const p of [{ x: t.x, z: t.z, h: t.q.top * 0.55 }, ...t.also]) {
       const v = new THREE.Vector3(p.x, base + p.h, p.z).project(camera);
       hits.push({ t, d: Math.hypot((v.x + 1) / 2 * r.width + r.left - clientX, (1 - v.y) / 2 * r.height + r.top - clientY) });
     }
   }
-  const best = pickTap(hits, VIS.pickPx);
-  if (best) {
-    // walk to the side of it we are on (a tree's trunk is solid), then act on arrival
-    pending = best; walker.setTarget(...approach(best));
-    ring.position.set(walker.target.x, groundY(walker.target.x, walker.target.z) + 0.05, walker.target.z); ringMs = VIS.tapRing.ms;
-    return;
-  }
+  const best = touched(ray, { props, things, extra: story ? story.shapes(things) : [], near: pickTap(hits, VIS.pickPx), groundY });
+  if (best && best.t) { goTo(best.t); return; }
   pending = null;
-  plane.constant = -groundY(0, 0);                    // the grass, or the house's floor
-  if (!ray.ray.intersectPlane(plane, hit)) return;
-  walker.setTarget(hit.x, hit.z);
-  ring.position.set(walker.target.x, groundY(walker.target.x, walker.target.z) + 0.05, walker.target.z);
-  ringMs = VIS.tapRing.ms;
+  const gift = presents.boxAt;                         // the box opens when the cat walks into it: a tap on it goes all the way
+  if (gift) {
+    const v = new THREE.Vector3(gift.x, gift.y, gift.z).project(camera);
+    if (Math.hypot((v.x + 1) / 2 * r.width + r.left - clientX, (1 - v.y) / 2 * r.height + r.top - clientY) < VIS.pickPx) { go(gift.x, gift.z); return; }
+  }
+  if (best) { go(...besideIt(best.wall, best.wall.r + isl.T.CAT_R + 0.15, true)); return; }   // a hedge, a bare tree: up to it
+  if (groundAt()) go(hit.x, hit.z);
 }
-canvas.addEventListener('pointerdown', (e) => { if (picking()) { picking().close(); return; } if (ride.on || games.fishing.on) { unlock(); actions.push('act'); return; } if (brushOn) { brushPointer(e, true); return; } if (floor().busy) { floor().pointer(e, true); return; } if (!ltw.paused && !ltw.locked && !sleeping && !crossing.active && !fade.active) tapAt(e.clientX, e.clientY); });   // a tap elsewhere closes the seeds
+canvas.addEventListener('pointerdown', (e) => { if (openings.busy) { openings.skip(); return; } if (story && story.busy) { unlock(); actions.push('act'); return; } if (reefIsle.busy) { reefIsle.wake(); return; } if (picking()) { picking().close(); return; } if (ride.on || games.fishing.on) { unlock(); actions.push('act'); return; } if (brushOn) { brushPointer(e, true); return; } if (floor().busy) { floor().pointer(e, true); return; } if (!ltw.paused && !ltw.locked && !sleeping && !crossing.active && !fade.active) tapAt(e.clientX, e.clientY); });   // a tap elsewhere closes the seeds
 
 // ------------------------------------------------------------------- boat ---
 // Action at a dock. Open (enough hearts, or reached before): the screen becomes the sea, the boat sails across,
 // the next island loads under it and the cat steps off at its start point; any press skips ahead. Closed: a
 // bubble over the boat shows the hearts it needs as icons, filled for each one the child has, and the cat
 // shakes its head. Hearts are never spent. The rule is sim.js canSail / sailTo; the screens are boatui.js.
-const crossing = makeCrossing(TUNING.SAIL_MS);
-// "Open every level" for this child (the grown-ups' panel): the boat sails to every island. Rooms and today's board keep their hearts.
-const openEvery = (() => { try { return settingOf(profiles.current(), 'levels.openAll') === true; } catch (_) { return false; } })();
+// On an island with a look the crossing is sailed in 3D (looks/voyage.js): the cat steps ashore at the dock its boat comes to.
+const dockTo = (to) => props.find((q) => q.p.kind === 'dock' && q.p.to === to) || null;
+const crossing = look3 ? look3.voyage({ scene, sun, hemi: hemiLight, canvas, camera, cat, dockTo, draw: () => drawView(), walker: () => walker, dressBoat: (boat) => { press.dressBoat(boat); reef.dressBoat(boat); }, reef: reef, rider: () => (story && story.rider()) || visit.rider(), onLand: (dock) => { if (dock) dock.popMs = VIS.pop.ms; } }) : makeCrossing(TUNING.SAIL_MS);
 let needAt = null;                                   // the world point the bubble hangs over
 function startSail(to) {
   if (crossing.active) return;
-  pending = null; walker.target = null; keys.clear(); needBubble.hide();
+  pending = null; walker.target = null; keys.clear(); needBubble.hide(); reefIsle.leave();
   sfx.sail(); voice.say('v.sail');
-  crossing.start(isl.id, to, () => {
+  const from = isl.id;
+  if (!(story && story.sailing(to))) visit.sailing(to);   // the Queen comes home with the cat, or somebody may hop aboard
+  crossing.start(from, to, () => {
+    if (storyOn) sailsAlong(state, to);                // a Maker who is to come home with the cat
     if (!sailTo(state, to, isl.T, openEvery)) return;
-    loadIsland(to);
+    if (!look3) reef.cross();                          // the flat sea has no window: the corals in the boat go down unseen
+    const quay = look3 && ISLANDS[to].layout.find((p) => p.kind === 'dock' && p.to === from);
+    loadIsland(to, quay ? { x: quay.x, z: quay.z - VIS.ashore } : null);
     target = null; pending = null;
     aimCamera(0, true);
     persist();
@@ -1758,11 +1972,16 @@ function startSleep() {
   pending = null; walker.target = null;
   sleepLine = nextVariant(sleepLine, VIS.lineVariants);
   sfx.sleep(); voice.say('v.sleep.' + sleepLine);
+  catBody.userData.sleep = 1;                        // its eyes close as the lights go down
 }
 function applySleep() {
   sleeping.applied = true;
   const stars = sleepStars(state);                   // 1, and 1 more for the whole bedtime routine (counted before the day moves on)
   const day = sleepState(state);
+  arcade.wake();                                     // out of the pixels: the morning is smooth
+  wearDish();                                        // a new day: the café's patterns are gone
+  visit.placed();                                    // a friend who stayed the day has gone home
+  if (story) story.slept();                          // the Queen too, and the cat's woolly hat with her
   house.afterSleep();                                // the bed unmade, pyjamas off, the lamp back on
   ltw.levelDone({ stars });                          // a sleep is one level for the World clock
   for (const q of props) if (q.crown) { const full = state.trees[q.p.id] === 'full'; if (full && !q.crown.visible) q.crownT = 0; }
@@ -1782,7 +2001,7 @@ function animateSleep(dtMs) {
   if (!sleeping.applied && sleeping.t >= ms * S.in) applySleep();
   const dark = sleeping.t < ms * (S.in + S.hold);
   if (sleeping.applied && !sleeping.sunUp && sleeping.t >= ms * (S.in + S.hold * 0.5)) {   // the moon gives way to the sun and the new day's number
-    sleeping.sunUp = true; nightMoon.hidden = true; nightDay.textContent = '☀️ ' + sleeping.day; sfx.morning(); syncGarden();   // morning: the garden shows what grew
+    sleeping.sunUp = true; nightMoon.hidden = true; nightDay.textContent = '☀️ ' + sleeping.day; sfx.morning(); syncGarden(); catBody.userData.sleep = 0;   // morning: the garden shows what grew
   }
   nightOpacity += ((dark ? 1 : 0) - nightOpacity) * Math.min(1, dtMs / 1000 * S.fadeEase);
   nightEl.style.opacity = nightOpacity.toFixed(3);
@@ -1856,7 +2075,7 @@ function checkToday() {
 }
 // The button and the board: the jobs, and the presents' state (a box waiting, the five boxes toward the big present).
 function renderToday() { if (todayUi) todayUi.render(state.today, { waiting: presentsWaiting(state), filled: boxesFilled(state, TUNING), every: TUNING.TODAY.BIG_EVERY }); }
-function openToday() { if (picking()) picking().close(); todayUi.open(); }
+function openToday() { if (picking()) picking().close(true); todayUi.open(); }
 
 // ---------------------------------------------------------- picture book ---
 // Phase 8, slice 3 (rules booksim.js, screen bookui.js): four pages, opened from the book stand in the house and from the
@@ -1872,7 +2091,7 @@ bookUi = makeBookUI({
   onOpen: () => { keys.clear(); pending = null; if (walker) walker.target = null; },
 });
 function openBook() {
-  if (picking()) picking().close();
+  if (picking()) picking().close(true);
   todayUi.close();
   bookUi.open();
   const o = openBookRule(state, TUNING);                    // the first open is saved; a page already full (the back-fill) pays now
@@ -1933,6 +2152,8 @@ function resize() {
   canvasBox = null;                                   // the canvas's box is read again at the next toScreen
   renderer.setSize(w, h, false);
   setOutlineSize(w, h);
+  if (lens) lens.size(w, h);
+  arcade.size(renderer.domElement.width, renderer.domElement.height);
   camera.aspect = w / h; camera.updateProjectionMatrix();
   portrait = h > w;
   layoutPocket();
@@ -1944,14 +2165,33 @@ resize();
 renderPocket();
 let overview = 0;             // test hook only: a camera this high over the island's middle, looking straight down (whole-island pictures)
 const nearestDock = () => (isl.docks || []).reduce((a, d) => (!a || Math.hypot(d.x - walker.x, d.z - walker.z) < Math.hypot(a.x - walker.x, a.z - walker.z) ? d : a), null);   // Home Isle has two docks (phase 5): the camera leans out to the nearer
+// The view turned round the cat with a pad's right stick (outdoors, on foot). `turn` = how far, in radians: 0 looks north, as every
+// island is laid out. A click of the stick swings it back; so do riding, brushing, fishing and a place opening, which are staged from
+// the south, and a new island starts at 0. The camera is carried round at once (never by the slow follow), so the cat stays put on screen.
+let turn = 0, turnHome = false;
+function turnView(dt) {
+  if (isl.data.indoor || overview) { turn = 0; return; }
+  const staged = ride.on || brushOn || games.fishing.on || openings.focus || village.focus || (story && story.focus), by = staged || modalUp() ? 0 : pad.lookX();
+  if (pad.pressed('rs') || staged) turnHome = true; else if (by) turnHome = false;
+  const was = turn;
+  if (turnHome) { turn *= Math.exp(-VIS.cam.turnBack * dt); if (Math.abs(turn) < 0.004) { turn = 0; turnHome = false; } } else turn -= by * VIS.cam.turn * dt;
+  if (turn > Math.PI) turn -= 2 * Math.PI; else if (turn < -Math.PI) turn += 2 * Math.PI;          // so the way back is never the long way round
+  const d = turn - was; if (!d) return;
+  const x = camera.position.x - walker.x, z = camera.position.z - walker.z, c = Math.cos(d), n = Math.sin(d);
+  camera.position.x = walker.x + x * c + z * n; camera.position.z = walker.z + z * c - x * n;
+}
+// What the stick or the arrows ask for, as seen on screen -> on the island.
+const asSeen = (x, z) => (turn ? [x * Math.cos(turn) + z * Math.sin(turn), z * Math.cos(turn) - x * Math.sin(turn)] : [x, z]);
 function aimCamera(dt, snap = false) {
+  if (snap) turn = 0; else turnView(dt);
+  const sn = Math.sin(turn), cs = Math.cos(turn);
   if (overview) { camera.position.set(0, overview, 0.01); camera.lookAt(0, 0, 0); return; }
   if (isl.data.indoor) { aimHouse(dt, snap); return; }
   const up = portrait ? VIS.cam.portraitUp : VIS.cam.up, back = portrait ? VIS.cam.portraitBack : VIS.cam.back;
   const D = VIS.cam, dock = nearestDock(), lean = dock ? D.dockLean * Math.max(0, Math.min(1, (D.dockFar - Math.hypot(dock.x - walker.x, dock.z - walker.z)) / (D.dockFar - D.dockNear))) : 0;
   const pick = portrait && (coats.isOpen || saddles.isOpen) ? HORSE_VIS.pickerLean : 0;     // on a tall screen the coat row covers the middle: lean back so the horse shows above it
   if (ride.on && horse) {                                               // riding: the camera follows the horse round the trail
-    const R = RIDE_VIS.cam, ru = portrait ? R.portraitUp : R.up, rb = portrait ? R.portraitBack : R.back, hx = horse.sim.x, hz = horse.sim.z, yaw = ride.camYaw(), bx = Math.sin(yaw) * rb, bz = Math.cos(yaw) * rb;
+    const R = RIDE_VIS.cam, ru = portrait ? R.portraitUp : R.up, rb = portrait ? R.portraitBack : R.back, hx = horse.sim.x, hz = horse.sim.z, yaw = ride.camYaw() + turn, bx = Math.sin(yaw) * rb, bz = Math.cos(yaw) * rb;
     camPos.set(hx + bx, groundY(hx, hz) + ru, hz + bz);
     camera.position.lerp(camPos, snap ? 1 : Math.min(1, dt * VIS.cam.follow));
     look.set(camera.position.x - bx, camera.position.y - ru + VIS.cam.look, camera.position.z - bz);
@@ -1962,28 +2202,29 @@ function aimCamera(dt, snap = false) {
   }
   if (brushOn) {                                                        // brushing: the camera comes in on the horse (same slope, so the view does not tip)
     const B = CARE_VIS.brushCam, bu = portrait ? B.portraitUp : B.up, bb = portrait ? B.portraitBack : B.back;
-    camPos.set(horse.sim.x, groundY(horse.sim.x, horse.sim.z) + bu, horse.sim.z + bb);
+    camPos.set(horse.sim.x + bb * sn, groundY(horse.sim.x, horse.sim.z) + bu, horse.sim.z + bb * cs);
     camera.position.lerp(camPos, snap ? 1 : Math.min(1, dt * VIS.cam.follow));
-    look.set(camera.position.x, camera.position.y - bu + VIS.cam.look, camera.position.z - bb);
+    look.set(camera.position.x - bb * sn, camera.position.y - bu + VIS.cam.look, camera.position.z - bb * cs);
     camera.lookAt(look);
     return;
   }
   const fc = games.fishing.cam(portrait);                              // fishing (phase 6): on the pier's end and the water beyond
   if (fc) {
-    camPos.set(fc.x, fc.y + fc.up, fc.z + fc.back);
+    camPos.set(fc.x + fc.back * sn, fc.y + fc.up, fc.z + fc.back * cs);
     camera.position.lerp(camPos, snap ? 1 : Math.min(1, dt * VIS.cam.follow));
-    look.set(camera.position.x, camera.position.y - fc.up + fc.look, camera.position.z - fc.back);
+    look.set(camera.position.x - fc.back * sn, camera.position.y - fc.up + fc.look, camera.position.z - fc.back * cs);
     camera.lookAt(look);
     sun.position.set(fc.x + VIS.sunDir[0] * 60, VIS.sunDir[1] * 60, fc.z + VIS.sunDir[2] * 60);
     sun.target.position.set(fc.x, 0, fc.z);
     return;
   }
-  const fx = village.focus;                                             // a critter moving in (phase 5): the camera turns to its plot for a moment
-  if (fx) camPos.set(fx.x, groundY(fx.x, fx.z) + up, fx.z + back);
-  else camPos.set(walker.x, groundY(walker.x, walker.z) + up, walker.z + back + lean + pick);
+  const fx = openings.focus || village.focus || (story && story.focus);                                             // a critter moving in (phase 5): the camera turns to its plot for a moment
+  const nr = (fx && fx.near) || 1;                                      // the story may come nearer: every length alike, so the view does not tip
+  if (fx) camPos.set(fx.x + back * nr * sn, groundY(fx.x, fx.z) + up * nr, fx.z + back * nr * cs);
+  else { const far = back + lean * Math.max(0, cs) + pick; camPos.set(walker.x + far * sn, groundY(walker.x, walker.z) + up, walker.z + far * cs); }
   const k = snap ? 1 : Math.min(1, dt * VIS.cam.follow);
   camera.position.lerp(camPos, k);
-  look.set(camera.position.x, camera.position.y - up + VIS.cam.look, camera.position.z - back);
+  look.set(camera.position.x - back * nr * sn, camera.position.y - (up - VIS.cam.look) * nr, camera.position.z - back * nr * cs);
   camera.lookAt(look);
   // the sun's shadow box follows the cat
   sun.position.set(walker.x + VIS.sunDir[0] * 60, VIS.sunDir[1] * 60, walker.z + VIS.sunDir[2] * 60);
@@ -1994,7 +2235,7 @@ function aimCamera(dt, snap = false) {
 // along the rooms after the cat instead. The stove and the sink bring it in close (housegame.js focus).
 const houseLook = new THREE.Vector3();
 function aimHouse(dt, snap) {
-  const C = isl.data.cam, f = floor().focus(), len = Math.hypot(C.up, C.back), Y = HOUSE_VIS.floorY;
+  const C = isl.data.cam, f = openings.focusIn || visit.focus || floor().focus(), len = Math.hypot(C.up, C.back), Y = HOUSE_VIS.floorY;
   const vf = THREE.MathUtils.degToRad(camera.fov) / 2, hf = Math.atan(Math.tan(vf) * camera.aspect);
   let d, lx = C.look.x, ly = Y + C.look.y, lz = C.look.z;
   if (f) { d = f.d; lx = f.x; ly = Y + f.y; lz = f.z; } else {
@@ -2014,13 +2255,17 @@ function aimHouse(dt, snap) {
 aimCamera(0, true);
 
 // --------------------------------------------------------- quality guard ----
-let slowMs = 0, quality = 0;
+let slowMs = 0, quality = 0, calmMs = 0;
 function guard(dtMs) {
   if (dtMs > 1000) return;             // a hidden tab, not a slow frame
+  if (loading && models && props.length && props.every((q) => q.popMs >= VIS.pop.ms)) dropLoading();
+  calmMs = props.length && props.every((q) => q.popMs >= VIS.pop.ms) && !(look3 && look3.busy()) ? calmMs + dtMs : 0;
+  if (calmMs < 1500) { slowMs = 0; return; }   // an island still loading or popping up is slow for a moment on any machine
   if (1000 / Math.max(1, dtMs) < VIS.minFps) slowMs += dtMs; else slowMs = Math.max(0, slowMs - dtMs);
   if (slowMs < 2000 || quality >= 2) return;
   slowMs = 0; quality++;
   if (quality === 1) { pixelRatio = 1; renderer.setPixelRatio(1); resize(); }
+  if (quality === 1 && lens) lens.off();
   if (quality === 2) { renderer.shadowMap.enabled = false; scene.traverse((o) => { if (o.material && !Array.isArray(o.material)) o.material.needsUpdate = true; }); }
 }
 
@@ -2031,7 +2276,7 @@ function animateProps(dtMs, dt, t) {
   const W = VIS.wobble;
   for (const q of props) {
     let s = 1;
-    if (q.popMs < VIS.pop.ms) { q.popMs += dtMs; s = Math.max(0.001, popEase(Math.max(0, q.popMs) / VIS.pop.ms)); }
+    if (q.popMs < VIS.pop.ms) { if (!crossing.hold) q.popMs += dtMs; s = Math.max(0.001, popEase(Math.max(0, q.popMs) / VIS.pop.ms)); }
     q.pivot.scale.setScalar(s);
     if (q.crown && q.crownT !== undefined && q.crownT < 1) { q.crownT = Math.min(1, q.crownT + dtMs / VIS.sleep.fillMs); q.crown.scale.setScalar(Math.max(0.001, popEase(q.crownT))); } else if (q.crown && q.crown.scale.x !== 1) q.crown.scale.setScalar(1);
     if (q.wobbly) {
@@ -2058,9 +2303,13 @@ function squareIcon(t) {
 }
 function updateMarker(t) {
   const busy = handMode();
-  marker.visible = !!target && !busy;                  // the arrow would sit on the patches, the board or the dish
-  const icon = ride.on ? ride.icon() || VIS.icons.idle : games.fishing.on ? games.fishing.icon() || VIS.icons.idle : brushOn ? (brushMode === 'wash' ? CARE_ICONS.sponge : CARE_ICONS.brush) : floor().busy ? VIS.icons.idle : target ? (isl.data.indoor && (decor.icon(target) || paws.icon(target) || floor().icon(target))) || squareIcon(target) || careIcon(target) || village.icon(target) || swap.icon(target) || games.icon(target) || presents.icon(target) || bugs.icon(target) || VIS.icons[target.act] || VIS.icons.idle : VIS.icons.idle;
+  marker.visible = !!target && !busy && !(floor() && floor().admiring);                  // the arrow would sit on the patches, the board or the dish
+  const icon = story && story.busy ? story.icon() : ride.on ? ride.icon() || VIS.icons.idle : games.fishing.on ? games.fishing.icon() || VIS.icons.idle : brushOn ? (brushMode === 'wash' ? CARE_ICONS.sponge : CARE_ICONS.brush) : floor().busy ? (floor().tool() || {}).icon || VIS.icons.idle : target ? (story && story.icon(target)) || visit.icon(target) || (isl.data.indoor && (decor.icon(target) || paws.icon(target) || floor().icon(target))) || reefIsle.icon(target) || squareIcon(target) || careIcon(target) || village.icon(target) || swap.icon(target) || games.icon(target) || (target.act === 'carry' && whale.icon(target)) || presents.icon(target) || arcade.icon(target) || bugs.icon(target) || VIS.icons[target.act] || VIS.icons.idle : VIS.icons.idle;
   if (icon !== handIcon) { handIcon = icon; if (icon[0] === '<') handBtn.innerHTML = icon; else handBtn.textContent = icon; }   // a picture drawn in code (svg) or an emoji
+  const work = brushOn && curB() ? { k: curB().clean.reduce((a, c) => a + Math.min(1, c), 0) / curB().clean.length } : floor().busy ? floor().tool() : null;   // a job done by holding: how much of it is done
+  const hold = !!work && work.k !== undefined, down = heldKeys.size > 0 || handHeld || pad.held('a');
+  handBtn.classList.toggle('hold', hold); handBtn.classList.toggle('down', hold && down);
+  if (hold) handBtn.style.setProperty('--done', Math.round(work.k * 100) + '%');
   handBtn.classList.toggle('idle', !target && !busy);
   handBtn.classList.toggle('pulse', !!target || busy);
   if (!target || busy) return;
@@ -2108,18 +2357,29 @@ function frame(now) {
     if (modalUp()) { mx = 0; mz = 0; }                        // the cat stands still while a picker is up, and while it brushes (fishing: a walk key leaves the pier)
     animateHorse(dt, dtMs, t);                                            // before the cat: the horse is a solid it walks round
     if (pending && pending.live && walker.target) walker.target = settle(...approach(pending), walker.layout, isl.T);   // a tapped horse may amble on: keep walking to where it is now
-    if (!ride.on) walker.step(dt, mx, mz);                               // riding: the cat is on the horse (ridegame.js places it)
+    stepAsideOn(dtMs, mx || mz); showOffOn(dtMs, mx || mz);
+    if (!ride.on && !aside) walker.step(dt, ...asSeen(mx, mz));                               // riding: the cat is on the horse (ridegame.js places it)
     if (mx || mz) pending = null;
 
     // the action button: what is in front of the cat, and what a press does
     const here = { x: walker.x, z: walker.z, heading: walker.heading };
-    target = ride.on || fishing || presents.busy || bugs.busy ? null : pending && activeThings().includes(pending) ? pending : pickTarget(here, activeThings(), isl.T);
+    target = ride.on || fishing || presents.busy || arcade.busy || bugs.busy || openings.busy ? null : pending && activeThings().includes(pending) ? pending : pickTarget(here, activeThings(), isl.T);
     bugs.near(target);                                                   // once a page: the first bug in reach says try the net
     if (target && target.act === 'shake') voice.say('v.tree');           // once a visit: the first fruit tree the cat stands by
     if (target && target.act === 'horse' && state.horse.coat) voice.say('v.horse.hi');   // once a visit: the horse is glad to see the child
     if (target && target.act === 'plant' && squareIcon(target) === VIS.icons.water) voice.say('v.water.' + dayVariant());   // once a visit: the first planted square that needs water
     if (t > VIS.crops.grownAfter && Object.values(state.garden).some(isGrown)) voice.say('v.grown.' + dayVariant());         // once a visit: a crop is ready
-    if (ride.on) {                                                          // riding: every press is the ride's (trot, walk, jump)
+    if (openings.busy) {                                                    // a place is opening: any press goes back to the cat
+      if (actions.length || pad.pressed('a') || pad.pressed('b')) openings.skip();
+      actions.length = 0;
+    } else if (story && story.busy) {                                       // a moment of the story: any press goes on
+      if (actions.length || pad.pressed('a') || pad.pressed('b')) story.skip();
+      else if (story.words.isOpen) { if (pad.pressed('left')) story.words.move(-1); else if (pad.pressed('right')) story.words.move(1); else if (pad.pressed('up') || pad.pressed('down')) story.words.read(); }
+      actions.length = 0;
+    } else if (reefIsle.busy) {                                             // asleep in the Queen's bed: any press or step gets up
+      if (actions.length || pad.pressed('a') || pad.pressed('b') || wantMove) reefIsle.wake();
+      actions.length = 0;
+    } else if (ride.on) {                                                   // riding: every press is the ride's (trot, walk, jump)
       if (actions.length || pad.pressed('a')) ride.press();
       actions.length = 0;
     } else if (fishing) {                                                   // fishing (phase 6): a press casts or pulls; B or a walk key goes back to the foot
@@ -2127,7 +2387,7 @@ function frame(now) {
       if (pad.pressed('b')) games.fishing.leave();
       games.fishing.moving(wantMove);
       actions.length = 0;
-    } else if (presents.busy || bugs.busy) {                                // on the swing or the slide (phase 7), the net's swing (phase 8): it runs its course
+    } else if (presents.busy || bugs.busy || arcade.busy) {                                // on the swing or the slide (phase 7), the net's swing (phase 8): it runs its course
       actions.length = 0;
     } else if (bookUi.isOpen) {                                             // the picture book is open (phase 8): the pad turns its pages
       bookUi.padStep(pad);
@@ -2162,7 +2422,7 @@ function frame(now) {
       if (r.full) pocketFull();
     }
     if (fullCoolMs > 0) fullCoolMs -= dtMs;
-    if (pending && !walker.target) { const t = pending; pending = null; if (reachOf(t) && activeThings().includes(t)) act(t); }
+    if (pending && !walker.target) { const t = pending, ready = reachOf(t) && activeThings().includes(t); pending = null; if (ready) act(t); }
 
     // cat: hop per stride with squash on landing, breathing when still
     const moving = Math.min(1, walker.speed / TUNING.WALK_SPEED);
@@ -2178,6 +2438,10 @@ function frame(now) {
     ride.placeCat();                                                        // riding: on the saddle (or hopping up or down)
     games.fishing.placeCat();                                               // fishing: on the pier's end (or trotting out or back)
     presents.placeCat(dtMs);                                                // on the swing or the slide (phase 7)
+    arcade.placeCat(dtMs);                                                  // into the arcade machine's screen, and out of it
+    reefIsle.placeCat(dtMs);                                                // into the Queen's bed, and out of it
+    visit.placeCat();                                                       // joining in with a friend: on the bed beside it
+    if (look3) crossing.placeCat();                                         // in the boat, or hopping in or out of it
     soundStep(dtMs);                                                        // footsteps, the place's beds, the ears on the cat
 
     animateProps(dtMs, dt, t);
@@ -2187,10 +2451,13 @@ function frame(now) {
     animateCare(dt, dtMs, t);
     ride.step(dt, dtMs, t);
     floor().step(dt, dtMs, t, houseIn); houseIn = NO_INPUT;
+    visit.step(dt, dtMs, t);
+    if (story) story.step(dt, dtMs, t);
     decor.step(dt, dtMs);                                                   // the furniture landing, turning; the chest's lid; the free squares' rings
     paws.step(dt, dtMs);
     fade.step(dtMs);
     isl.foam.scale.setScalar(1 + Math.sin(t * VIS.waves.speed) * VIS.waves.foam);
+    if (isl.planting) isl.planting.userData.step(t, walker, portrait, turn);
     for (const c of clouds.children) { c.position.x += c.userData.drift * dt; if (c.position.x > 140) c.position.x = -140; }
     if (ringMs > 0) { ringMs -= dtMs; ring.material.opacity = Math.max(0, ringMs / VIS.tapRing.ms) * 0.8; ring.scale.setScalar(VIS.tapRing.size * (1.4 - ring.material.opacity * 0.5)); }
     saveMs += dtMs;
@@ -2198,15 +2465,31 @@ function frame(now) {
     animateFruit(dtMs, t);
     animateSleep(dtMs);
     updateMarker(t);
-    aimCamera(dt);
+    if (look3 && crossing.active) marker.visible = false;
+    aimCamera(dt, !!look3 && crossing.active);       // a look's crossing films it from there
     animateBoat(dtMs);                               // after the camera: the bubble follows the boat on screen
+    openings.step(dtMs);                             // a place that has just opened: the camera on it, its boat's sail going up
+    if (isl.id === 'village') cafe.outside(t);
+    if (isl.id === 'games') { whale.outside(t); arcade.outside(t); }
     village.step(dt, dtMs, t, walker, target);       // after the camera too: the request bubbles follow the residents
     swap.step(dt, dtMs, t, walker);                  // the buddy cat at the swap stall, its hops and sparkles
     games.step(dt, dtMs);                            // a station's sparkle when a round ends (phase 6)
+    reefIsle.step(dt, dtMs);                         // the corals that move as they sound, the rings
+    reef.step(dtMs);                                 // the row of corals after a present, the piece on its way to the boat
     presents.step(dt, dtMs, t);                      // after the camera: the box, the gifts, the playground, the pointer over the way to the next job (phase 7)
     bugs.step(dt, dtMs, t);                          // after the camera too: the bugs, the net, a catch held up, the New! pop over the cat (phase 8)
   }
-  renderer.render(scene, camera);
+  if (look3) { if (!stop && !crossing.active) look3.near(isl.docks, walker.x, walker.z, (to) => canSail(state, to, isl.T, openEvery)); look3.tend(); }   // the next island is made while the cat walks to its boat
+  drawView();
+}
+let squares = null;                // what the last frame cost, while the world is made of pixels
+function drawView() {
+  const sea = look3 && crossing.view;
+  squares = sea ? arcade.draw(sea.scene, sea.camera, 0) : arcade.draw(scene, camera, camera.position.distanceTo(cat.position));
+  if (squares) return;
+  if (sea) lens.draw(sea.scene, sea.camera, sea.y);
+  else if (lens) lens.draw(scene, camera, Math.max(0.3, Math.min(0.7, projV.set(walker.x, groundY(walker.x, walker.z) + 0.8, walker.z).project(camera).y * 0.5 + 0.5)));
+  else renderer.render(scene, camera);
 }
 requestAnimationFrame(frame);
 
@@ -2226,6 +2509,7 @@ if (new URLSearchParams(location.search).has('test')) {
     horse: { get: () => (horse ? { x: horse.sim.x, z: horse.sim.z, heading: horse.sim.heading, greeting: horse.sim.greeting, moving: horse.sim.speed > 0, coat: horse.coat, nuzzling: horse.nuzzleMs > 0, top: horse.thing.q.top } : null) },
     care: { get: () => ({ holding, action: horse ? horseAction(state, holding, isl.T) : null, eating: !!eating, pouring: !!pour, rinsing: !!rinse, stall: { ...state.horse.stall, ...stall.test }, drinking: !!horse && horse.sim.drinking, called: !!horse && !!horse.sim.called, bond: bond.value, bondShowing: bond.showing }) },   // looking after the horse: what the paw holds, what a press at the horse would do, the shows in progress, the bond meter
     ride: { get: () => ride.test },
+    openings: { get: () => openings.test },                                               // a place opening: which, how far, each boat's sail (0 down, 1 up)
     village: { get: () => ({ residents: JSON.parse(JSON.stringify(state.village.residents)), bubbles: village.bubbles(), busy: village.busy, growing: village.growing, hand: handIcon, solids: walker.layout.filter((p) => p.kind === 'residentSolid').map((p) => p.id) }) },   // Critter Village: who lives here, their requests, each bubble (pictures, how many filled), a hand-over in flight, the hand's picture
     decor: { get: () => decor.test },                                                     // decorating (phase 5): the paw's piece, what stands where, the chest's row, the turn/lift row, the free squares
     swap: { get: () => swap.test },
@@ -2236,6 +2520,7 @@ if (new URLSearchParams(location.search).has('test')) {
     troughLevel: { get: () => { const q = props.find((x) => x.p.kind === 'trough'); return q ? +q.owned.userData.water.position.y.toFixed(3) : null; } },
     sleepT: { get: () => (sleeping ? Math.round(sleeping.t) : -1) },
     sailing: { get: () => crossing.active },
+    atSea: { get: () => !!crossing.atSea },                                               // a look's crossing: out at sea, between the islands
     sailT: { get: () => crossing.t },                                                     // the crossing's own clock, -1 when not sailing
     need: { get: () => ({ showing: needBubble.showing, ...needBubble.hearts }) },         // the hearts-needed bubble over the boat
     // the word planks under the dock signs (phase 7, slice 3): each one's word, its face's box on screen and the word's em size there (px)
@@ -2257,17 +2542,29 @@ if (new URLSearchParams(location.search).has('test')) {
     overview: { value: (h) => { overview = h; } },                                        // look straight down from height h (0 = the usual camera)
     loadIsland: { value: (id) => { loadIsland(id); return isl.id; } },
     house: { get: () => house.test },
+    setStory: { value: (v, dish = null) => { Object.assign(state.story, v); state.reached.village = true; state.island = isl.id; if (dish) state.cafe.dish = dish; } },   // a test stands the story at any beat, with a dish in the paw
+    storyShow: { get: () => story && story.test },                                                               // the story on screen (storygame.js)
+    visit: { get: () => visit.test }, setVisit: { value: (v) => { Object.assign(state.visit, v); } },   // the friend who came to stay
+    arcade: { get: () => arcade.test },                                                   // the arcade machine: in the pixels or not, the jump, how big the squares are
+    turn: { get: () => turn },                                                            // how far the right stick has turned the view
+    whale: { get: () => whale.test },                                                     // the wooden whale: the paw, what is in it, the ride
+    press: { get: () => press.test },                                                     // the press house: the bed, the jumps, the sheet, what wears it
+    cafe: { get: () => cafe.test },                                                       // the café: the pot, the dish, who sits there, the bubbles
     paws: { get: () => paws.test },                                                       // muddy paws, the prints on this floor, the broom in the paw
     upstairs: { get: () => upstairs.test },                                               // upstairs: the gates, the bath and teeth in progress                                                     // the chores in progress: toy in the paw, toys out, cooking, washing, story page, recipes
     fading: { get: () => fade.active },                                                   // going through a door
-    objects: { get: () => { let n = 0; scene.traverse(() => n++); return { objects: n, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }; } },
+    heldBy: { get: () => Object.entries({ opening: openings.busy, brush: brushOn, room: floor().busy, ride: ride.on, games: games.busy, fishing: games.fishing.on, present: presents.busy, bugs: bugs.busy, visit: visit.busy, arcade: arcade.busy, nap: reefIsle.busy, picker: !!picking(), board: !!(todayUi && todayUi.isOpen), book: !!(bookUi && bookUi.isOpen) }).filter(([, on]) => on).map(([k]) => k).join(' ') || 'nothing' },   // what keeps the cat where it is
+    scene: { get: () => scene }, renderer: { get: () => renderer }, camera3: { get: () => camera },
+    objects: { get: () => { let n = 0; const cull = []; scene.traverse((o) => { n++; if (o.frustumCulled) { cull.push(o); o.frustumCulled = false; } }); renderer.render(scene, camera); for (const o of cull) o.frustumCulled = true; return { objects: n, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }; } },
     modelsReady: { get: () => !!models && Object.keys(models).length === Object.keys(MODELS).length },
     popped: { get: () => props.length > 0 && props.every((q) => q.popMs >= VIS.pop.ms) },
     wobbling: { get: () => props.filter((q) => Math.abs(q.wob) > 0.01).length },
-    draw: { get: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, quality }) },
+    draw: { get: () => ({ ...(squares ? squares : lens && lens.seen ? lens.seen : { calls: renderer.info.render.calls, tris: renderer.info.render.triangles }), quality }) },
     today: { get: () => ({ ...JSON.parse(JSON.stringify(state.today)), tally: { ...(state.tally || {}) }, ui: todayUi.test, realDay: realDay() }) },   // today's jobs (phase 7): the board, the tally, the button and the board on screen
     setDay: { value: (d) => { todayOverride = d; const r = checkToday(); persist(); return r; } },   // a test moves the real day on (a new board)
     openToday: { value: () => openToday() },
+    reefIsle: { get: () => reefIsle.test },
+    reef: { get: () => reef.test },                                                       // the reef: the row of corals, what is in the boats
     presents: { get: () => presents.test },                                              // today's presents (phase 7, slice 2): the box, the card, what is worn, the playground, the pointer
     book: { get: () => ({ ...bugs.test, book: JSON.parse(JSON.stringify(state.book)), bookOpened: state.bookOpened, tally: { ...(state.tally || {}) }, ui: bookUi.test }) },   // the picture book (phase 8): the bugs out, the net, the pop, the save's book
     moveBug: { value: (k, x, z) => bugs.moveForTest(k, x, z) },                          // a test stands a bug by the trough, a stall or a hut (phase 8)

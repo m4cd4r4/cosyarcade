@@ -5,6 +5,8 @@
 // A place asks for a playlist with play(place, files, { mode, base, formats }):
 //   'playlist' (default)  a track, then a random quiet gap of 30-90 s, then another (never the same twice in a row), on and on
 //   'once'                one track, once, then silence until a different place asks (Home, once per visit)
+//   'race'                like a playlist with no gap: the next track starts as one ends (Block Kart, 2026-12-11). A track
+//                         that fails still waits out the usual gap, so a missing file never retries in a tight loop.
 // A same-place ask while it runs does nothing. A different place crossfades (3 s); the first track fades in over 2 s.
 // Nothing exists before the first unlock() (the first tap): no element, no request. At most one element is alive,
 // except for the length of a crossfade, when the old one is still fading out.
@@ -24,7 +26,7 @@ export function createMusic(io, { enabled = true } = {}) {
   let want = null;          // { place, files, mode, base, formats, last, done }
   let current = null;       // the track sounding now: { el, src, fade, url, file, halted, dead }
   let phase = 'idle';       // 'idle' | 'playing' | 'gap'
-  let gapJob = null, gapMs = null, nextFadeS = MUSIC_FADE_IN_S;
+  let gapJob = null, gapMs = null, nextFadeS = MUSIC_FADE_IN_S, rate = 1;
   const alive = new Set(), leaving = new Set();
 
   const running = () => !!io.ctx && io.ctx.state === 'running';
@@ -46,17 +48,18 @@ export function createMusic(io, { enabled = true } = {}) {
   }
   function cancelGap() { if (gapJob !== null && io.later.cancel) io.later.cancel(gapJob); gapJob = null; gapMs = null; }
 
-  // A track ended or failed: a playlist waits out a gap, a 'once' visit is over.
-  function afterTrack() {
+  // A track ended or failed: a playlist waits out a gap, a 'once' visit is over, a 'race' track that ended goes straight on.
+  function afterTrack(finished = false) {
     if (!want) { phase = 'idle'; return; }
     if (want.mode === 'once') { want.done = true; phase = 'idle'; return; }
+    if (want.mode === 'race' && finished) { phase = 'idle'; reconcile(); return; }
     phase = 'gap';
     gapMs = Math.round(musicGapS(io.random) * 1000);
     gapJob = io.later(() => { gapJob = null; gapMs = null; if (phase === 'gap') { phase = 'idle'; reconcile(); } }, gapMs);
   }
   function ended(t) {
     if (t.dead || t !== current) return;
-    current = null; dispose(t); afterTrack();
+    current = null; dispose(t); afterTrack(true);
   }
   function failed(t, why) {
     if (t.dead) return;
@@ -73,7 +76,7 @@ export function createMusic(io, { enabled = true } = {}) {
     let el = null, src = null, fade = null;
     try {
       el = io.makeAudio();
-      el.preload = 'auto'; el.loop = false; el.src = url;
+      el.preload = 'auto'; el.loop = false; el.src = url; el.playbackRate = rate;
       src = c.createMediaElementSource(el);
       fade = c.createGain();
       const now = c.currentTime;
@@ -122,13 +125,18 @@ export function createMusic(io, { enabled = true } = {}) {
     const had = current;
     cancelGap(); phase = 'idle';
     if (had) fadeOut(had, MUSIC_CROSSFADE_S);
-    want = { place, files: list, mode: mode === 'once' ? 'once' : 'playlist', base, formats, last: -1, done: false };
+    want = { place, files: list, mode: mode === 'once' || mode === 'race' ? mode : 'playlist', base, formats, last: -1, done: false };
     nextFadeS = had ? MUSIC_CROSSFADE_S : MUSIC_FADE_IN_S;
     reconcile();
   }
   function stop(fadeS = MUSIC_STOP_FADE_S) {
     want = null; cancelGap(); phase = 'idle'; nextFadeS = MUSIC_FADE_IN_S;
     if (current) fadeOut(current, fadeS);
+  }
+  // The pace of the music (1 = as recorded; the pitch stays): a race's last lap plays quicker. Kept for the next track.
+  function setRate(r) {
+    rate = r > 0 ? r : 1;
+    if (current) current.el.playbackRate = rate;
   }
   function setEnabled(v) {
     v = !!v;
@@ -138,12 +146,12 @@ export function createMusic(io, { enabled = true } = {}) {
   }
 
   return {
-    play, stop, setEnabled, enabled: () => on, wake: reconcile, sleep,
+    play, stop, setRate, setEnabled, enabled: () => on, wake: reconcile, sleep,
     // test hook: what a bot reads from window.__sound.music
     state: () => ({
       enabled: on, place: want ? want.place : null, mode: want ? want.mode : null, phase,
       playing: !!current && !current.halted, file: current ? current.file : null, url: current ? current.url : null,
-      elements: alive.size, leaving: leaving.size, gapMs, done: !!(want && want.done),
+      elements: alive.size, leaving: leaving.size, gapMs, rate, done: !!(want && want.done),
     }),
     active: () => (current ? [{ id: 'music:' + want.place, take: want.last, bus: 'music', kind: 'music' }] : []),
   };

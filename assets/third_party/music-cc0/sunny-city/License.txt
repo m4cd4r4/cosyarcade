@@ -1,0 +1,7 @@
+Sunny City
+Author: MintoDog
+Source: https://opengameart.org/content/sunny-city
+Licence: CC0 1.0 Universal (public domain dedication): https://creativecommons.org/publicdomain/zero/1.0/
+Downloaded: 2026-12-09. The licence was read on the page itself, where CC0 is the only licence listed.
+Original file: sunny_city_bpm120_0.ogg, 2731622 bytes, sha256 76c025ea1ea5bce1d7f3fd881e64fca7d73e0f886e778c97c03af05d0614fde1 (not kept in this repo).
+Changed here by scripts/music-ship.mjs: re-encoded to sunny-city.ogg (Vorbis, about 96 kbps) and sunny-city.m4a (AAC 96k), 44.1 kHz stereo, tags removed; level -7.2 dB; a 3 s fade-out on the last 3 s of 80.0 s, so it does not stop mid-note.

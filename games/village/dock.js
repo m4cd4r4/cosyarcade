@@ -61,8 +61,9 @@ export function buildBoat() {
   const sail = new THREE.Mesh(new THREE.ExtrudeGeometry(tri, { depth: 0.06, bevelEnabled: false }), mat(B.sail));
   sail.material.side = THREE.DoubleSide;
   sail.rotation.y = -Math.PI / 2; sail.position.set(0.03, B.h + B.mastH * 0.16, 0.08); g.add(sail);
+  g.userData.sail = sail;                                       // up and flying its flag when the boat can sail, down when it cannot (opengame.js)
   const flag = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.3, 0.5), mat(B.flag));
-  flag.position.set(0, B.h + B.mastH - 0.2, -0.08); g.add(flag);
+  flag.position.set(0, B.h + B.mastH - 0.2, -0.08); g.add(flag); g.userData.flag = flag;
   return cartoon(g);
 }
 
@@ -117,14 +118,15 @@ export function addSignWord(dock, text) {
   x.fillStyle = W.face; x.fillRect(0, 0, c.width, c.height);
   x.font = font; x.fillStyle = W.ink; x.textAlign = 'center'; x.textBaseline = 'middle';
   x.fillText(text, c.width / 2, c.height * 0.52);
-  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.userData.once = true;
   const h = W.h, w = h * c.width / c.height;
   const discBottom = disc.position.y - S.r, cy = discBottom - W.gap - h / 2;
   const cx = Math.min(S.x, -W.clear - w / 2);              // its right end `clear` west of the dock's middle line (the walkway's foot)
   const plank = cartoon(new THREE.Mesh(new THREE.BoxGeometry(w + 0.16, h + 0.16, W.depth), mat(W.wood)));
   plank.position.set(cx, cy, S.z + 0.02);
-  const face = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex }));
-  face.position.set(cx, cy, S.z + 0.02 + W.depth / 2 + 0.01); face.userData.noToon = true; face.userData.noOutline = true;
+  const out = W.depth / 2 + 0.01, both = [new THREE.PlaneGeometry(w, h).translate(0, 0, out), new THREE.PlaneGeometry(w, h).translate(0, 0, out).rotateY(Math.PI)];   // the word on both sides: the view turns
+  const face = new THREE.Mesh(mergeGeometries(both), new THREE.MeshBasicMaterial({ map: tex })); both.forEach((geo) => geo.dispose());
+  face.position.set(cx, cy, S.z + 0.02); face.userData.noToon = true; face.userData.noOutline = true;
   sign.add(plank, face);
   dock.userData.word = { plank, face, w, h, frac: W.font / W.canvasH, text };
   return dock.userData.word;

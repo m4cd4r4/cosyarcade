@@ -7,9 +7,25 @@
 <title>Pebble Isle</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="loading.css">
+<link rel="preload" as="image" href="loading/wave0.webp">
+<link rel="preload" as="image" href="loading/wave1.webp">
+<link rel="preload" as="image" href="loading/wave2.webp">
 </head>
 <body>
 <canvas id="scene"></canvas>
+<div id="loading" aria-hidden="true">
+  <div class="row w2" style="--b:250;--k:0.72;--s:9s"></div>
+  <div class="row w1" style="--b:165;--k:0.9;--s:6.5s"></div>
+  <div class="bob"><img alt="" src="loading/boat.webp" style="--x:-236.9;--y:-451.3;--w:451.3;--h:464.4">
+    <div class="cat"><img alt="" src="loading/batman.webp" style="--x:121.9;--y:-314.4;--w:122.5;--h:203.8"><img class="shut" alt="" src="loading/batman-shut.webp" style="--x:121.9;--y:-314.4;--w:122.5;--h:203.8"></div>
+    <div class="cat"><img alt="" src="loading/roxy.webp" style="--x:-235.6;--y:-351.3;--w:162.5;--h:260"><img class="shut" alt="" src="loading/roxy-shut.webp" style="--x:-235.6;--y:-351.3;--w:162.5;--h:260"></div>
+  </div>
+  <div class="row w0" style="--b:45;--k:1.1;--s:4.6s"></div>
+  <div class="row w1" style="--b:-70;--k:1.35;--s:3.6s"></div>
+  <div class="row w0" style="--b:-220;--k:1.5;--s:4.4s"></div>
+  <div class="row w1" style="--b:-370;--k:1.6;--s:3.8s"></div>
+</div>
 <a id="home" class="big-btn home-btn" href="../../index.html" aria-label="Home"><svg viewBox="0 0 24 24" width="36" height="36" aria-hidden="true"><path d="M3 12 12 4l9 8v8a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="#ffd23f" stroke="#5a2d0c" stroke-width="2" stroke-linejoin="round"/></svg></a>
 <button id="hand" class="big-btn hand-btn idle" type="button" tabindex="-1" aria-label="Do"></button>
 <script type="module" src="game.js"></script>

@@ -1,6 +1,6 @@
 # Pebble Isle: how it is built
 
-Pebble Isle is a three.js scene on one WebGL canvas, with DOM overlays for the hand button, hearts counter, pickers, boards and the picture book. The entry file is `games/village/game.js`, loaded by `games/village/index.html`. All rules live in plain modules with no DOM and no three.js (`sim.js` and the other `*sim.js` files), so node tests can run them. Everything on screen is built in code from primitives (spheres, capsules, cones, tubes) and wrapped by the shared toon look. The only loaded art is a handful of CC0 nature models for trees, rocks, bushes, flowers, mushrooms and grass. The game imports the shared cats, cast, world (top bar and play clock), input, profiles, settings, stickers, voice, toon and sound modules from `shared/`.
+Pebble Isle is a three.js scene on one WebGL canvas, with DOM overlays for the hand button, hearts counter, pickers, boards and the picture book. The entry file is `games/village/game.js`, loaded by `games/village/index.html`. All rules live in plain modules with no DOM and no three.js (`sim.js` and the other `*sim.js` files), so node tests can run them. Everything on screen is built in code. Each island has a handmade look of its own (`looks/`): clay, pressed paper, felt or painted wood. With `?look=old` the game falls back to plain primitives in the shared toon look, with a handful of CC0 nature models for trees, rocks, bushes, flowers, mushrooms and grass. The game imports the shared cats, cast, world (top bar and play clock), input, profiles, settings, stickers, voice, toon and sound modules from `shared/`.
 
 For settings values, controls and the storyboard, see [the Pebble Isle reference doc](../games/pebble-isle.md).
 Back to [the developer docs](README.md).
@@ -20,21 +20,33 @@ All files are in `games/village/`. The game is split by job: rules, island data,
 
 | File | Role |
 |---|---|
-| `index.html` | The page: one canvas, the home link and the hand button. |
+| `index.html` | The page: one canvas, the loading picture, the home link and the hand button. |
+| `loading.css`, `loading/` | The loading picture: both cats in the clay boat, moved by CSS alone, shown until the island stands. |
 | `style.css` | The HUD, pickers, boards, bubbles and the book. |
 | `game.js` | The renderer, the main loop, island loading, input, camera, save and the test hook. It calls a `makeX(ctx)` module for each system. |
 | `sim.js` | `TUNING`, `ISLANDS`, the `Walker`, target picking, the pocket, garden, sleep, the boat, the save blob and `migrate`. |
 | `islands/home.js` | Home Isle: outline, props, garden beds, docks, present spots, bug perches. |
 | `islands/stable.js` | Stable Isle: the paddock, the trail and its logs. |
-| `islands/village.js` | Critter Village: three huts and the swap stall. |
-| `islands/games.js` | Games Isle: the plaza and four stations. |
+| `islands/village.js` | Critter Village: seven huts, the swap stall, the pond and the café's teapot. |
+| `islands/games.js` | Games Isle: the plaza, four stations and the wooden whale. |
 | `islands/house.js` | The house downstairs, an indoor scene. |
 | `islands/upstairs.js` | The house upstairs, an indoor scene. |
+| `islands/cafe.js` | The café on Critter Village, an indoor scene. |
+| `islands/whale.js` | The wooden whale on Games Isle, an indoor scene. |
+| `islands/press.js` | The press house on Stable Isle, an indoor scene. |
+| `islands/reef.js` | The reef: its outline, dock and planting spots. |
 | `horsesim.js` | The horse's wander, care actions, brushing and saddle. |
 | `ridesim.js` | The trail ride, rosettes and bunting. |
 | `housesim.js` | Chores, bedtime, laundry, cooking and the jigsaw rules. |
 | `critsim.js` | Residents, requests, the swap stall and decorating rules. |
+| `cafesim.js` | The café: the pot, the dish, who eats, the patterns and the bubbles. |
+| `whalesim.js` | The whale: what is carried in, the drum and the rides. |
+| `presssim.js` | The press house: the bed, the jumps, the sheet and where it hangs. |
+| `reefsim.js` | The reef: a coral for each finished board, planting and the tune. |
+| `visitsim.js` | A friend sails home with the cat: who comes, when, and what it gets up to. |
 | `gamessim.js` | The four games' rules and `roundDone`. |
+| `storysim.js` | The story: the letter, the beats and their jobs, the reading level, where the Queen is. |
+| `story/index.js`, `story/ch3.js` | The chapters as data: beats, jobs and the lines at four reading levels. |
 | `todaysim.js` | The daily board and presents. |
 | `booksim.js` | Bug drawing, the net and the book's pages. |
 | `soundscape.js` | The surface under the cat and the ambience beds for a place. |
@@ -51,6 +63,18 @@ All files are in `games/village/`. The game is split by job: rules, island data,
 | `upstairsgame.js` | Wires the bath, teeth, laundry, nap and gates. |
 | `pawsgame.js` | Wires muddy paws, prints and the broom. |
 | `villagegame.js` | Wires the residents, their requests and moving in. |
+| `whalegame.js`, `whaleprops.js` | Wire and draw the wooden whale. |
+| `pressgame.js`, `pressprops.js` | Wire and draw the press house. |
+| `reefgame.js`, `reefisle.js`, `reefprops.js` | Wire the coral picker and the reef island, and draw the corals. |
+| `cafegame.js`, `cafeprops.js` | Wire and draw the café. |
+| `visitgame.js` | Wires the friend who comes to stay. |
+| `storygame.js` | Shows the story: the letterbox, the Queen, the hats and the gift. |
+| `speechui.js` | The story's words on screen, and the device's voice reading them. |
+| `makers.js` | Draws the Queen of Feltland and her hats. |
+| `arcadegame.js`, `arcadeprops.js` | Wire and draw the arcade machine. |
+| `opengame.js` | The short show when an island or a room opens. |
+| `villagefun.js` | What each neighbour does with odd gifts, and the pond. |
+| `taps.js` | Works out what a tap on the island means. |
 | `swapgame.js` | Wires the swap stall and its cat. |
 | `decorgame.js` | Wires placing, turning and lifting furniture. |
 | `gamesgame.js` | Wires the Games Isle stations and rewards. |
@@ -70,12 +94,13 @@ All files are in `games/village/`. The game is split by job: rules, island data,
 | `patternui.js` | The pebble pattern board. |
 | `jigsawui.js` | The jigsaw board and its picture. |
 | `picker.js` | The shared row of pictures a child chooses from. |
+| `looks/` | The handmade look of each island. See [The handmade looks](#the-handmade-looks). |
 | `audio.js` | `sfx.*` calls and the sound bank setup. |
 | `sounds.js` | The sound bank: ids, takes and repeat gaps. |
 
 ### State and the main loop
 
-All per-child state is one plain object: `state = migrate(profiles.gameData('village'))`. `migrate` in `sim.js` is the only way in. It never throws and gives every damaged or missing field its default. The save version is `SAVE_VERSION` (10), and each later version added fields (garden, islands reached, horse, house, village, games, today, book) so older blobs load as a fresh start for the new part.
+All per-child state is one plain object: `state = migrate(profiles.gameData('village'))`. `migrate` in `sim.js` is the only way in. It never throws and gives every damaged or missing field its default. The save version is `SAVE_VERSION` (11), and each later version added fields (garden, islands reached, horse, house, village, games, today, book, then the basket's daily hearts and the openings shown) so older blobs load as a fresh start for the new part. The café, whale, press house, visit, reef and story were added without a new version: a blob without them starts them empty, except the reef, which gets a coral for each present already opened.
 
 `frame(now)` in `game.js` runs once per animation frame:
 
@@ -98,11 +123,11 @@ All per-child state is one plain object: `state = migrate(profiles.gameData('vil
 7. `placeProps` builds each layout entry. A prop `kind` is built by the `CODE_KINDS` table first, then the indoor floor's code kinds, then a nature model, then a placeholder.
 8. Props pop in, `checkToday()` runs and the Friends page of the book is updated.
 
-The two indoor scenes (`house`, `upstairs`) load the same way. Their `ROOM` makes the floor a rectangle (`settle` and `inside` in `sim.js`), and the camera is fixed to fit it.
+The five indoor scenes (`house`, `upstairs`, `cafe`, `whale`, `press`) load the same way. An indoor scene's `out.to` names the island its front door leads to (Home Isle when it has none). Their `ROOM` makes the floor a rectangle (`settle` and `inside` in `sim.js`), and the camera is fixed to fit it.
 
 ### The test hook
 
-When the page URL has a `test` parameter (`?test=1`), `game.js` sets `window.__village`. It is mostly read-only getters: `state` (a copy of the save), `island`, `things`, `target`, `walker`, `horse`, `care`, `ride`, `village`, `games`, `book`, `today`, `house`, `upstairs`, `need`, `sailing`, `popped`, `modelsReady`. A few calls change things so a script can reach a state: `loadIsland(id)`, `setHearts(n)`, `setDay('YYYY-MM-DD')`, `setGarden(g)`, `setBasket(b)`, `pressAct()`, `openToday()`, `openBook()`, `moveBug(kind, x, z)`. `?test=1&day=YYYY-MM-DD` overrides the real day for today's board. The unit tests are `tests/village*.test.mjs`, and `tests/village.mjs` is the browser bot.
+When the page URL has a `test` parameter (`?test=1`), `game.js` sets `window.__village`. It is mostly read-only getters: `state` (a copy of the save), `island`, `things`, `target`, `walker`, `horse`, `care`, `ride`, `village`, `games`, `book`, `today`, `house`, `upstairs`, `cafe`, `visit`, `need`, `sailing`, `popped`, `modelsReady`. A few calls change things so a script can reach a state: `loadIsland(id)`, `setHearts(n)`, `setDay('YYYY-MM-DD')`, `setGarden(g)`, `setBasket(b)`, `pressAct()`, `openToday()`, `openBook()`, `moveBug(kind, x, z)`, `setStory(story, dish)`. `?test=1&day=YYYY-MM-DD` overrides the real day for today's board. The unit tests are `tests/village*.test.mjs`, and `tests/village.mjs` is the browser bot. `?look=old` turns the handmade looks off, `?story=0` leaves the story out, and `?read=listen`, `sound`, `read` or `story` fixes the reading level.
 
 ### Save keys
 
@@ -113,9 +138,9 @@ When the page URL has a `test` parameter (`?test=1`), `game.js` sets `window.__v
 
 ## Levels
 
-Pebble Isle has no level list in the Sky Hop sense. Its places are islands, and each is one data file in `games/village/islands/`: `{ id, shape, layout, perches, ... }`. `ISLANDS` in `sim.js` maps six ids to those files. The `layout` is a list of props, each with a `kind` (which builder draws it), a position `x` and `z`, a radius `r`, a yaw `a`, a scale `s`, and for things the cat can use an `act` (what the button does), a `group`, and sometimes `fruit`, `to` or `solid`. The four mini-games are a separate list, `GAMES` in `sim.js`, played at stations on Games Isle.
+Pebble Isle has no level list in the Sky Hop sense. Its places are islands, and each is one data file in `games/village/islands/`: `{ id, shape, layout, perches, ... }`. `ISLANDS` in `sim.js` maps ten ids to those files. The `layout` is a list of props, each with a `kind` (which builder draws it), a position `x` and `z`, a radius `r`, a yaw `a`, a scale `s`, and for things the cat can use an `act` (what the button does), a `group`, and sometimes `fruit`, `to` or `solid`. The four mini-games are a separate list, `GAMES` in `sim.js`, played at stations on Games Isle.
 
-The design pattern is one new idea for each place: Home Isle teaches walking, fruit, the garden, sleep and the boat; Stable Isle one horse and its care; Critter Village counting and errands; Games Isle four small games; the house chores and a bedtime routine. Islands open by hearts (`TUNING.ISLAND_HEARTS`, never spent), and the shared layout rule `spaciousFaults()` in `sim.js` keeps activity spots `SPOT_GAP` apart, solid scenery `SPOT_CLEAR` away from them, and every spot within `WALK_MAX_S` seconds of the start. For the hearts needed to open each place see [the reference doc's settings](../games/pebble-isle.md#gameplay-settings).
+The design pattern is one new idea for each place: Home Isle teaches walking, fruit, the garden, sleep and the boat; Stable Isle one horse and its care; Critter Village counting and errands; Games Isle four small games; the reef a place the child plants; the house chores and a bedtime routine. Stable Isle, Critter Village and Games Isle open by hearts (`TUNING.ISLAND_HEARTS`, never spent), the reef by finished job boards, and the shared layout rule `spaciousFaults()` in `sim.js` keeps activity spots `SPOT_GAP` apart, solid scenery `SPOT_CLEAR` away from them, and every spot within `WALK_MAX_S` seconds of the start. For the hearts needed to open each place see [the reference doc's settings](../games/pebble-isle.md#gameplay-settings).
 
 ### Home Isle (`home`)
 
@@ -145,37 +170,39 @@ One horse to care for, with care steeper step by step (hay, treat, water, brush,
 
 ![A neighbour's request: two apples, with the friendship meter below](../games/img/pebble-isle/errand.jpg)
 
-Counting and friendship. Each neighbour asks for a few pictured things, errands fill a meter, and a full meter moves the next neighbour in. The swap stall turns fruit into furniture. `islands/village.js` has three `HUTS`; `homes()` makes a solid `hut` and a `resident` (`act: 'critter'`) for each. A hut shows a fenced plot and a heart sign until its neighbour moves in. The `swapStall` (`act: 'swap'`) and a return `dock` complete the island, and three flowers are bug perches.
+Counting and friendship. Each neighbour asks for a few pictured things, errands fill a meter, and a full meter moves the next neighbour in. The swap stall turns fruit into furniture. `islands/village.js` has seven `HUTS`; `homes()` makes a solid `hut` and a `resident` (`act: 'critter'`) for each. A hut shows a fenced plot and a heart sign until its neighbour moves in. The `swapStall` (`act: 'swap'`), the pond, the café's teapot and a return `dock` complete the island, and three flowers are bug perches.
 
 ### Games Isle (`games`)
 
 ![Games Isle: the pairs table, the pebble pattern stone and the sorting stand around the plaza (the fishing pier is off to the east)](../games/img/pebble-isle/games-isle.jpg)
 
-Four small games, one station each, with open grass between them (the spacious rule applies). `islands/games.js` has a round `plaza` and four stations in their own groups: `pairsTable` (`act: 'pairs'`), `sortStand` (`act: 'sort'`), `pebblePath` (`act: 'pattern'`) and the `pier` (`act: 'fish'`, off the east beach). The island is a little wider east to west for the pier. It has no `perches`, so no bugs live here. The next four sections are the games.
+Four small games, one station each, with open grass between them (the spacious rule applies). `islands/games.js` has a round `plaza` and four stations in their own groups: `pairsTable` (`act: 'pairs'`), `sortStand` (`act: 'sort'`), `pebblePath` (`act: 'pattern'`) and the `pier` (`act: 'fish'`, off the east beach). The island is a little wider east to west for the pier. The [wooden whale](#the-wooden-whale-whale) and the [arcade machine](#the-arcade-machine) stand at its edges. It has no `perches`, so no bugs live here. The next four sections are the games.
+
+Each game has a ladder of `SIZES` in `TUNING.GAMES`. `RUNGS` says where a child's age band (`young`, `old`) starts on it and the furthest it goes. `roundDone` moves the child up a rung every `GROW_EVERY` finished rounds and keeps it in the save (`games.size`); `sizeOf(state, game, level)` gives the size to deal.
 
 ### Pairs (`pairs`)
 
 ![Pairs: two tomatoes found, four cards still face down](../games/img/pebble-isle/pairs.jpg)
 
-Turn over two cards to find matching pictures. The rules are the `Pairs` class in `gamessim.js`; the board is DOM cards with a paw on the back, built in `pairsui.js`. Pictures are drawn from nine kinds (`KINDS`). `TUNING.GAMES.BAND` maps the child's level to a `young` or `old` size: 6 or 12 cards, a face-up preview for the young band only, and a wrong pair that turns back after a pause. Wrong moves cost nothing.
+Turn over two cards to find matching pictures. The rules are the `Pairs` class in `gamessim.js`; the board is DOM cards with a paw on the back, built in `pairsui.js`. Pictures are drawn from nine kinds (`KINDS`). `TUNING.GAMES.BAND` maps the child's level to a `young` or `old` band: a child starts at 6 or 12 cards, with a face-up preview for the young band only, and a wrong pair that turns back after a pause. Wrong moves cost nothing.
 
 ### Sorting (`sort`)
 
 ![Sorting: six fruit and vegetables over red, yellow and green baskets](../games/img/pebble-isle/sorting.jpg)
 
-Put each thing in the right basket. `Sort` in `gamessim.js` is one round of three baskets and six things, and `SortGame` plays a list of rounds: the young band gets `colour` only, the old band gets `colour`, `shape` and `count`. A colour round has three pictures of each colour. A shape round uses round, long and star shapes, each a different tint so colour does not help. A count round uses baskets of one, two and three dots. The board is `sortui.js`. The whole list is one board and one reward.
+Put each thing in the right basket. `Sort` in `gamessim.js` is one round of three or four baskets, two things for each, and `SortGame` plays a size's list of rounds: `colour` only at first, then `shape`, then `count`. A colour round has three pictures of each colour. A shape round uses round, long, star and triangle shapes, each a different tint so colour does not help. A count round uses baskets of one to four dots. The board is `sortui.js`. The whole list is one board and one reward.
 
 ### Pattern (`pattern`)
 
 ![Pebble pattern: the row to copy on top, two pebbles placed](../games/img/pebble-isle/pattern.jpg)
 
-Copy a row of coloured pebbles from a tray. `Pattern` in `gamessim.js` builds a row of 3 pebbles in 3 colours (young) or 5 in 4 (old) from the kinds red, blue, yellow and green. No two neighbours match, and the tray holds one of each colour. `PATTERN_UI.pebbles` in `patternui.js` gives each colour its own white mark (dot, stripe, ring, triangle), so colours that look alike can be told apart. A wrong pebble bounces back.
+Copy a row of coloured pebbles from a tray. `Pattern` in `gamessim.js` builds a row of 3 to 7 pebbles in 3 or 4 colours, by size, from the kinds red, blue, yellow and green. No two neighbours match, and the tray holds one of each colour. `PATTERN_UI.pebbles` in `patternui.js` gives each colour its own white mark (dot, stripe, ring, triangle), so colours that look alike can be told apart. A wrong pebble bounces back.
 
 ### Fishing (`fish`)
 
 ![Fishing: the float dips as a fish bites](../games/img/pebble-isle/fishing.jpg)
 
-The only mini-game shown in 3D. `Fishing` in `gamessim.js` is a state machine: idle, wait, bite, then landed or gone. The wait is a random time between `WAIT_MS` bounds, the bite window is `WINDOW_MS` for the child's band, and a missed fish swims off and the next sets out after `AGAIN_MS`. A round is `ROUND` fish. `fishgame.js` draws the scene on the pier: the cat trots out, a rod, a float and fish shadows. A landed fish goes on the book's Fish page even if the child leaves the round.
+The only mini-game shown in 3D. `Fishing` in `gamessim.js` is a state machine: idle, wait, bite, then landed or gone. The wait is a random time between `WAIT_MS` bounds, the bite window is the size's `win`, and a missed fish swims off and the next sets out after `AGAIN_MS`. A round is the size's `round` fish. `fishgame.js` draws the scene on the pier: the cat trots out, a rod, a float and fish shadows. A landed fish goes on the book's Fish page even if the child leaves the round.
 
 ### The house, downstairs (`house`)
 
@@ -191,11 +218,43 @@ Chores and the bedtime routine, as a cut-away dollhouse reached through Home Isl
 
 Three rooms in a row: living (left), laundry (middle) and bathroom (right, above the kitchen). `islands/upstairs.js` lists them in `ROOMS` (`living`, `laundry`, `bath`). The cat arrives beside the stairwell (`WELL`) and the stairs open with the first room. Each locked room has a low baby gate (`GATES`): its posts are solid only while it is locked (`gateSolids` in `housesim.js`), and a press on it shows the hearts needed. The bathroom has a `bath` (`act: 'bath'`) and a `basin` (`act: 'teeth'`); the laundry has a `washer`, `hamper` (both `act: 'washer'`) and `airer`; the living room has a `sofa` (`act: 'nap'`) and a `coffeeTable` (`act: 'jigsaw'`). The scene is wired by `upstairsgame.js`, and its two floor squares for furniture are merged with the downstairs ones in `DECOR_SQUARES`.
 
+### The café (`cafe`)
+
+![The café: a neighbour in stripes, and the bubbles under the ceiling](../games/img/pebble-isle/cafe.jpg)
+
+Cooking with no wrong answer, inside a giant teapot on Critter Village. `islands/cafe.js` is an indoor scene with a `cafePot` (`act: 'pot'`), a shelf, and four `cafeTable`s (`act: 'feed'`): three for the neighbours (`seat` 0 to 2) and one for the cat. The rules are in `cafesim.js`. `larder` lists what can go in: the shelf's fruit, which is free and never runs out, and the crops the child holds, which are used up. `drop` puts one in, `serve` makes the dish after the stirring, and `eatDish` gives it to someone. `dishLook` reads the dish: the first thing is its colour, the second its pattern, a third its second colour. `shared/wear.js` paints that pattern over the eater's own coat, whatever the coat is made of, until the next sleep. Each dish leaves a bubble in one of the `slots` under the ceiling; `TUNING.CAFE.BURPS` is how many stay. The wiring is `cafegame.js` and the drawing `cafeprops.js`.
+
+### The wooden whale (`whale`)
+
+![Inside the whale: the tongue slide with water on it, the drum and the ladder up the rib](../games/img/pebble-isle/whale.jpg)
+
+An indoor playground in a pull-along wooden whale on Games Isle. `islands/whale.js` is an indoor scene with three rides: `tongue` (`act: 'slide'`), `drum` (`act: 'drum'`) and `ladder` (`act: 'climb'`, up the rib and out of the blowhole). Outside stand a pump, a crate of apples and a ball box (`act: 'carry'`, in `islands/games.js`), and what the cat carries in changes the room until the next sleep: with water the tongue is a flume, with an apple the whale giggles, and with a ball the marble run starts. The rules are in `whalesim.js`: `pick` and `bring` move the thing, `Bounce` is the drum (each press in the air throws the cat one step higher in `TUNING.WHALE.BOUNCE`), and `Track` runs a ride along a list of points. `rode` pays the first ride of each day. The wiring is `whalegame.js` and the drawing `whaleprops.js`.
+
+### The press house (`press`)
+
+![The press house: the flower press in the middle, with the boat, the horse and the stable to dress](../games/img/pebble-isle/press.jpg)
+
+Paper-making with no wrong answer, on Stable Isle. `islands/press.js` is an indoor scene with the `press` (`act: 'press'`) and three models (`act: 'hang'`): the boat, the horse and the stable. The rules are in `presssim.js`. `lay` puts a thing from the shelf on the bed, `squash` counts the cat's jumps (`TUNING.PRESS.JUMPS`), and the sheet that comes out takes its large print from the first thing and its small print and paper colour from the second (`paperLook`). `hang` puts it on a model, and the real sail, blanket and stable walls wear it on every island until another sheet takes its place. One heart a day comes from hanging a sheet. The wiring is `pressgame.js` and the drawing `pressprops.js`.
+
+### The reef (`reef`)
+
+![The reef island: corals planted on the sand, with the dock at the front](../games/img/pebble-isle/reef.jpg)
+
+A small sandy island that the child's finished job boards build. The rules are in `reefsim.js`. Each finished board becomes one coral: `choices` offers one for each job on that board, with its shape set by the kind of job (`TUNING.REEF.SHAPE`) and its material by the island (`TUNING.REEF.MATERIAL`), and `choose` puts the picked one in the boat. `dropAll` lays it on the sea floor at the next crossing. With `TUNING.REEF.RISE` pieces down, `risen` is true and the dock to the island comes up on Home Isle.
+
+`islands/reef.js` holds the planting `spots`, ordered so that any number of corals is spread over the whole island. On the island, `plant` and `lift` move a coral, and on a full island the one that makes way stands in the shallows (`at: 'sea'`). `tune` plays a coral and then its nearest neighbours, one note for each of the six colours. The count of pieces is never shown, nothing fades or is taken away, and the reef pays no hearts. The wiring is `reefgame.js` (the picker and the boat) and `reefisle.js` (the island); the drawing is `reefprops.js`.
+
+### Visiting friends
+
+![A kookaburra come to stay, bouncing on the sofa with the cat](../games/img/pebble-isle/visit.jpg)
+
+The rules are in `visitsim.js`, the show in `visitgame.js`. `startSail` in `game.js` calls `invite`, which picks the next friend and the next of `SCENES` in turn. The friend rides in the crossing (`looks/voyage.js`, `rider`), follows the cat's path on Home Isle, and in the house runs its scene from `SHOWS`. A scene with a `host` (`bed`, `bath`, `sofa`) borrows that furniture: the first press there joins in, and then the furniture works as usual. `joinIn` pays the heart. `state.visit` keeps the visit, and `sleep` and `sailTo` end it. To add a scene, add its id to `TUNING.VISIT.SCENES`, its place to `SCENES` and its show to `SHOWS`; `tests/village-visit.test.mjs` checks that it stands on open floor.
+
 ## Characters
 
-![The three neighbours at their huts in Critter Village](../games/img/pebble-isle/cast.jpg)
+![Three of the neighbours at their huts in Critter Village](../games/img/pebble-isle/cast.jpg)
 
-Characters come from three places: the two cats in `shared/cats.js`, the three neighbours in `shared/cast/`, and the horse, bugs and fish drawn in this folder. Everything is built from primitives and passed through `cartoon()` in `shared/toon.js`, which adds soft banded shading, an outline of constant width in pixels and (for the cat and the fruit) a rim light.
+Characters come from three places: the two cats in `shared/cats.js`, the seven neighbours in `shared/cast/`, and the horse, bugs and fish drawn in this folder. Everything is built from primitives and passed through `cartoon()` in `shared/toon.js`, which adds soft banded shading, an outline of constant width in pixels and (for the cat and the fruit) a rim light.
 
 ### Batman (`batman`)
 
@@ -211,13 +270,35 @@ The first neighbour to move in. `shared/cast/quokka.js` exports a `spec` (id, na
 
 ### Kookaburra (`kookaburra`)
 
-The second neighbour, who moves in once the quokka's meter is full. `shared/cast/kookaburra.js` builds a cream body and head, a brown back, wings with blue flecks, a fanned barred tail of three feathers, a speckled crown, an eye stripe and a two-cone bill. It idles with a tail flick, head tilt and blink. Its hut roof is blue and its sticker is `village-kooka`.
+The second neighbour, who moves in after the quokka's second errand (`TUNING.VILLAGE.MOVE_IN`). `shared/cast/kookaburra.js` builds a cream body and head, a brown back, wings with blue flecks, a fanned barred tail of three feathers, a speckled crown, an eye stripe and a two-cone bill. It idles with a tail flick, head tilt and blink. Its hut roof is blue and its sticker is `village-kooka`.
 
 ### Emu (`emu`)
 
 The third neighbour. `shared/cast/emu.js` builds a big shaggy body of cone tufts, long knobbly three-toed legs, stubby wings, a blue tube neck, a round head, a yellow beak and one raised brow. It idles with a sway, head turns, wing flaps and a foot tap. Its hut roof is green and its sticker is `village-emu`.
 
-All three residents are listed in `TUNING.VILLAGE.RESIDENTS` in move-in order, and `villagegame.js` builds each with `MODULES[id].build3D(THREE)` from `shared/cast/index.js`. Each is scaled to a height in `VILLAGE_VIS.heights`, stands on a round porch at its hut door, turns to the cat when it is within `faceNear`, runs its own `userData.tick(t)` for the idle, hops twice on a thank-you and wears a request bubble. The rules are in `critsim.js`: `nextRequest` picks the next wish (from that neighbour's `WISHES` list) that the child can make, and `REQ_BY_LEVEL` sets how many things to ask for (more for older children, who also get a second kind on every other errand). `handOver` takes from the basket and then the pocket. A finished errand gives a heart, a star and a friendship point; a full meter gives the sticker and moves the next neighbour in. A half-filled request waits as long as it takes.
+### Kangaroo (`kangaroo`)
+
+The fourth neighbour. `shared/cast/kangaroo.js` builds it up on its big feet with a joey in its pouch. Its hut is ochre and its sticker is `village-roo`. It juggles the things it is given for an odd wish.
+
+### Magpie (`magpie`)
+
+The fifth neighbour. `shared/cast/magpie.js` builds it in mid swoop for other games; `perch()` in `villagefun.js` folds the wings and stands it on two legs. Its hut is dark grey and cream and its sticker is `village-magpie`. It sorts what it is given by colour.
+
+### Goanna (`goanna`)
+
+The sixth neighbour. `shared/cast/goanna.js` builds a long low lizard with a flicking tongue. Its hut is teal and its sticker is `village-goanna`. It balances what it is given on its back.
+
+### Swan (`swan`)
+
+The seventh neighbour. `shared/cast/swan.js` builds a black swan with a red bill. Its hut is lilac, its sticker is `village-swan`, and it floats what it is given on its pond.
+
+All seven residents are listed in `TUNING.VILLAGE.RESIDENTS` in move-in order, and `villagegame.js` builds each with `MODULES[id].build3D(THREE)` from `shared/cast/index.js`. Each is scaled to a height in `VILLAGE_VIS.heights`, stands on a round porch at its hut door, turns to the cat when it is within `faceNear`, runs its own `userData.tick(t)` for the idle, hops twice on a thank-you and wears a request bubble. The rules are in `critsim.js`: `nextRequest` picks the next wish (from that neighbour's `WISHES` list) that the child can make, and `REQ_BY_LEVEL` sets how many things to ask for (more for older children, who also get a second kind on every other errand). `handOver` takes from the basket and then the pocket. A finished errand gives a heart, a star and a friendship point; a full meter gives the sticker. The next neighbour moves in after `MOVE_IN` errands for the one before it. A half-filled request waits as long as it takes.
+
+### The Queen of Feltland
+
+![The Queen of Feltland, a small sheep in a crown, beside the cat](../games/img/pebble-isle/queen.jpg)
+
+A sheep whose wool is the felt, and the Maker in the first story. `buildQueen()` in `makers.js` sculpts her fleece from many small curls melted together (`shared/sculpt.js`), with a dark face, sideways ears, heavy eyelids and a gold crown. `puffQueen(g, k)` sets how much wool she has, from 0 to 1. Her crown never shrinks with her: on a small Queen it slips over one eye. Below half, she shivers. `wearHat` puts on the felt hat, the bucket or the cake, and the crown waits on her back meanwhile. `puff(state)` and `makerAt(state, 'queen')` in `storysim.js` say how puffy she is and which island she is on.
 
 ### Horse
 
@@ -254,7 +335,7 @@ Three fish kinds are listed in `GAMES.FISH.KINDS` in `sim.js`, and the kind of e
 
 ### Fruit, the pocket and the basket
 
-`shakeTree` in `sim.js` drops a few fruit on `dropSpots` (a ring round the trunk, clear of props and the shore). `pickUp` collects fruit the cat walks over. `pocketAdd` stacks up to `STACK` of one kind in each slot, and `slotsFor(level)` sets the slot count. `emptyPocket` pays a heart for each thing put in the basket. The pocket is saved whole.
+`shakeTree` in `sim.js` drops a few fruit on `dropSpots` (a ring round the trunk, clear of props and the shore). `pickUp` collects fruit the cat walks over. `pocketAdd` stacks up to `STACK` of one kind in each slot, and `slotsFor(level)` sets the slot count. `emptyPocket` pays `HEARTS_PER_KIND` for the first of each kind put in the basket that day, kept in `paid`; `sleep` clears it. The pocket is saved whole.
 
 ### The garden
 
@@ -266,7 +347,7 @@ Three fish kinds are listed in `GAMES.FISH.KINDS` in `sim.js`, and the kind of e
 
 ### Hearts and the boat
 
-Hearts are a threshold and are never spent. `canSail(state, to, T, open)` refuses indoor ids and allows `home`, an island already reached, one the hearts cover, or any island when "Open every level" is on. `sailTo` marks the island reached and moves the cat to its start. Too few hearts shows a heart row bubble (`makeNeedBubble` in `boatui.js`) and the cat shakes its head. The crossing takes `SAIL_MS` and any press skips it. Rooms upstairs open by `ROOM_HEARTS` and ignore the setting.
+Hearts are a threshold and are never spent. `canSail(state, to, T, open)` refuses indoor ids and allows `home`, an island already reached, one the hearts cover, or any island when "Open every level" is on. `sailTo` marks the island reached and moves the cat to its start. Too few hearts shows a heart row bubble (`makeNeedBubble` in `boatui.js`) and the cat shakes its head. The crossing takes `SAIL_MS` and any press skips it. Rooms upstairs open by `ROOM_HEARTS` and ignore the setting. `roomOpen` also opens any room in `state.rooms`: `migrate` fills that list from a save of version 10 or older, whose rooms opened at lower numbers, so no child loses a room.
 
 ### Camera
 
@@ -284,6 +365,25 @@ Outdoors the camera follows the cat from a fixed height and distance (wider on a
 
 ![The jigsaw: half of the island in place](../games/img/pebble-isle/jigsaw.jpg)
 
+### The story
+
+![The Queen in a dish's pattern with a bucket on her head, and the cat in a woolly hat](../games/img/pebble-isle/queen-hat.jpg)
+
+A chapter is data. `story/ch3.js` lists its `beats`, each with `jobs` (`on` is the island, `needs: 'dish'` asks for a dish, `pick` offers a choice, and `any: true` lets the jobs go in any order), and its `lines` for each moment at four reading levels. `story/index.js` lists the chapters. The rules are in `storysim.js`:
+
+- `letterDue` says when a letter waits: the chapter's island has been reached and its neighbour lives there. `openLetter` starts the chapter.
+- `doJob(state, id, pick)` does one job and moves the beat on. A press at the wrong time or place changes nothing and says why.
+- `homeLook` gives the material Home Isle has turned to (`felt` for this chapter), until the next sleep.
+- `readingLevel` picks `listen`, `sound`, `read` or `story` from the child's level, and `linesFor` returns the lines.
+
+`storygame.js` shows it. A press changes the save first, then a short show plays; another press jumps to its next words and never past them. `speechui.js` draws the words as buttons, so a tap can say one. `pickVoice` takes only a voice with `localService`, so no text leaves the device, and prefers Australian English. `SPEECH.help` is how long it waits before it reads a line by itself. The story pays no hearts, stars or stickers.
+
+To add a chapter, write its data file, add it to `CHAPTERS`, and draw its Maker in `makers.js`. `storygame.js` is written for the Queen, so a second Maker needs its own scenes there. `tests/village-story.test.mjs` tests the rules and `tests/village-chapter.mjs` plays the chapter in a browser.
+
+### The arcade machine
+
+`arcadegame.js` sends the cat into the screen of the machine on Games Isle (`act: 'arcade'`). The picture breaks into larger and larger squares, and at the middle of that the world changes: from then on `shared/looks/pixels.js` draws every frame as pixels, on every island. It ends when the cat goes through again, on a sleep, or on a reload, because it is never saved. `arcadeprops.js` holds the machine's measures and draws the picture on its screen, and `looks/woodarcade.js` makes the same machine in painted wood.
+
 ### Today's jobs and presents
 
 ![Today's board: three picture jobs, with short words for an older child](../games/img/pebble-isle/today.jpg)
@@ -292,7 +392,7 @@ Outdoors the camera follows the cat from a fixed height and distance (wider on a
 
 ### The picture book
 
-`booksim.js` and `bookui.js` keep four pages, `PAGES` in `sim.js` (bugs, fish, garden, friends). `bookIds(page)` lists what each page holds: the six bugs, the three fish, the six crops and three fruit, and the three residents and the horse. `record` pays a heart for the first of each bug or fish. The first bug ever gives the sticker `book-first-bug`, and a full page gives a star and its sticker (`PAGE_STICKERS`). The Garden and Friends pages fill from normal play, and a save with no `book` is back-filled once. `bookgame.js` draws the stand and the net, and the play clock rests while the book is open.
+`booksim.js` and `bookui.js` keep four pages, `PAGES` in `sim.js` (bugs, fish, garden, friends). `bookIds(page)` lists what each page holds: the six bugs, the three fish, the six crops and three fruit, and the seven residents and the horse. `record` pays a heart for the first of each bug or fish. The first bug ever gives the sticker `book-first-bug`, and a full page gives a star and its sticker (`PAGE_STICKERS`). The Garden and Friends pages fill from normal play, and a save with no `book` is back-filled once. `bookgame.js` draws the stand and the net, and the play clock rests while the book is open.
 
 ![The book's friends page: the horse found, the others still grey](../games/img/pebble-isle/book.jpg)
 
@@ -302,7 +402,30 @@ Outdoors the camera follows the cat from a fixed height and distance (wider on a
 
 ![The swap stall: eight pieces of furniture, each with its price in fruit or crops](../games/img/pebble-isle/stall.jpg)
 
+### The handmade looks
+
+`game.js` talks only to `looks/index.js`, which gives each island its look:
+
+| Island | Look | Files in `looks/` |
+|---|---|---|
+| Home Isle and the house | Clay | `clay.js`, `clayhouse.js`, `clayup.js`, `clayvoyage.js` |
+| Home Isle on the Queen's day | Felt | `felthome.js` |
+| Stable Isle and the press house | Pressed flowers, paper and card | `pressed.js`, `presshouse.js`, `pressedvoyage.js` |
+| Critter Village and the café | Felt and knitting | `felt.js`, `feltcafe.js`, `feltvoyage.js` |
+| Games Isle, the whale and the arcade machine | Painted wood | `wood.js`, `woodwhale.js`, `woodarcade.js`, `woodvoyage.js` |
+| The reef | Clay sand, with corals in all four materials | `reef.js`, `coral.js` |
+
+A look exports `SKIN` and `LIGHT` (what small things wear, and the island's light), `kinds` (a builder for each big thing) and `makeIsle`. Its builders keep the same `userData` parts as the plain ones, so the wiring does not know which look is on. The other files are shared:
+
+- `ahead.js` and `maker.js` make the next island in a worker while the child plays, so the boat does not wait for it. `kit.js` packs what the worker sends.
+- `dress.js` puts the island's material on the cat, the fruit and the furniture.
+- `voyage.js` draws the crossing in 3D, and `seawindow.js` the reef seen through the water beside the boat.
+- `photo.js` and `things.js` take pictures of clay models for the cards and bubbles, and `cards.js` paints the card they lie on.
+- `plant.js` places the flowers and grass that open and lean as the cat passes.
+
 ### Toon look
+
+This is what `?look=old` shows, and what things without a handmade version use.
 
 `shared/toon.js` gives the console-cartoon look: `toonify` swaps materials for soft three-band toon shading with an optional rim light, and `addOutlines` draws an inverted hull round each mesh so the line stays about the same width on screen. `cartoon(obj, opts)` does both, and `setOutlineSize` is called on resize. Colours for the sky, sea, sand and grass are in `VIS` in `game.js`. Models and primitives all pass through it, so loaded trees and code-built horses look alike.
 
@@ -320,11 +443,11 @@ Outdoors the camera follows the cat from a fixed height and distance (wider on a
 
 ### Voice
 
-`voice.say(...)` is called throughout, but `shared/voice.js` plays nothing until its clips are rendered, so this release has no voice.
+`voice.say(...)` is called throughout, but `shared/voice.js` plays nothing until its clips are rendered, so this release has no recorded voice. Only [the story](#the-story) is spoken, by the device's own voice.
 
 ### Save data
 
-The blob is described in [State and the main loop](#state-and-the-main-loop) and [Save keys](#save-keys). Fields: `day`, `hearts`, `trees`, `ground`, `pocket`, `basket`, `island`, `cat`, `garden`, `reached`, `horse`, `house`, `village`, `games`, `today`, `tally`, `book`, `bookOpened` and `bookPaid`. See [the reference doc](../games/pebble-isle.md#save-data) for what a player sees.
+The blob is described in [State and the main loop](#state-and-the-main-loop) and [Save keys](#save-keys). Fields: `day`, `hearts`, `trees`, `ground`, `pocket`, `basket`, `paid`, `opened`, `rooms`, `island`, `cat`, `garden`, `reached`, `horse`, `house`, `village`, `cafe`, `whale`, `press`, `visit`, `reef`, `story`, `games`, `today`, `tally`, `book`, `bookOpened` and `bookPaid`. See [the reference doc](../games/pebble-isle.md#save-data) for what a player sees.
 
 ### Quality guard
 

@@ -24,7 +24,18 @@ export const WORDS = {
   at: 'decodable', stall: 'decodable', play: 'decodable', game: 'decodable', jobs: 'decodable', yet: 'decodable',
   need: 'decodable', pink: 'decodable', home: 'decodable', games: 'decodable', carrot: 'decodable', carrots: 'decodable',
   pumpkin: 'decodable', pumpkins: 'decodable', tulip: 'decodable', tulips: 'decodable', fish: 'decodable',
-  catch: 'decodable', bug: 'decodable',
+  catch: 'decodable', bug: 'decodable', reef: 'decodable',
+  // the story's lines (story/): sight words, then ones that sound out
+  is: 'sight', here: 'sight', of: 'sight', come: 'sight', to: 'sight', she: 'sight', says: 'sight', cold: 'sight', are: 'sight', never: 'sight',
+  our: 'sight', one: 'sight', gives: 'sight', small: 'sight', as: 'sight', ever: 'sight', used: 'sight', now: 'sight', me: 'sight', would: 'sight',
+  be: 'sight', because: 'sight', was: 'sight', very: 'sight', your: 'sight', what: 'sight', oh: 'sight', under: 'sight', there: 'sight', we: 'sight',
+  everything: 'sight', something: 'sight', more: 'sight', before: 'sight', down: 'sight', sea: 'sight', door: 'sight', smaller: 'sight', good: 'sight', look: 'sight',
+  queen: 'decodable', queens: 'decodable', has: 'decodable', stay: 'decodable', not: 'decodable', just: 'decodable', like: 'decodable',
+  gave: 'decodable', hats: 'decodable', hat: 'decodable', on: 'decodable', pot: 'decodable', it: 'decodable', bit: 'decodable', back: 'decodable',
+  tuft: 'decodable', puff: 'decodable', did: 'decodable', get: 'decodable', big: 'decodable', got: 'decodable', same: 'decodable', size: 'decodable',
+  else: 'decodable', this: 'decodable', made: 'decodable', still: 'decodable', hot: 'decodable', dish: 'decodable', will: 'decodable', in: 'decodable',
+  nice: 'decodable', that: 'decodable', us: 'decodable', and: 'decodable', or: 'decodable', cake: 'decodable', shall: 'decodable', much: 'decodable',
+  fine: 'decodable', with: 'decodable', plop: 'decodable', wet: 'decodable', shrank: 'decodable', boat: 'decodable', than: 'decodable',
   // stretch
   water: 'stretch', fruit: 'stretch', tidy: 'stretch', wash: 'stretch', washing: 'stretch', horse: 'stretch',
   horses: 'stretch', critter: 'stretch', swap: 'stretch', present: 'stretch', heart: 'stretch', hearts: 'stretch',
@@ -33,7 +44,10 @@ export const WORDS = {
   lettuces: 'stretch', sunflower: 'stretch', sunflowers: 'stretch',
   // the picture book (phase 8): the bugs, the fish's colours, the friends
   ladybird: 'stretch', butterfly: 'stretch', snail: 'stretch', grasshopper: 'stretch', beetle: 'stretch', dragonfly: 'stretch',
-  blue: 'stretch', quokka: 'stretch', kookaburra: 'stretch', emu: 'stretch',
+  blue: 'stretch', quokka: 'stretch', kookaburra: 'stretch', emu: 'stretch', kangaroo: 'stretch', magpie: 'stretch', goanna: 'stretch', swan: 'stretch',
+  // the story: about 1 word in 10 at most
+  feltland: 'stretch', brrr: 'stretch', wobble: 'stretch', wool: 'stretch', woolly: 'stretch', wearing: 'stretch', wear: 'stretch', teapot: 'stretch',
+  burp: 'stretch', lovely: 'stretch', course: 'stretch', party: 'stretch', blanket: 'stretch', bubbles: 'stretch',
 };
 
 // key -> label; a key with '.1' after it is the label when n is 1 ("1 apple", not "1 apples").
@@ -58,7 +72,7 @@ export const LABELS = {
   'thing.lettuce': '{n} lettuces', 'thing.lettuce.1': '1 lettuce', 'thing.sunflower': '{n} sunflowers', 'thing.sunflower.1': '1 sunflower',
   'thing.tulip': '{n} tulips', 'thing.tulip.1': '1 tulip',
   // the plank under each dock sign: where its boat goes
-  'dock.home': 'home', 'dock.stable': 'horses', 'dock.village': 'village', 'dock.games': 'games',
+  'dock.home': 'home', 'dock.stable': 'horses', 'dock.village': 'village', 'dock.games': 'games', 'dock.reef': 'reef',
   // the picture book (phase 8): each entry's name under its big picture (book.<page>.<id>, sim.js bookIds)
   'book.bugs.ladybird': 'ladybird', 'book.bugs.butterfly': 'butterfly', 'book.bugs.snail': 'snail',
   'book.bugs.grasshopper': 'grasshopper', 'book.bugs.beetle': 'beetle', 'book.bugs.dragonfly': 'dragonfly',
@@ -66,7 +80,8 @@ export const LABELS = {
   'book.garden.carrot': 'carrot', 'book.garden.pumpkin': 'pumpkin', 'book.garden.tomato': 'tomato', 'book.garden.lettuce': 'lettuce',
   'book.garden.sunflower': 'sunflower', 'book.garden.tulip': 'tulip', 'book.garden.apple': 'apple', 'book.garden.orange': 'orange',
   'book.garden.pear': 'pear',
-  'book.friends.quokka': 'quokka', 'book.friends.kookaburra': 'kookaburra', 'book.friends.emu': 'emu', 'book.friends.horse': 'horse',
+  'book.friends.quokka': 'quokka', 'book.friends.kookaburra': 'kookaburra', 'book.friends.emu': 'emu', 'book.friends.kangaroo': 'kangaroo',
+  'book.friends.magpie': 'magpie', 'book.friends.goanna': 'goanna', 'book.friends.swan': 'swan', 'book.friends.horse': 'horse',
 };
 
 // The label for `key` (args.n fills {n}; n === 1 takes the key's '.1' form when there is one). A key with no label logs an

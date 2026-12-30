@@ -9,7 +9,7 @@
 // (ctx.landed, phase 8: bookgame.js fishLanded), so leaving mid-round keeps the fish already landed on its page.
 import * as THREE from '../../vendor/three.module.js';
 import { cartoon } from '../../shared/toon.js';
-import { Fishing, fishWindow } from './gamessim.js';
+import { Fishing } from './gamessim.js';
 import { GAMES_VIS } from './gamesprops.js';
 
 export const FISH_VIS = {
@@ -170,7 +170,7 @@ export function makeFishing(ctx, finish) {
     const w = ctx.walker;
     foot.set(w.x, ctx.groundY(w.x, w.z), w.z);
     ctx.halt();
-    sim = new Fishing(fishWindow(ctx.level(), ctx.T()), ctx.rng, ctx.T());
+    sim = new Fishing(ctx.size(), ctx.rng, ctx.T());
     caughtKinds = []; renderBubble();
     mode = 'out'; ms = 0; armed = false; castT = -1; reelT = -1; fishT = -1; shadowOff = -1; doneT = -1; twitchT = -1;
     ctx.cat.add(rodPivot); rodPivot.rotation.set(V.rod.rest, 0, 0);

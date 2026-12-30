@@ -17,7 +17,7 @@ export function surfaceAt(isl, x, z) {
     return 'wood';
   }
   if (layout.some((p) => PAVED[p.kind] && Math.hypot(x - p.x, z - p.z) < p.r)) return 'stone';
-  return Math.hypot(x, z) > edgeR(Math.atan2(z, x), T) - T.BEACH ? 'sand' : 'grass';
+  return data.sand || Math.hypot(x, z) > edgeR(Math.atan2(z, x), T) - T.BEACH ? 'sand' : 'grass';
 }
 
 const INLAND = { village: 'isle.amb.village' };      // an island's inland bed (default: meadow birds)

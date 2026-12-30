@@ -12,6 +12,9 @@ export const MAP = {
   outPause: 1.8,      // seconds the "out of lives" moment shows before the map
   nutsPerLife: 50,    // every 50th gumnut (running count across levels, per child) gives a life
   livesMax: 9,        // 1-ups stop adding lives here
+  dotCss: 64,         // on an upright screen a dot is drawn at least this many css px across, and the map slides
+  head: 44,           // how far the cat stands up over the map's top edge on the highest dot, map px
+  foot: 496,          // the lowest thing drawn on the map (the Outback sign), map px
   lockShake: 0.5,     // seconds a locked dot's padlock wiggles when tapped or stepped toward (it says "not yet")
 };
 
@@ -167,8 +170,25 @@ export function addNut(nuts) {
   return { nuts: n, life: n % MAP.nutsPerLife === 0 };
 }
 
-// Fit the map into a view of vw x vh (any units): scale and offset to centre it.
-export function fitMap(vw, vh) {
-  const s = Math.min(vw / MAP.w, vh / MAP.h);
-  return { s, ox: (vw - MAP.w * s) / 2, oy: (vh - MAP.h * s) / 2 };
+// Fit the map into a view of vw x vh (any units): scale s and offset ox, oy. The whole map shows, centred, unless the
+// screen is upright and that would draw the dots under MAP.dotCss wide: then it is drawn bigger and only part of it
+// shows (pans), round the map point cam, never past the map's own edge.
+// css: css px in one view unit. top, floor: the part of the view, down the screen, clear of buttons (a map that pans
+// stays inside it if it can). cam, returned: the map point really in the middle.
+export function fitMap(vw, vh, { css = 1, cam = null, top = 0, floor = vh } = {}) {
+  const fit = Math.min(vw / MAP.w, vh / MAP.h), big = MAP.dotCss / (2 * MAP.nodeR * css);
+  if (vh <= vw || fit >= big) return { s: fit, ox: (vw - MAP.w * fit) / 2, oy: (vh - MAP.h * fit) / 2, pans: false, cam: { x: MAP.w / 2, y: MAP.h / 2 } };
+  const s = big, c = cam || { x: MAP.w / 2, y: MAP.h / 2 };
+  const along = (a, b, len, at) => (b - a >= len ? a + (b - a - len) / 2 : Math.max(b - len, Math.min(a, (a + b) / 2 - at * s)));
+  const ox = along(0, vw, MAP.w * s, c.x), oy = along(top, floor, (MAP.head + MAP.foot) * s, c.y + MAP.head) + MAP.head * s;
+  return { s, ox, oy, pans: true, cam: { x: (vw / 2 - ox) / s, y: ((top + floor) / 2 - oy) / s } };
+}
+
+// The x to look at while the cat stands on dot i, on a map that pans: the cat's, leaning just far enough towards the
+// next dot to show that one too. half: half the width on screen, map px.
+export function lookX(i, half) {
+  const x = NODES[i].x, next = NODES[i + 1];
+  if (!next) return x;
+  const edge = half - MAP.nodeR * 1.25 - 14, over = Math.abs(next.x - x) - edge;
+  return over <= 0 ? x : x + Math.sign(next.x - x) * Math.min(over, edge);
 }

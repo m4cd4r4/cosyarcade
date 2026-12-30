@@ -55,7 +55,7 @@ const ART = {
     }
   },
   'Dusty Track': (c) => cast(c, 1.05, 2, 3, magpie, { x: 0, y: 0, facing: 1, state: 'perch', t: 0, swoopS: 1 }), // the magpies come here first
-  'Big Emu': (c) => cast(c, 0.62, 0, 0, emu, { x: -22, y: -30, w: 44, h: 60, dir: 1, t: 0, state: 'tell', flash: 0 }),
+  'Big Emu': (c) => cast(c, 0.44, -2, 6, emu, { x: -22, y: -30, w: 44, h: 60, dir: 1, t: 0, state: 'tell', flash: 0 }),
   'Cloud Hop': (c) => { cloud(c, -2, 4, 1.05); },
   'Windy Heights': (c) => { // the boomerang appears here first
     c.lineCap = 'round'; c.lineJoin = 'round';

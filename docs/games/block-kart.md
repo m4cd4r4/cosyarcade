@@ -134,8 +134,8 @@ the menu; "Home" goes to the home page.
 | Any other | 1 |
 
 Stars add to the child's total on the home page each time a race is finished. Finishing Sunny Loop gives the
-sunshine sticker, finishing Sky Zigzag gives the swirl sticker, and first place on any track gives the gold cup
-sticker, each the first time. Cottesloe gives stars but no sticker in this release.
+sunshine sticker, finishing Sky Zigzag gives the swirl sticker, finishing Cottesloe gives the beach sticker, and
+first place on any track gives the gold cup sticker, each the first time.
 
 ### The Trophy race
 

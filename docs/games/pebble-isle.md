@@ -26,12 +26,19 @@ Back to [the Cosy Arcade README](../../README.md).
 
 ## In this release
 
+- A handmade look for every island: Home Isle in clay, Stable Isle in pressed paper, Critter Village in felt and Games
+  Isle in painted wood.
+- A first story, "The Queen is cold", with words to read at four levels.
 - Four islands: Home Isle, Stable Isle, Critter Village and Games Isle, opened by hearts the child earns.
 - A two-storey house: bedroom and kitchen downstairs; bathroom, laundry and living room upstairs, opened by hearts.
 - Fruit trees, a 12-square garden with six crops, and a day that moves on only when the cat goes to bed.
 - A horse with six coats and six kinds of care, a saddle and a trail ride with logs to jump.
-- Three animal neighbours with picture requests, a swap stall with eight pieces of furniture, and decorating.
+- Seven animal neighbours with picture requests, a swap stall with eight pieces of furniture, and decorating.
+- A café, a press house for printing paper, a wooden whale to play in, an arcade machine, and a reef that grows into an
+  island.
 - Four games: pairs, sorting, a pebble pattern and fishing.
+- The games grow with the child: after every third finished round a game deals a little more next time (two more cards, one
+  more pebble, another round of baskets), up to a limit set by age. It never goes back down and nothing announces it.
 - A picture board of jobs each day, presents for finishing it, and a picture book of bugs, fish, crops and friends.
 - Sizes and timings that change with the child's age (see [Gameplay settings](#gameplay-settings)).
 - Keyboard, mouse, touch and game controller.
@@ -47,7 +54,8 @@ pocket, the row of slots along the bottom.
 ![The target ring on a pear tree, with a full row of fruit in the pocket](img/pebble-isle/fruit.jpg)
 
 When the pocket is full, the cat shakes its head with a soft "no". At the basket by the house door, a press empties
-the pocket: 1 heart for each thing, and the hearts fly up to the counter at the top of the screen.
+the pocket. The first of each kind of thing that day gives 1 heart, and the hearts fly up to the counter at the top of
+the screen. More of the same kind are kept and give no more hearts until the cat has slept.
 
 ![The basket: hearts fly up as the pocket empties](img/pebble-isle/basket.jpg)
 
@@ -78,7 +86,7 @@ off, with a bath and teeth before them once the bathroom is open.
 ### The boat
 
 Three docks on Home Isle sail to the other islands. Each opens once the child has enough hearts: 5 for Stable Isle,
-15 for Critter Village and 25 for Games Isle. Hearts are never spent, so an island once open stays open. Too early,
+40 for Critter Village and 90 for Games Isle. Hearts are never spent, so an island once open stays open. Too early,
 a bubble over the boat shows the hearts it needs and the cat shakes its head. The crossing takes about 3 seconds,
 and any press skips it. When a grown-up has turned on Open every level for the child in the grown-ups' panel,
 every boat sails, still spending no hearts; the rooms upstairs still open by hearts.
@@ -105,14 +113,39 @@ rosette, a heart and a star, and every three rosettes open a new colour of bunti
 
 ![The trail ride: the horse jumps a log](img/pebble-isle/ride.jpg)
 
+### The press house
+
+A giant flower press stands on Stable Isle, and its door leads inside. The child lays two things from the shelf on the
+press: a tulip, a daisy, a fern, a gum leaf, a feather, a horseshoe, an apple or a shell. They are never used up. Three
+jumps on the press make a sheet of paper. The first thing gives the large print; the second gives the small print and
+the paper's colour. The sheet goes on the boat's sail, the horse's blanket or the stable's walls, and stays there on
+every island until another sheet takes its place. The first sheet hung each day pays a heart.
+
+![The press house: the flower press in the middle, with the boat, the horse and the stable to dress](img/pebble-isle/press.jpg)
+
 ### Critter Village
 
 A quokka moves into the village on the first visit. A picture bubble over it shows what it would like: a fruit, or a
 crop the child has or is growing. A press hands things over, from the basket first and then the pocket. A finished
-errand pays a heart, a star and a friendship point. Five points fill its meter, earn its sticker, and the next
-neighbour moves in: the kookaburra, then the emu. A half-done request waits as long as it takes.
+errand pays a heart, a star and a friendship point. After two errands the next neighbour moves in, and five
+fill the meter and earn its sticker. They come in this order: the kookaburra, the emu, the kangaroo, the magpie, the goanna, then the swan. A half-done request waits as long as it takes.
 
 ![A neighbour's request: two apples, with the friendship meter below](img/pebble-isle/errand.jpg)
+
+The giant teapot is a café. The child drops two or three things into the pot, from the café's own shelf of fruit or from
+the garden, and stirs. No mix is wrong: the first thing gives the dish its colour and the second its pattern. Whoever
+eats it, a neighbour or the cat, wears that pattern until the next sleep and burps a bubble that stays under the
+ceiling. The first dish eaten each day pays a heart.
+
+![The café: two neighbours wearing what they ate, and the bubbles under the ceiling](img/pebble-isle/cafe.jpg)
+
+Friends come to stay. On the first sail home from the village each day, a neighbour the child has helped hops into the
+boat, follows the cat across Home Isle and dashes into the house. There it gets up to something: asleep in the bath or
+the cat's bed, bouncing on the sofa, drumming on the pots, balancing the toys on its head, or hiding under a sheet. A
+press joins in, for a heart the first time. The horse visits too, once it knows the cat: it swims beside the boat and puts
+its head in at the kitchen window. The friend goes home when the cat sleeps or sails away.
+
+![A kookaburra come to stay, bouncing on the sofa with the cat](img/pebble-isle/visit.jpg)
 
 At the swap stall, the other cat trades furniture for fruit and crops, never for hearts: a chair, table, rug, lamp,
 plant, shelf, beanbag and picture frame, each bought once. Bought pieces wait in a chest in the house, and the child
@@ -120,6 +153,37 @@ places them on the floor squares, then turns or moves them. Placing a piece for 
 star.
 
 ![The swap stall: eight pieces of furniture, each with its price in fruit or crops](img/pebble-isle/stall.jpg)
+
+### The Queen is cold
+
+The Queen of Feltland is a sheep, and the felt is her own wool. She has given most of it away as hats, so she is small
+and cold, and says she is not. The story begins with a letter in the letterbox on Home Isle, which comes once the child
+has been to Critter Village and met the quokka. The letter waits as long as it takes.
+
+1. The child meets the Queen in the middle of Critter Village.
+2. The quokka, the teapot and the swap stall are wearing her hats. Each gives back a tuft of wool, in any order, and she
+   grows. Then she makes the cat a hat out of all of it, and is small again.
+3. The child cooks a dish in the café and takes it to her. It warms her, and she wears its pattern.
+4. The child picks her party hat: a bucket or a cake.
+5. She sails home with the cat. Home Isle turns to felt, and she gives a bed, which falls in the sea and shrinks. The
+   felt lasts until the next sleep.
+
+![The Queen of Feltland, a small sheep in a crown, beside the cat. The words say: We are not cold. We just like to wobble.](img/pebble-isle/queen.jpg)
+
+![The Queen in a dish's pattern with a bucket on her head, and the cat in a woolly hat. The words say: We like this hat. It is a bucket.](img/pebble-isle/queen-hat.jpg)
+
+The words follow the age set for the child:
+
+| Age | What is on screen | When it is read aloud |
+|---|---|---|
+| Age 4 | One or two words | At once |
+| Age 5 | One or two short sentences | After 10 quiet seconds |
+| Age 6 | One or two short lines | After 8 quiet seconds |
+| Age 7 | One or two longer lines | After 15 quiet seconds |
+
+A tap on a word says it. A second tap, or the ear button, reads the whole line. The words stay until the child goes on.
+The story pays no hearts, and nothing in it is timed or marked. A child who never opens the letter still has the whole
+game.
 
 ### Games Isle
 
@@ -147,6 +211,21 @@ costs nothing.
 
 ![Fishing: the float dips as a fish bites](img/pebble-isle/fishing.jpg)
 
+#### The wooden whale
+
+The whale by the shore is a playground with a door. Inside, the child slides down its tongue, bounces higher and higher
+on a drum, and climbs a ladder up a rib and out of the blowhole. Three things outside can be carried in, and each
+changes the room until the next sleep: water makes the tongue a water slide, an apple makes the whale giggle, and a ball
+starts a marble run. The first ride each day pays a heart.
+
+![Inside the whale: the tongue slide with water on it, the drum and the ladder up the rib](img/pebble-isle/whale.jpg)
+
+#### The arcade machine
+
+A press at the arcade machine sends the cat into its screen, and it hops out into a world drawn in big square pixels.
+Every island stays that way until the cat goes through the screen again, sleeps, or the page is loaded again. It pays no
+hearts.
+
 ### The house
 
 The door on Home Isle leads inside. Downstairs:
@@ -162,7 +241,7 @@ The door on Home Isle leads inside. Downstairs:
 
 ![Cooking: chopping at the counter](img/pebble-isle/cooking.jpg)
 
-Upstairs opens with the bathroom at 10 hearts; the laundry follows at 20 and the living room at 30. Until then, a
+Upstairs opens with the bathroom at 20 hearts; the laundry follows at 65 and the living room at 120. Until then, a
 baby gate closes each room.
 
 - **Bathroom:** a bath to scrub the bubbles off the cat, teeth to brush in the mirror, and a basin for muddy paws.
@@ -191,6 +270,16 @@ present builds a swing and slide by the garden.
 
 ![A present waiting by the house door](img/pebble-isle/present.jpg)
 
+### The reef
+
+Each finished board also gives a coral. The child picks one, and its shape comes from a job on that board and its
+material from the island the job belongs to. The coral goes into the boat, and the next crossing drops it into the sea.
+After 25 corals the reef rises and becomes an island, with its own dock on Home Isle. There the child can plant each new
+coral, move the old ones, and press one to hear it and its neighbours play a tune. Corals never fade, and the reef pays
+no hearts.
+
+![The reef island: corals planted on the sand, with the dock at the front](img/pebble-isle/reef.jpg)
+
 ### The picture book
 
 The book has four pages: bugs, fish, garden and friends. Something not yet found is grey; found, it shows in colour
@@ -208,7 +297,8 @@ clock rests while the book is open.
 | The child's cat | The child plays as this cat. It is the cat chosen for the child on the home page: Batman (a small black and white cat) or Roxy (a big tabby and white cat). With no child picked, it is Batman |
 | The other cat | Runs the swap stall in Critter Village |
 | The horse | Lives on Stable Isle. Ambles about its yard, comes to the trough for water, turns to the cat when it comes near, and nuzzles. Its coat is chosen by the child |
-| The neighbours | A quokka, a kookaburra and an emu, who move into Critter Village one at a time |
+| The neighbours | A quokka, a kookaburra, an emu, a kangaroo, a magpie, a goanna and a swan, who move into Critter Village one at a time |
+| The Queen of Feltland | A sheep in a gold crown, whose wool is the felt. She comes in the story, sails home with the cat, and then lives in Critter Village |
 | Bugs | A ladybird, butterfly and snail on Home Isle; a grasshopper and beetle on Stable Isle; a dragonfly in Critter Village |
 | Fish | Blue, orange and pink, caught on Games Isle |
 
@@ -216,12 +306,13 @@ clock rests while the book is open.
 
 | Place | Opens at | What is there |
 |---|---|---|
-| Home Isle | Always | Four fruit trees (two apple, an orange and a pear), the basket, the jobs sign, two garden beds of six squares, three docks, the house door |
+| Home Isle | Always | Four fruit trees (two apple, an orange and a pear), the basket, the jobs sign, two garden beds of six squares, three docks (and a fourth once the reef is an island), the letterbox, the house door |
 | The house, downstairs | Always | Bed, lamp, bookshelf, wardrobe, toy tubs, stove, table, sink, broom, the picture book's stand, the stairs, the furniture chest |
-| The house, upstairs | 10 hearts | Bathroom (10), laundry (20) and living room (30), each behind a baby gate until it opens |
-| Stable Isle | 5 hearts | The horse's yard, hay store, trough, wash tub, barrow, saddle stand, the stall board for rosettes, and a trail with three logs |
-| Critter Village | 15 hearts | Three huts for the neighbours and the swap stall |
-| Games Isle | 25 hearts | The pairs table, the sorting stand, the pebble path and the fishing pier |
+| The house, upstairs | 20 hearts | Bathroom (20), laundry (65) and living room (120), each behind a baby gate until it opens |
+| Stable Isle | 5 hearts | The horse's yard, hay store, trough, wash tub, barrow, saddle stand, the stall board for rosettes, and a trail with three logs, and the press house |
+| Critter Village | 40 hearts | Seven huts for the neighbours, the swap stall, a pond, and the café inside a giant teapot |
+| Games Isle | 90 hearts | The pairs table, the sorting stand, the pebble path, the fishing pier, the wooden whale and the arcade machine |
+| The reef | 25 corals | The corals the child has planted |
 
 ## Items
 
@@ -231,7 +322,7 @@ picture book, not the pocket.
 
 | Item | Used for |
 |---|---|
-| Any fruit or crop | The basket (1 heart each), neighbours' requests, the swap stall's prices |
+| Any fruit or crop | The basket (1 heart for each kind, once a day), the café's pot, neighbours' requests, the swap stall's prices |
 | Apple, carrot | A treat for the horse |
 | Apple, orange, pear | The fruit recipe |
 | Carrot, pumpkin, tomato | The soup recipe |
@@ -275,16 +366,15 @@ code names: `kindy` is Age 4, `pre-primary` is Age 5, `year-1` is Age 6 and `yea
 | Setting | Value | What it does | Source |
 |---|---|---|---|
 | `ISLAND_HEARTS.stable` | 5 | Hearts that open Stable Isle | `games/village/sim.js` `TUNING` |
-| `ISLAND_HEARTS.village` | 15 | Hearts that open Critter Village | `games/village/sim.js` `TUNING` |
-| `ISLAND_HEARTS.games` | 25 | Hearts that open Games Isle | `games/village/sim.js` `TUNING` |
-| `HOUSE.ROOM_HEARTS.bath` | 10 | Hearts that open the bathroom (and the stairs) | `games/village/sim.js` `TUNING` |
-| `HOUSE.ROOM_HEARTS.laundry` | 20 | Hearts that open the laundry | `games/village/sim.js` `TUNING` |
-| `HOUSE.ROOM_HEARTS.living` | 30 | Hearts that open the living room | `games/village/sim.js` `TUNING` |
+| `ISLAND_HEARTS.village` | 40 | Hearts that open Critter Village | `games/village/sim.js` `TUNING` |
+| `ISLAND_HEARTS.games` | 90 | Hearts that open Games Isle | `games/village/sim.js` `TUNING` |
+| `HOUSE.ROOM_HEARTS.bath` | 20 | Hearts that open the bathroom (and the stairs) | `games/village/sim.js` `TUNING` |
+| `HOUSE.ROOM_HEARTS.laundry` | 65 | Hearts that open the laundry | `games/village/sim.js` `TUNING` |
+| `HOUSE.ROOM_HEARTS.living` | 120 | Hearts that open the living room | `games/village/sim.js` `TUNING` |
 | `POCKET_SLOTS_BY_LEVEL.kindy` | 6 | Pocket slots, younger children | `games/village/sim.js` `TUNING` |
 | `POCKET_SLOTS_BY_LEVEL.year-1` | 12 | Pocket slots, older children | `games/village/sim.js` `TUNING` |
 | `POCKET_SLOTS_DEFAULT` | 6 | Pocket slots with no child picked | `games/village/sim.js` `TUNING` |
 | `STACK` | 10 | How many of one kind fit in one slot | `games/village/sim.js` `TUNING` |
-| `HEARTS_PER_ITEM` | 1 | Hearts for each thing put in the basket | `games/village/sim.js` `TUNING` |
 | `FRUIT_MIN` | 1 | Fewest fruit a shaken tree drops | `games/village/sim.js` `TUNING` |
 | `FRUIT_MAX` | 3 | Most fruit a shaken tree drops | `games/village/sim.js` `TUNING` |
 | `GROW_STAGES` | 4 | A crop's stages: seed, sprout, bud, grown | `games/village/sim.js` `TUNING` |
@@ -344,9 +434,15 @@ code names: `kindy` is Age 4, `pre-primary` is Age 5, `year-1` is Age 6 and `yea
 
 | Setting | Value | What it does | Source |
 |---|---|---|---|
-| `VILLAGE.RESIDENTS` | `quokka`, `kookaburra`, `emu` | The neighbours, in the order they move in | `games/village/sim.js` `TUNING` |
+| `VILLAGE.RESIDENTS` | `quokka`, `kookaburra`, `emu`, `kangaroo`, `magpie`, `goanna`, `swan` | The neighbours, in the order they move in | `games/village/sim.js` `TUNING` |
 | `VILLAGE.REQ_BY_LEVEL.kindy` | 1, 2 | Things a request asks for (fewest, most), younger children | `games/village/sim.js` `TUNING` |
 | `VILLAGE.REQ_BY_LEVEL.year-1` | 2, 3 | The same, older children, who are sometimes asked for a second kind as well | `games/village/sim.js` `TUNING` |
+| `CAFE.MAX` | 3 | Things that fill the café's pot (two are enough to stir) | `games/village/sim.js` `TUNING` |
+| `CAFE.HEARTS` | 1 | Hearts for the first dish eaten each day | `games/village/sim.js` `TUNING` |
+| `CAFE.BURPS` | 12 | Bubbles kept under the café's ceiling | `games/village/sim.js` `TUNING` |
+| `VISIT.FRIEND` | 1 | Errands done for a neighbour before it will come to stay | `games/village/sim.js` `TUNING` |
+| `VISIT.BOND` | 6 | The horse's bond points before it will | `games/village/sim.js` `TUNING` |
+| `VISIT.HEARTS` | 1 | Hearts for joining in, once a visit | `games/village/sim.js` `TUNING` |
 | `VILLAGE.HEARTS` | 1 | Hearts for each errand | `games/village/sim.js` `TUNING` |
 | `VILLAGE.FRIEND_MAX` | 5 | Errands that fill a neighbour's meter | `games/village/sim.js` `TUNING` |
 | `VILLAGE.PLACE_HEARTS` | 1 | Hearts for placing a piece of furniture the first time | `games/village/sim.js` `TUNING` |
@@ -359,19 +455,14 @@ all, for older children (`VILLAGE.PRICES` in `games/village/sim.js`).
 | Setting | Value | What it does | Source |
 |---|---|---|---|
 | `GAMES.HEARTS` | 1 | Hearts for the first round of each game each day | `games/village/sim.js` `TUNING` |
-| `GAMES.PAIRS.CARDS.young` | 6 | Pairs cards, younger children | `games/village/sim.js` `TUNING` |
-| `GAMES.PAIRS.CARDS.old` | 12 | Pairs cards, older children | `games/village/sim.js` `TUNING` |
+| `GAMES.GROW_EVERY` | 3 | Finished rounds before a game deals its next size | `games/village/sim.js` `TUNING` |
+| `GAMES.PAIRS.SIZES` | 6, 8, 10, 12, 16, 18 | Cards on the table. Younger children play the first four, older children the last three | `games/village/sim.js` `TUNING` |
 | `GAMES.PAIRS.PREVIEW_MS.young` | 2000 | Milliseconds every card shows face up at the start, younger children | `games/village/sim.js` `TUNING` |
 | `GAMES.PAIRS.PREVIEW_MS.old` | 0 | The same, older children | `games/village/sim.js` `TUNING` |
-| `GAMES.SORT.ROUNDS.young` | `colour` | Sorting rounds, younger children | `games/village/sim.js` `TUNING` |
-| `GAMES.SORT.ROUNDS.old` | `colour`, `shape`, `count` | Sorting rounds, older children | `games/village/sim.js` `TUNING` |
-| `GAMES.PATTERN.LEN.young` | 3 | Pebbles to copy, younger children | `games/village/sim.js` `TUNING` |
-| `GAMES.PATTERN.LEN.old` | 5 | Pebbles to copy, older children | `games/village/sim.js` `TUNING` |
-| `GAMES.PATTERN.COLOURS.young` | 3 | Pebble colours, younger children | `games/village/sim.js` `TUNING` |
-| `GAMES.PATTERN.COLOURS.old` | 4 | Pebble colours, older children | `games/village/sim.js` `TUNING` |
-| `GAMES.FISH.WINDOW_MS.young` | 1500 | Milliseconds after the float dips that a pull still lands the fish, younger children | `games/village/sim.js` `TUNING` |
-| `GAMES.FISH.WINDOW_MS.old` | 1000 | The same, older children | `games/village/sim.js` `TUNING` |
-| `GAMES.FISH.ROUND` | 3 | Fish to a round | `games/village/sim.js` `TUNING` |
+
+The other games' sizes are lists in the same `TUNING.GAMES`: `SORT.SIZES` (which rounds, and 3 or 4 baskets), `PATTERN.SIZES`
+(3 to 7 pebbles in 3 or 4 colours) and `FISH.SIZES` (`win`, the milliseconds a pull still lands the fish, 1500 down to 900, and
+`round`, 3 to 5 fish). `RUNGS` says at which size each age starts and stops.
 
 ### Today's jobs and the picture book
 
@@ -435,7 +526,11 @@ The game also watches its own frame rate and draws less on a slower computer.
 
 ## Voice lines
 
-No voice plays in this release; the game uses sound effects only.
+The story's words can be read aloud by the voice built into the device, and only by one that works without the internet, so
+nothing a child reads is sent anywhere. An Australian voice is used first if there is one. On a device with no such
+voice, or with sound muted, a tap still lights up the word and the ear button is not shown.
+
+Nothing else in the game is spoken in this release.
 
 ## Sounds
 
@@ -496,8 +591,10 @@ Everything is saved in the browser on this device. Nothing is sent anywhere.
 
 - Pebble Isle keeps the whole island on the child's profile, under `ltw.profiles`: hearts, the day, trees, fruit on
   the ground, the pocket and basket, the garden, the islands reached, the horse, the house and its chores, the
-  neighbours and furniture, the games played today, today's board and presents, and the picture book. Open every
-  level is kept on the profile too, under `levels`, shared with Sky Hop and Chess.
+  neighbours and furniture, the café and its bubbles, the whale, the press house and its sheets, the visiting friend,
+  the reef, the story, the games played today, today's board and presents, and the picture book. Open every level
+  is kept on the profile too, under `levels`, shared with Sky Hop and Chess.
+- An upstairs room that was already open in v1.0.0 stays open, although the rooms now need more hearts.
 - It saves after every action, every 4 seconds while the cat walks, and when the page is hidden or closed. A reload
   puts the cat back where it was.
 - Stars and stickers go on the child's profile with those from the other games.
@@ -512,8 +609,9 @@ Everything is saved in the browser on this device. Nothing is sent anywhere.
 In the development repository (the tests are not part of this download):
 
 - Unit tests cover the rules of each part: the garden and the day, the horse and the ride, the house, the
-  neighbours and the stall, the games, today's board and presents, the picture book, and the words shown to older
-  children.
+  neighbours and the stall, the café, the press house, the whale, the reef, the story, the games, today's board and
+  presents, the picture book, and the words shown to older children.
+- A second bot plays the whole story at every reading level.
 - A bot plays the game in a real browser at three screen sizes, one of them a phone held upright with touch. It
   plays as an attentive child, a sloppy one (late presses, wobbly walking) and a forgetful one (who never waters),
   and also leaves the game alone for two minutes to prove nothing changes. It uses keyboard, mouse, touch and game
@@ -530,7 +628,8 @@ In the development repository (the tests are not part of this download):
 - **No fail states.** No game can be lost, the horse never throws its rider, and a half-done request or present
   waits as long as it takes.
 - **No countdowns.** Today's board has no timer, and a job can be done in any order.
-- **Pictures first.** Younger children see no words at all; older children see short labels.
+- **Pictures first.** Outside the story, younger children see no words at all and older children see short labels. In the
+  story the words matter, and help with them is always free.
 - **Sized for the child's age.** Older children get bigger games and tighter timings; younger children get
   fewer cards, longer windows and a bigger net.
 - **Things before money.** The swap stall takes fruit and crops, never hearts, so what the child grows has a use.

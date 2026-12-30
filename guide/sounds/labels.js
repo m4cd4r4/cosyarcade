@@ -21,8 +21,7 @@ export const LABELS = {
   // ---- home
   ...g('Picking a game')([
     ['home.click', 'Click', 'Moving between games on the Games page.'],
-    ['home.jump', 'Boing', 'Pressing Start, or picking Sky Hop or Chess.'],
-    ['home.spring', 'Spring', 'Picking Block Kart.'],
+    ['home.jump', 'Boing', 'Pressing Start, or picking Sky Hop, Block Kart or Chess.'],
     ['home.splash', 'Splash', 'Picking Pebble Isle.'],
     ['home.collect', 'Chime', 'Just after Start or a game is picked.'],
   ]),
@@ -72,15 +71,14 @@ export const LABELS = {
     ['sky.plopOut', 'Pop out', 'Coming out of a drain or a cave.'],
   ]),
   ...g('Birds and wind')([
+    ['sky.kooka', 'Kookaburra', 'A kookaburra laughs as it drops a gumnut.'],
     ['sky.gull', 'Seagull', 'A seagull calls before it swoops.'],
+    ['sky.magWarn', 'Magpie', 'A magpie calls before it swoops.'],
+    ['sky.honk', 'Swan', 'The black swan honks before it glides at the cat.'],
     ['sky.swoop', 'Swoop', 'A magpie, seagull or swan swoops at the cat.'],
     ['sky.gust', 'Wing flap', 'The swan flaps its wings.'],
     ['sky.rustle', 'Rustle', 'Throwing a bag of chips to the seagulls.'],
   ]),
-  'sky.magWarn': skip('registered without its synth (games/platformer/audio.js), so the game drops it'),
-  'sky.kooka': skip('registered without its synth (games/platformer/audio.js), so the game drops it'),
-  'sky.honk': skip('registered without its synth (games/platformer/audio.js), so the game drops it'),
-  'sky.grumble': skip('registered without its synth (games/platformer/audio.js), so the game drops it'),
   ...g('Menus and the map')([
     ['sky.click', 'Click', 'Tapping buttons in menus and on the map.'],
     ['sky.nope', 'Not yet', 'Tapping a level that is still locked.'],

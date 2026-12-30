@@ -8,6 +8,9 @@ import { bank } from './sounds.js';
 // module, not the page, because the home page imports it from another folder.
 sound.useBank({ ...bank, base: new URL(bank.base, import.meta.url).href });
 
+const BEEP_RATE = 1.7;
+const MUSIC_BASE = new URL(bank.music.base, import.meta.url).href;
+
 export class GameAudio {
   constructor() { this.hum = null; }
 
@@ -18,6 +21,14 @@ export class GameAudio {
   play(id, opts) { sound.play(id, opts); }
 
   setMuted(m) { sound.setMuted(m); }
+
+  // The racing playlist (sounds.js bank.music): on in the menu and the race, off at the finish. Asked for before the
+  // first tap, it waits for it in the engine. Only the game page calls this, never the home panel.
+  music(on) {
+    if (!on) { sound.music.stop(); return; }
+    const p = bank.music.places.kart;
+    sound.music.play('kart', p.files, { base: MUSIC_BASE, formats: bank.music.formats, mode: p.mode });
+  }
 
   // Every frame: the hum's pitch follows speed, and it is silent when not racing.
   engine(on, speed, boost) {
@@ -32,7 +43,8 @@ export class GameAudio {
   ping(at) { if (at) this.play('kart.coin.far', { at }); else this.play('kart.coin'); }
   boost() { this.play('kart.boost'); }
   whoosh() { this.play('kart.whoosh'); }
-  beep(go) { this.play(go ?'kart.go' : 'kart.count'); }
+  // start lights: the same plain beep, about 440 Hz for 3, 2, 1 and an octave up for Go (tone1.ogg sits at ~258 Hz)
+  beep(go) { this.play(go ? 'kart.go' : 'kart.count', { rate: go ? BEEP_RATE * 2 : BEEP_RATE }); }
   hop() { this.play('kart.hop'); }
   land() { this.play('kart.land'); }
   bonk() { this.play('kart.bonk'); }

@@ -32,7 +32,7 @@ How it plays, its settings and what it saves: [the Sky Hop guide](docs/games/sky
 
 A 3D kart race against other drivers, with boost pads and power-ups.
 
-![Block Kart: a kart on the last lap, in first place](docs/img/block-kart.jpg)
+![Block Kart: a kart on the first lap, in first place](docs/img/block-kart.jpg)
 
 How it plays, its settings and what it saves: [the Block Kart guide](docs/games/block-kart.md).
 
@@ -40,7 +40,7 @@ How it plays, its settings and what it saves: [the Block Kart guide](docs/games/
 
 A small island to look after. Shake the trees, gather fruit and fill the basket.
 
-![Pebble Isle: the cat beside a tree, with a fruit on the grass](docs/img/pebble-isle.jpg)
+![Pebble Isle: the cat by its garden, with the house and the sea behind](docs/img/pebble-isle.jpg)
 
 How it plays, its settings and what it saves: [the Pebble Isle guide](docs/games/pebble-isle.md).
 
@@ -58,8 +58,9 @@ How it plays, its settings and what it saves: [the Chess guide](docs/games/chess
 Open **[m4cd4r4.github.io/cosyarcade](https://m4cd4r4.github.io/cosyarcade/)**. It works in any up-to-date
 browser on a computer or tablet. A keyboard, a mouse, a touch screen or a game controller will do.
 
-The first time, tap the big "Start" to go straight to the games as Player 1, an Age 6 player a grown-up can change
-later. Or tap "Set up players" to pick how many players there are and set each one up. Each player gets an age band
+The first time, tap the big green play button to go straight to the games as Player 1, an Age 6 player a grown-up can
+change later. Or tap "Grown-ups' settings", then "Set up players", to pick how many players there are and set each one
+up. Each player gets an age band
 (Age 4, Age 5, Age 6 or Age 7), which sets how hard the lessons and games are.
 
 On the home page, the "Players" button, top left, switches player. The top right has the sound button, the time
@@ -124,7 +125,8 @@ have. Press **Ctrl+C** in the terminal to stop it.
 
 [![The home screen storyboard: twelve frames, from a blank paper page to the cats and the game panels](docs/design/img/home-storyboard.jpg)](docs/design/README.md)
 
-The home screen was drawn as a storyboard, frame by frame, before it was built.
+The first home screen was drawn as a storyboard, frame by frame, before it was built. It has since been remade in
+painted wood, with the same story.
 [See every frame, and the two ideas it beat](docs/design/README.md).
 
 How each game is built, level by level: [the developer docs](docs/developers/README.md).

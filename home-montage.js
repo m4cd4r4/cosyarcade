@@ -42,7 +42,7 @@ const boss = (kind, extra) => (c) => drawBoss(c, { alive: true, kind, x: -20, y:
 // tile: only painted on its game's tile, never on the stage.
 const CAST = [
   { id: 'emu', g: 'skyhop', far: true, x: 0.72, tx: 0.3, h: 105, tilt: 2, flip: true, draw: boss('emu', { state: 'walk' }) },
-  { id: 'quokka', g: 'skyhop', far: true, x: 0.84, tx: 0.42, h: 52, tilt: 3, draw: game(() => art.drawQuokka({ x: 0, y: 0, hop: 0, face: 1, smile: 0 })) },
+  { id: 'quokka', g: 'skyhop', far: true, x: 0.84, tx: 0.42, h: 52, tilt: 3, draw: game(() => art.drawQuokka({ x: 0, y: 0, hop: 0, face: 1, smile: 0, gave: true })) },
   { id: 'magpie', g: 'skyhop', far: true, air: true, x: 0.62, y: 0.5, h: 38, tilt: 6, draw: game(() => art.drawMagpie({ x: 0, y: 0, facing: 1, state: 'swoop', t: 0.25, swoopS: 1 })) },
   { id: 'kart', g: 'kart', tile: true, h: 150, draw: (c) => kartCat(c, 'batman', '#8b5cf6', '#5b34c4') },
   { id: 'batman', g: '*', cat: true, x: 0.1, tx: 0.5, y: 0.93, h: 230, tilt: -9, draw: hero('batman', { onGround: false, vy: -360 }) },
@@ -120,7 +120,7 @@ function go(el) {
   unlock(); pick(el.dataset.game, true);
   el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
   for (const s of CAST) if (s.g === picked || s.g === '*') s.wob = 1;
-  play(({ skyhop: 'home.jump', kart: 'home.spring', isle: 'home.splash', chess: 'home.jump' })[picked]);
+  play(({ skyhop: 'home.jump', kart: 'home.jump', isle: 'home.splash', chess: 'home.jump' })[picked]);
   play('home.collect', { delay: 0.07 });
   setTimeout(() => { location.href = el.href; }, TUNING.goMs);
 }

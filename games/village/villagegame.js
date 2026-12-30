@@ -14,15 +14,18 @@
 import * as THREE from '../../vendor/three.module.js';
 import { MODULES } from '../../shared/cast/index.js';
 import { cartoon } from '../../shared/toon.js';
-import { arrive, residentsIn, requestOf, handOver, partsOf } from './critsim.js';
+import { arrive, residentsIn, requestOf, handOver, partsOf, isOdd } from './critsim.js';
 import { TUNING } from './sim.js';
+import { onBox } from './taps.js';
 import { VILLAGE_VIS } from './villageprops.js';
+import { showWear } from './cafegame.js';
+import { makeKeeps, makePond, perch, ODD_ICONS } from './villagefun.js';
 
 export const VILLAGE_PLAY = {
   faceNear: 7, turnRate: 5,             // a resident turns to the cat within this far, at this many radians a second; further off it faces the viewer
   hopMs: 650, hopH: 0.7, hops: 2,       // the thank-you: two little hops this high over this long
   flyMs: 620, flyGap: 170,              // each thing handed over flies from the cat to its picture in the bubble, one after another
-  bubbleUp: 1.0, edge: 10, hud: 84,     // the bubble's tail sits this far over the critter's head (world units, room for the target arrow); its gap from the screen edge (px); it hides rather than sit under the top bar (home, hearts, World time: px)
+  bubbleUp: 1.0, edge: 10, hud: 84, hudNarrow: 152,     // the bubble's tail sits this far over the critter's head (world units, room for the target arrow); its gap from the screen edge (px); it hides rather than sit under the top bar (home, hearts, World time: px)
   wobbleMs: 520,                        // nothing to give: the bubble wobbles this long
   idleSpeed: 1,                         // the cast's own idle (userData.tick) runs at this speed
   burstMs: 900, burstR: 1.4, burstRise: 1.2,   // the errand done: a ring of sparkles round the critter
@@ -37,6 +40,11 @@ export function makeVillage(ctx) {
   const S = () => ctx.state;
   const here = () => !!ctx.isl?.data.huts;
   const critters = new Map();           // id -> { q, mesh, h, heading, hopT, bubble, pics, shown, flying }
+  const icons = { ...ctx.icons, ...ODD_ICONS }, draw = (el, k) => { const pic = icons[k] || '?'; if (pic[0] === '<') el.innerHTML = pic; else el.textContent = pic; };
+  const pondAt = () => { const p = here() && ctx.isl.layout.find((q) => q.kind === 'pond'); return p ? { x: p.x, z: p.z, r: p.r, level: ctx.groundY(p.x + p.r + 0.6, p.z) - (ctx.isl.isle ? 0.12 : -0.1) } : null; };
+  const fun = { get state() { return S(); }, scene: ctx.scene, groundY: ctx.groundY, sfx: ctx.sfx, get catBody() { return ctx.catBody(); }, thing: ctx.thing, pond: () => pond0 };
+  let pond0 = null;                     // the pond of this island, or null
+  const keeps = makeKeeps(fun), pond = makePond(fun);
   const burst = ctx.sparkleGroup(8); burst.visible = false; ctx.scene.add(burst);
   let burstT = -1;
 
@@ -56,9 +64,9 @@ export function makeVillage(ctx) {
     const parts = partsOf(req), sig = parts.map((p) => p.k + p.n).join('+');   // year 1-2: a second thing's pictures follow the first's
     if (c.k !== sig) {
       c.k = sig;
-      c.pics = parts.flatMap((p, j) => Array.from({ length: p.n }, () => { const s = document.createElement('span'), i = document.createElement('i'); i.textContent = ctx.icons[p.k] || '?'; s.appendChild(i); if (j) s.dataset.and = '1'; return s; }));
+      c.pics = parts.flatMap((p, j) => Array.from({ length: p.n }, () => { const s = document.createElement('span'), i = document.createElement('i'); draw(i, p.k); s.appendChild(i); if (j) s.dataset.and = '1'; return s; }));
       c.row.replaceChildren(...c.pics);
-      if (c.words) c.words.replaceChildren(...parts.map((p) => { const w = document.createElement('b'); w.className = 'word'; w.textContent = ctx.word('thing.' + p.k, { n: p.n }); return w; }));
+      if (c.words) c.words.replaceChildren(...parts.filter((p) => !isOdd(p.k)).map((p) => { const w = document.createElement('b'); w.className = 'word'; w.textContent = ctx.word('thing.' + p.k, { n: p.n }); return w; }));
       c.shown = new Set();
       let base = 0;
       for (const p of parts) { for (let i = 0; i < p.got; i++) c.shown.add(base + i); base += p.n; }
@@ -84,6 +92,7 @@ export function makeVillage(ctx) {
 
   function placed() {
     unload();
+    pond0 = pondAt();
     if (!here()) return;
     const ids = residentsIn(S());
     for (const q of ctx.props()) {
@@ -100,21 +109,24 @@ export function makeVillage(ctx) {
   function build(q) {
     {
       const mod = MODULES[q.p.resident];
-      const mesh = cartoon(mod.build3D(THREE), { rim: true });
+      const bare = mod.build3D(THREE); perch(bare);
+      const mesh = cartoon(bare, { rim: true });
       const box = new THREE.Box3().setFromObject(mesh), h = VILLAGE_VIS.heights[q.p.resident] || 1.5;
       mesh.scale.setScalar(h / Math.max(0.1, box.max.y - Math.min(0, box.min.y)));
       const porch = VILLAGE_VIS.porch.h;
       mesh.position.y = porch + (mesh.userData.air ? -box.min.y * mesh.scale.x : 0);   // on its porch (a flier built about its middle stands on its feet)
       mesh.traverse((o) => { if (o.isMesh && !o.userData.outline) o.castShadow = true; });
       q.owned.add(mesh);
+      showWear(mesh, S(), q.p.resident);               // what it ate at the café today
       q.top = porch + h + 0.1;
       const bubble = div('req'); bubble.hidden = true; bubble.setAttribute('aria-label', 'Wants');
       const row = div('pics'), fr = div('fr'); fr.hidden = true; fr.setAttribute('aria-label', 'Friends');
       const words = ctx.reads && ctx.reads() ? div('words') : null;   // a reader's labels under the pictures ("3 apples"); none made for a younger child
       bubble.append(...[row, words, fr].filter(Boolean));
       document.body.appendChild(bubble);
-      const c = { id: q.p.resident, q, mesh, air: mesh.userData.air ? mesh.position.y - porch : 0, h: porch + h, heading: 0, hopT: -1, bubble, row, words, fr, hearts: [], frSeen: -1, frMs: 0, pics: [], shown: new Set(), k: null, flying: 0, wobble: 0 };
+      const c = { id: q.p.resident, q, mesh, porch, air: mesh.userData.air ? mesh.position.y - porch : 0, h: porch + h, heading: 0, hopT: -1, bubble, row, words, fr, hearts: [], frSeen: -1, frMs: 0, pics: [], shown: new Set(), k: null, flying: 0, wobble: 0 };
       critters.set(c.id, c);
+      keeps.sync(c);
       bubbleFor(c);
       friendRow(c, S().village.residents[c.id]?.friend ?? 0);
       return c;
@@ -122,7 +134,7 @@ export function makeVillage(ctx) {
   }
   function unload() {
     for (const c of critters.values()) c.bubble.remove();
-    critters.clear();
+    critters.clear(); keeps.clear(); pond.clear();
     burstT = -1; burst.visible = false;
     for (const t of timers) clearTimeout(t);
     timers.length = 0; grow = null; focus = null; holdT = 0;
@@ -164,7 +176,7 @@ export function makeVillage(ctx) {
   function icon(t) {
     if (t.act !== 'critter') return null;
     const req = requestOf(S(), t.q.p.resident), want = partsOf(req).find((p) => p.got < p.n);
-    return want ? ctx.icons[want.k] : '👋';
+    return want ? icons[want.k] : '👋';
   }
 
   function act(t) {
@@ -175,25 +187,26 @@ export function makeVillage(ctx) {
     if (!requestOf(S(), c.id)) { c.hopT = 0; ctx.sfx.pop(); return true; }     // nothing wanted today: a happy hop to say hello
     const r = handOver(S(), c.id, ctx.isl.T, ctx.level());
     if (!r.ok) { c.wobble = P.wobbleMs; c.bubble.classList.remove('wobble'); void c.bubble.offsetWidth; c.bubble.classList.add('wobble'); ctx.shakeHead(); ctx.sfx.no(); return true; }
+    ctx.stepAside(c.q.p);                              // beside the critter, not over it: the child sees who is given what
     if (r.movedIn.length && ctx.meet) ctx.meet();      // the next critter moved in, the cat here: the picture book's Friends page (phase 8)
     ctx.persist(); ctx.renderPocket();
     if (r.done) ctx.levelDone(r.sticker ? { stars: 1, sticker: r.sticker } : { stars: 1 });   // an errand is the World's level unit; the one that fills the meter brings the critter's sticker
     const from = ctx.catScreen();
     c.flying = r.gave;
     for (let i = 0; i < r.gave; i++) {
-      const slot = r.slots[i];
-      setTimeout(() => flyTo(c, slot, from, () => {
+      const slot = r.slots[i], k = r.kinds[i];
+      setTimeout(() => flyTo(c, slot, k, from, () => {
         c.shown.add(slot);
-        if (c.pics[slot]) c.pics[slot].className = 'got';
+        if (c.pics[slot]) { c.pics[slot].className = 'got'; draw(c.pics[slot].firstChild, k); }   // an odd wish shows what it was given
         ctx.sfx.pop();
         if (--c.flying === 0 && r.done) thanks(c, r);
       }), i * P.flyGap);
     }
     return true;
   }
-  function flyTo(c, slot, from, done) {
+  function flyTo(c, slot, k, from, done) {
     const to = c.pics[slot]?.getBoundingClientRect();
-    const el = div('flyitem', c.pics[slot]?.textContent || '');
+    const el = div('flyitem'); draw(el, k);
     el.style.left = from.x + 'px'; el.style.top = from.y + 'px';
     document.body.appendChild(el);
     const tx = to ? to.left + to.width / 2 - from.x : 0, ty = to ? to.top + to.height / 2 - from.y : -80;
@@ -214,10 +227,12 @@ export function makeVillage(ctx) {
     bubbleFor(c);                                      // the request is gone: the pictures go; the friendship row stays a while with its new heart
     friendRow(c, S().village.residents[c.id]?.friend ?? 0);
     c.frMs = P.friendMs;
+    keeps.sync(c, true);
     for (const id of r.movedIn) later(P.moveInDelay, () => lookThenMoveIn(id));
   }
 
   function step(dt, dtMs, t, cat, target) {
+    if (pond0) { keeps.step(dtMs, t); pond.step(dt, dtMs, cat); }
     if (burstT >= 0) {
       const k = Math.min(1, (burstT += dtMs) / P.burstMs);
       burst.visible = k < 1;
@@ -231,14 +246,14 @@ export function makeVillage(ctx) {
     }
     if (!grow && focus && holdT > 0 && (holdT -= dtMs) <= 0) focus = null;   // the new friend has been seen: back to the cat
     if (!critters.size) return;
-    const rc = ctx.canvasRect();
+    const rc = ctx.canvasRect(), up = [];
     for (const c of critters.values()) {
       const p = c.q.p, dx = cat.x - p.x, dz = cat.z - p.z, near = Math.hypot(dx, dz) < P.faceNear;
       const want = near ? Math.atan2(dx, dz) : 0;
       let d = want - c.heading; d = Math.atan2(Math.sin(d), Math.cos(d));
       c.heading += Math.sign(d) * Math.min(Math.abs(d), P.turnRate * dt);
       c.mesh.rotation.y = c.heading;
-      c.mesh.userData.tick?.(t * P.idleSpeed, 0);
+      c.mesh.userData.tick?.(t * P.idleSpeed, c.hopT >= 0 ? 1 : 0);
       let lift = 0;
       if (c.hopT >= 0) {
         c.hopT += dtMs;
@@ -252,7 +267,8 @@ export function makeVillage(ctx) {
       const at = target && target.act === 'critter' && target.q.p.resident === c.id;
       if (!c.flying) friendRow(c, S().village.residents[c.id]?.friend ?? 0);   // a hand-over in flight fills its heart at the thanks
       c.fr.hidden = !(at || c.frMs > 0);
-      c.bubble.hidden = c.row.hidden && c.fr.hidden;
+      const waits = ctx.storyFirst() && !(at && !ctx.storyHolds(target)) && !c.flying && c.frMs <= 0;   // a chapter's job is open here: one thing asks at a time, so this one shows when the cat comes to it
+      c.bubble.hidden = waits || (c.row.hidden && c.fr.hidden);
       if (c.bubble.hidden) continue;
       const s = ctx.toScreen(p.x, ctx.groundY(p.x, p.z) + c.h + P.bubbleUp + lift, p.z);
       const on = s.z < 1 && s.x > rc.left - 40 && s.x < rc.right + 40 && s.y > rc.top && s.y < rc.bottom + 40;
@@ -262,14 +278,30 @@ export function makeVillage(ctx) {
       c.bubble.style.left = cx + 'px';
       c.bubble.style.top = s.y + 'px';
       c.bubble.style.setProperty('--tail', (s.x - cx) + 'px');
+      if (on && !under) up.push({ c, cx, y: s.y, d: Math.hypot(dx, dz) });
+    }
+    // two requests on top of each other cannot be read: the nearest to the cat keeps its place, one that would touch it shows
+    // its first picture only, and one that still touches waits
+    const taken = [], hud = window.innerWidth <= 480 ? P.hudNarrow : P.hud;
+    for (const u of up.sort((a, b) => a.d - b.d)) {
+      const rect = () => { const w = u.c.bubble.offsetWidth, h = u.c.bubble.offsetHeight; return { x: u.cx - w / 2 - 4, y: u.y - h - 4, w: w + 8, h: h + 8 }; };
+      const free = (r) => r.y > hud - 4 && !taken.some((o) => r.x < o.x + o.w && o.x < r.x + r.w && r.y < o.y + o.h && o.y < r.y + r.h);
+      u.c.bubble.classList.remove('mini');
+      let r = rect();
+      if (!free(r)) { u.c.bubble.classList.add('mini'); r = rect(); }
+      if (free(r)) taken.push(r); else u.c.bubble.style.visibility = 'hidden';
     }
     if (target && target.act === 'critter' && requestOf(S(), target.q.p.resident)) ctx.voice.say('v.critter.hello');   // once a visit (shared/voice.js RULES)
   }
 
   return {
     arrive: arriveHere, solids, placed, unload, active, act, icon, step,
+    tapped: (x, y) => { const c = [...critters.values()].find((k) => onBox(k.bubble, x, y)); return c ? ctx.isl.things.find((t) => t.q === c.q) : null; },   // a finger on a bubble: whoever asks (taps.js)
     get growing() { return !!grow || timers.length > 0 || !!focus; },   // a move-in on its way, a hut still growing or the camera still on it
     get focus() { return focus; },        // game.js: while set, the camera looks at this point instead of the cat
+    get pond() { return pond; }, kept: () => keeps.seen(),
+    mesh: (id) => critters.get(id)?.mesh || null, cheer: () => { for (const c of critters.values()) c.hopT = 0; },   // the story: a hat for one, a party for all (storygame.js)
+    away: (id) => { const c = critters.get(id); if (c) { c.mesh.visible = false; c.bubble.remove(); } },   // it has gone down to the boat (visitgame.js)
     get busy() { return [...critters.values()].some((c) => c.flying > 0); },
     // test hooks read these (game.js, behind ?test=1)
     // full: every picture still wanted is drawn in full colour; ticked: every one handed in shows its green tick

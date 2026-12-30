@@ -16,6 +16,7 @@ import { careDone, treatIn } from './horsesim.js';
 import { rideOpen } from './ridesim.js';
 import { bedMade, toysOut, canCook, recipeIds, roomOpen, washerAction, canFold } from './housesim.js';
 import { arrive, partsOf, have, canBuy, inChest, squareOpen, pieceOn } from './critsim.js';
+import { finish } from './reefsim.js';
 import { label } from './words.js';
 
 const TD = (T) => T.TODAY;
@@ -123,7 +124,9 @@ export function pickJobs(state, level, today, seed = '', T = TUNING) {
   const fits = (k) => !picked.includes(k) && !bugClash(k, picked) && (!isSpender(state, k, T) || picked.filter((x) => isSpender(state, x, T)).length < D.SPEND_MAX)
     && (k !== 'ride' || jobPossible(state, k, level, T, picked));
   const best = (isl) => possible.filter((k) => islandOf(k) === isl && fits(k)).sort(cmp)[0] || null;
-  const islandSeen = (isl) => possible.filter((k) => islandOf(k) === isl).map((k) => state.today.seen[k] || '').sort()[0] ?? '';
+  // the island longest without a job of any kind goes first. By its newest job, not its oldest: a job that can hardly ever be
+  // drawn (a ride needs the horse brushed that day) would read as never seen and send the child to that island every day.
+  const islandSeen = (isl) => KINDS.filter((k) => islandOf(k) === isl).map((k) => state.today.seen[k] || '').sort().pop() ?? '';
   const isl = new Map(AWAY.map((i) => [i, rnd()]));
   const away = AWAY.filter((i) => best(i)).sort((a, b) => (islandSeen(a) < islandSeen(b) ? -1 : islandSeen(a) > islandSeen(b) ? 1 : isl.get(a) - isl.get(b)));
   const kAway = Math.min(away.length, D.AWAY_MAX, Math.max(1, n - (best('home') ? 1 : 0)));
@@ -167,7 +170,7 @@ export function refresh(state, level, today, seed = '', T = TUNING) {
     if (k) { out.swapped.push([j.k, k]); Object.assign(j, { k, island: islandOf(k), base: mark(state, k) }); Y.seen[k] = today; }
     else { out.dropped.push(j.k); Y.jobs.splice(Y.jobs.indexOf(j), 1); }
   }
-  if (!wasDone && Y.jobs.length && Y.jobs.every((j) => j.done)) { Y.boards++; out.finished = true; }
+  if (!wasDone && Y.jobs.length && Y.jobs.every((j) => j.done)) { Y.boards++; finish(state, Y.jobs.map((j) => j.k), T); out.finished = true; }   // its coral waits with its present (reefsim.js)
   return out;
 }
 

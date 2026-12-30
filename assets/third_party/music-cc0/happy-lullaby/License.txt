@@ -1,0 +1,7 @@
+Happy Lullaby (song17)
+Author: cynicmusic
+Source: https://opengameart.org/content/happy-lullaby-song17
+Licence: CC0 1.0 Universal (public domain dedication): https://creativecommons.org/publicdomain/zero/1.0/
+Downloaded: 2026-12-10. The licence was read on the page itself, where CC0 is the only licence listed.
+Original file: song17.mp3, 442152 bytes, sha256 9fa0b0e96860eace536fa36f4e9c2c1284db894a8df3cdaa19ddae429b1bfd42 (not kept in this repo).
+Changed here by scripts/music-ship.mjs: re-encoded to happy-lullaby.ogg (Vorbis, about 96 kbps) and happy-lullaby.m4a (AAC 96k), 44.1 kHz stereo, tags removed; level -5.4 dB; a 3 s fade-out on the last 3 s of 39.5 s, so it does not stop mid-note.

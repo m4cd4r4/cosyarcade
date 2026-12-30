@@ -9,7 +9,7 @@
 //     toys out, eating a meal puts dishes in the sink. Nothing reads the clock, and being away changes nothing.
 //   - The bedtime routine is optional: pressing a made bed always sleeps. Each step done today is a heart; all of
 //     them done is a star on the night's sleep.
-import { TUNING, soil, bump } from './sim.js';
+import { TUNING, soil, bump, roomOpen } from './sim.js';
 import { HOUSE } from './islands/house.js';
 import { UPSTAIRS } from './islands/upstairs.js';
 import { Brushing } from './horsesim.js';
@@ -159,9 +159,9 @@ export const sleepStars = (state, T = TUNING) => 1 + (routineDone(state, T) ? 1 
 
 // ---------------------------------------------------------------- upstairs (phase 3b)
 // Each upstairs room opens at its heart threshold (a threshold, never spent, like the boat); the stairs open with the first.
-export const roomsOpen = (state, T = TUNING) => Object.entries(T.HOUSE.ROOM_HEARTS).filter(([, n]) => state.hearts >= n).map(([k]) => k);
+export const roomsOpen = (state, T = TUNING) => Object.keys(T.HOUSE.ROOM_HEARTS).filter((k) => roomOpen(state, k, T));
 export const canClimb = (state, T = TUNING) => roomsOpen(state, T).length > 0;
-export function roomOpen(state, room, T = TUNING) { return state.hearts >= T.HOUSE.ROOM_HEARTS[room]; }
+export { roomOpen };   // in sim.js, where the save reads it
 // The gates across the rooms still locked (islands/upstairs.js gates), and their posts as solids for the walker. A gate
 // line's posts stand GATE_STEP apart (too close for the cat to squeeze between) from its part wall's end to the front.
 const GATE_R = 0.32, GATE_STEP = 0.55;

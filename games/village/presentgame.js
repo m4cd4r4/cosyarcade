@@ -16,7 +16,8 @@
 import * as THREE from '../../vendor/three.module.js';
 import { cartoon, disposeOwned } from '../../shared/toon.js';
 import { presentsWaiting, openPresent, owns, tintOf, bigsBuilt } from './todaysim.js';
-import { ISLANDS, TODAY_JOBS } from './sim.js';
+import { ISLANDS, TODAY_JOBS, isGrown } from './sim.js';
+import { onBox } from './taps.js';
 
 export const PRESENT_VIS = {
   box: { size: 0.9, wrap: 0xff6b9a, ribbon: 0xffd43b, bob: 0.06, spin: 0.5, reach: 0.75, lidMs: 700, cardMs: 2600, sparkle: 10 },
@@ -27,7 +28,7 @@ export const PRESENT_VIS = {
   bow: { tints: [0xff5fa2, 0x4c6ef5, 0xffd43b, 0x9c36b5], at: [0, 0.5, -0.18], s: 0.3 },
   swing: { frame: 0xc98f4a, seat: 0xe03131, rope: 0xfffbf0, h: 3.3, w: 3.0, legOut: 1.2, ms: 3600, swings: 3, amp: 0.6, seatY: 0.62 },   // big enough to sit the cat in
   slide: { frame: 0x4c6ef5, chute: 0xffd43b, h: 1.9, len: 3.4, w: 1.0, upMs: 650, topMs: 250, downMs: 900, a: -Math.PI / 2 },
-  pointer: { lift: 1.1, signLift: 0.5, idleMs: 5000, edge: { side: 40, top: 160, bottom: 200 }, trail: { n: 7, gap: 1.2, ms: 1700, size: 1.6 } },   // edge: off screen, it waits at the screen's edge on the way (clear of the bars and the pocket)
+  pointer: { lift: 1.1, signLift: 0.5, idleMs: 5000, edge: { side: 40, top: 160, topPhone: 222, bottom: 200 }, trail: { n: 7, gap: 1.2, ms: 1700, size: 1.6 } },   // edge: off screen, it waits at the screen's edge on the way (clear of the bars and the pocket)
   pop: { ms: 600 },
 };
 const P = PRESENT_VIS;
@@ -51,7 +52,7 @@ export function giftIcon(gift, tint = 0, size = 40) {
 export const BOX_ICON = '🎁';
 // The action button's pictures at the playground (svg, like the other drawn icons).
 const SWING_ICON = `<svg viewBox="0 0 40 40" width="52" height="52" aria-hidden="true"><path d="M5 37 L12 5 L28 5 L35 37" fill="none" stroke="#c98f4a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 5 L13 27 M24 5 L27 27" stroke="#1b2a49" stroke-width="2"/><rect x="10" y="26" width="20" height="5" rx="2" fill="#e03131" stroke="#1b2a49" stroke-width="2"/></svg>`;
-const SLIDE_ICON = `<svg viewBox="0 0 40 40" width="52" height="52" aria-hidden="true"><path d="M8 37 L8 9 M15 37 L15 9 M8 16 L15 16 M8 24 L15 24 M8 32 L15 32" stroke="#4c6ef5" stroke-width="3" stroke-linecap="round"/><path d="M15 10 Q24 12 28 26 Q31 34 37 35 L37 38 Q28 38 25 28 Q21 16 15 15 Z" fill="#ffd43b" stroke="#1b2a49" stroke-width="2" stroke-linejoin="round"/></svg>`;
+export const SLIDE_ICON = `<svg viewBox="0 0 40 40" width="52" height="52" aria-hidden="true"><path d="M8 37 L8 9 M15 37 L15 9 M8 16 L15 16 M8 24 L15 24 M8 32 L15 32" stroke="#4c6ef5" stroke-width="3" stroke-linecap="round"/><path d="M15 10 Q24 12 28 26 Q31 34 37 35 L37 38 Q28 38 25 28 Q21 16 15 15 Z" fill="#ffd43b" stroke="#1b2a49" stroke-width="2" stroke-linejoin="round"/></svg>`;
 
 // ----------------------------------------------------------------- models --
 function buildBox() {
@@ -143,10 +144,10 @@ function buildSlide() {
 // ----------------------------------------------------------------- module --
 // The next hop toward a scene from the one in view: the prop the pointer floats over ('_' = every other scene).
 const ROUTE = {
-  home: { stable: 'dock', village: 'dock-village', games: 'dock-games', house: 'door', upstairs: 'door' },
+  home: { stable: 'dock', village: 'dock-village', games: 'dock-games', reef: 'dock-reef', house: 'door', upstairs: 'door' },
   house: { upstairs: 'stairs', _: 'exit' },
-  upstairs: { _: 'down' },
-  stable: { _: 'dock' }, village: { _: 'dock' }, games: { _: 'dock' },
+  upstairs: { _: 'down' }, cafe: { _: 'exit' }, whale: { _: 'exit' }, press: { _: 'exit' },
+  stable: { press: 'press-door', _: 'dock' }, village: { cafe: 'cafe-door', _: 'dock' }, games: { _: 'dock' }, reef: { _: 'dock' },
 };
 export const routeOf = (here, to) => (here === to ? null : (ROUTE[here] && (ROUTE[here][to] || ROUTE[here]._)) || null);
 
@@ -161,6 +162,7 @@ export function makePresents(ctx) {
   const ptr = document.createElement('div'); ptr.className = 'today-pointer'; ptr.hidden = true; ptr.setAttribute('aria-hidden', 'true');
   document.body.appendChild(ptr);
   const trail = ctx.sparkleGroup(P.pointer.trail.n); trail.visible = false; ctx.scene.add(trail);
+  const also = [];                      // the same picture over the other places it could be done (the story's wool: storygame.js goal `points`); never at the screen's edge
   let trailMs = -1, stillMs = 0, trailDone = false, ptrKey = '', ptrPos = '', ptrAt = null, trails = 0;
   const reveal = document.createElement('div'); reveal.className = 'today-reveal'; reveal.hidden = true; reveal.setAttribute('aria-hidden', 'true');
   document.body.appendChild(reveal);
@@ -170,7 +172,7 @@ export function makePresents(ctx) {
     const cat = ctx.catBody, head = cat && cat.userData.head;
     if (!head) return;
     for (const k of ['hat', 'scarf']) if (worn[k]) { worn[k].parent.remove(worn[k]); disposeOwned(worn[k]); worn[k] = null; }
-    if (owns(S(), 'cat-hat')) { worn.hat = buildHat(tintOf(S(), 'cat-hat')); head.add(worn.hat); }
+    if (owns(S(), 'cat-hat') && !ctx.hatOn?.()) { worn.hat = buildHat(tintOf(S(), 'cat-hat')); head.add(worn.hat); }
     if (owns(S(), 'cat-scarf')) { worn.scarf = buildScarf(tintOf(S(), 'cat-scarf')); head.parent.add(worn.scarf); }
   }
   function dressHorse(mesh) {
@@ -224,7 +226,7 @@ export function makePresents(ctx) {
     box = drop(box); windmill = drop(windmill);
     if (play) { drop(play.swing); drop(play.slide); play = null; }
     opening = null; use = null; trailMs = -1; trail.visible = false; burst.visible = false; burstMs = -1;
-    ptr.hidden = true; ptrKey = '';
+    ptr.hidden = true; ptrKey = ''; for (const a of also) { a.el.hidden = true; a.at = null; }
   }
   // the swing and slide are solids from the moment the save has them (the walker is made before they are drawn)
   const solids = () => (onHome() && bigsBuilt(S(), T()).includes('playground') ? [spots.swing, spots.slide] : []);
@@ -250,7 +252,7 @@ export function makePresents(ctx) {
     const r = card; card = null; reveal.hidden = true;
     ctx.sayStars(r.stars);                                   // the star (given at the opening, never through levelDone) is said after the reveal
     for (const g of [r, r.extra].filter(Boolean)) {          // each gift shows at once where it lives
-      if (g.gift === 'cat-hat' || g.gift === 'cat-scarf') dressCat();
+      if (g.gift === 'cat-hat' || g.gift === 'cat-scarf') { dressCat(); ctx.showOff(); }
       if (g.gift === 'horse-bow') ctx.redressHorse();
       if (g.gift === 'boat-paint') paintBoats();
       if (g.gift === 'garden-windmill') syncWindmill();
@@ -306,22 +308,42 @@ export function makePresents(ctx) {
 
   // ---- the pointer and the trail
   function nextGoal() {
+    const told = ctx.story?.(); if (told) return told;           // a chapter under way: one thing at a time (storygame.js goal)
     const Y = S().today, j = Y.jobs.find((x) => !x.done);
     if (j) return { k: j.k, at: TODAY_JOBS[j.k].at, pic: ctx.pic(j.k) };
     if (presentsWaiting(S()) > 0) return { k: 'present', at: 'home', pic: BOX_ICON };
     return null;
   }
+  // A first hint. Until the child has finished a board, a garden job also points at its own thing on Home Isle: an empty square to
+  // plant, a dry one to water, a grown one to pick, fruit on the ground, else a full tree. It stays on one until that one is done.
+  let hint = null;
+  function hintPoint(g) {
+    if (S().today.boards > 0 || !onHome()) return (hint = null);
+    const s = S(), sq = (id) => s.garden[id], things = ctx.isl.things || [], w = ctx.walker;
+    const of = (ok) => things.filter(ok).map((t) => ({ key: t.id, id: t.id, x: t.x, z: t.z, up: t.q.cropTop || t.q.top || 1 }));
+    const squares = (ok) => of((t) => t.act === 'plant' && ok(sq(t.id)));
+    let all = [];
+    if (g.k === 'plant') all = squares((q) => q === 'empty');
+    else if (g.k === 'water') all = squares((q) => q && q !== 'empty' && !q.watered && !isGrown(q));
+    else if (g.k === 'crop') all = squares(isGrown);
+    else if (g.k === 'fruit') { all = s.ground.map((f) => ({ key: f, id: 'fruit', x: f.x, z: f.z, up: 0.6 })); if (!all.length) all = of((t) => t.act === 'shake' && s.trees[t.id] === 'full'); }
+    const far = (p) => Math.hypot(p.x - w.x, p.z - w.z);
+    const at = all.find((p) => p.key === hint) || all.sort((a, b) => far(a) - far(b))[0];
+    hint = at ? at.key : null;
+    return at ? { id: at.id, g, x: at.x, z: at.z, y: ctx.groundY(at.x, at.z) + at.up + P.pointer.lift } : null;
+  }
   // Where the pointer goes now: { x, y, z, id } or null (already where the job is, or nothing to do).
   function goalPoint() {
     const g = nextGoal();
     if (!g) return null;
+    if (g.points && g.points.length) return { ...g.points[0], g };
     if (g.k === 'present' && onHome()) return box ? { id: 'present', g, x: box.position.x, z: box.position.z, y: box.position.y + P.box.size + P.pointer.lift } : null;
     if (g.k.startsWith('bug-') && here() === g.at) {           // catch a bug, on its island: over the nearest bug out (bookgame.js)
       const b = ctx.nearBug();
       return b ? { id: b.id, g, x: b.x, z: b.z, y: ctx.groundY(b.x, b.z) + b.top + P.pointer.lift } : null;
     }
     const id = routeOf(here(), g.at);
-    if (!id) return null;
+    if (!id) return hintPoint(g);
     const t = (ctx.isl.things || []).find((x) => x.id === id);
     if (!t) return null;
     const disc = t.q.owned && t.q.owned.userData.signDisc;
@@ -332,12 +354,13 @@ export function makePresents(ctx) {
     const busy = ctx.busy() || !!use || !!opening || !!card;
     const at = busy ? null : goalPoint();
     ptrAt = at;
+    stepAlso(at ? (at.g.points || []).slice(1) : [], at, t);
     if (!at) { if (!ptr.hidden) ptr.hidden = true; ptrKey = ''; ptrPos = ''; return; }
     const key = at.id + '|' + at.g.k;
     if (key !== ptrKey) { ptrKey = key; ptr.innerHTML = `<span class="pic">${at.g.pic}</span>`; ptr.dataset.k = at.g.k; ptr.dataset.to = at.id; }
     const s = ctx.toScreen(at.x, at.y + Math.sin(t * 3) * 0.12, at.z), E = P.pointer.edge, W = window.innerWidth, H = window.innerHeight;
     if (s.z > 1) { s.x = W / 2 + Math.sign(at.x - ctx.walker.x) * W * 0.15; s.y = H * 2; }   // behind the camera (a dock on the near beach): its way is down the screen
-    const x = Math.round(Math.min(W - E.side, Math.max(E.side, s.x))), y = Math.round(Math.min(H - E.bottom, Math.max(E.top, s.y)));
+    const x = Math.round(Math.min(W - E.side, Math.max(E.side, s.x))), y = Math.round(Math.min(H - E.bottom, Math.max(topEdge(), s.y)));
     const edge = x !== Math.round(s.x) || y !== Math.round(s.y), pos = x + ',' + y + (edge ? 'e' : '');
     if (ptr.hidden) ptr.hidden = false;
     if (pos !== ptrPos) {                                      // the DOM is written only when the pointer moves a whole pixel
@@ -349,6 +372,17 @@ export function makePresents(ctx) {
     const w = ctx.walker, moving = w.speed > 0.05;
     if (moving) { stillMs = 0; trailDone = false; } else stillMs += dtMs;
     if (!trailDone && stillMs >= P.pointer.idleMs && trailMs < 0) startTrail(at);
+  }
+  const topEdge = () => (window.innerWidth <= 480 ? P.pointer.edge.topPhone : P.pointer.edge.top);   // on a phone the bar at the top is two rows
+  function stepAlso(points, at, t) {
+    while (also.length < points.length) { const el = ptr.cloneNode(false); el.classList.remove('edge'); el.removeAttribute('data-to'); el.hidden = true; ptr.after(el); also.push({ el, at: null, pic: '' }); }
+    also.forEach((a, i) => {
+      const p = points[i], s = p && ctx.toScreen(p.x, p.y + Math.sin(t * 3) * 0.12, p.z), side = P.pointer.edge.side;
+      a.at = p && s.z < 1 && s.x > side && s.x < window.innerWidth - side && s.y > topEdge() && s.y < window.innerHeight ? p : null;
+      a.el.hidden = !a.at; if (!a.at) return;
+      if (a.pic !== at.g.pic) { a.pic = at.g.pic; a.el.innerHTML = `<span class="pic">${a.pic}</span>`; }
+      a.el.style.left = Math.round(s.x) + 'px'; a.el.style.top = Math.round(s.y) + 'px';
+    });
   }
   function startTrail(at) {
     trailDone = true; trailMs = 0; trails++;
@@ -406,7 +440,10 @@ export function makePresents(ctx) {
 
   return {
     placed, unload, solids, act, active, icon, step, placeCat, dressCat, dressHorse, syncBox: () => syncBox(true),
+    tapped: (x, y) => (onBox(ptr, x, y) ? ptrAt : also.find((a) => onBox(a.el, x, y))?.at || null),     // a finger on the pointer: where it points, { id, x, z } (taps.js)
     get busy() { return !!use; },
+    get showing() { return !!(opening || card); },           // a box opening, or its card up: the row of corals waits (reefgame.js)
+    get boxAt() { return onHome() && box && !opening ? { x: box.position.x, y: box.position.y + P.box.size / 2, z: box.position.z } : null; },
     get test() {
       const r = (x) => { const b = x.getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height }; };
       return {
@@ -416,7 +453,7 @@ export function makePresents(ctx) {
         play: !!play, using: use ? use.kind : null, swingAt: { ...spots.swing }, slideAt: { ...spots.slide },
         catY: ctx.cat.position.y,
         pointer: ptr.hidden ? null : { k: ptr.dataset.k, to: ptr.dataset.to, edge: ptr.classList.contains('edge'), ...r(ptr) }, pointerAt: ptrAt ? { id: ptrAt.id, x: ptrAt.x, z: ptrAt.z } : null,
-        trail: trailMs >= 0, trails,
+        also: also.filter((a) => a.at).map((a) => ({ to: a.at.id, ...r(a.el) })), trail: trailMs >= 0, trails,
         boats: ctx.props().filter((q) => q.p.kind === 'dock' && q.owned && q.owned.userData.boat).map((q) => q.owned.userData.boat.userData.hull.material.color.getHex()),
         bowColour: bowOn ? bowOn.children[0].material.color.getHex() : null,
       };

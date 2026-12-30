@@ -23,7 +23,8 @@ import { roomOpen, gatePosts, bathScrub, teethScrub, bathDone, teethDone, choreD
 
 export const UP_PLAY = {
   bathCam: { x: 9.6, y: 1.5, z: -4.0, d: 7.5 },     // the camera comes in on the bath while bathing
-  teethCam: { x: 6.3, y: 2.3, z: -4.8, d: 6.2 },      // and on the mirror while brushing teeth
+  teethCam: { x: 6.3, y: 2.3, z: -4.8, d: 5.2 },      // and on the mirror while brushing teeth
+  grinMs: 2200,                                      // the clean smile is looked at this long (any press or step ends it)
   bathStand: { x: 9.6, z: -2.5 }, teethStand: { x: 7.3, z: -3.3 }, standGlide: 5,   // where the cat's place is kept meanwhile (beside the work)
   tubMs: 380, hop: 0.9,                              // the cat slides into the tub, and hops out, this fast and this high
   sponge: { colour: 0xffd84a, lift: 0.15, scrub: 0.12, speed: 18, glide: 14, dragPx: 120, leavePx: 320 },
@@ -41,7 +42,7 @@ export const UP_PLAY = {
   curl: { squash: 0.28, spread: 0.14, tilt: 0.35 },  // curled up asleep: this much flatter, wider and tipped over
   zzzLift: 2.3,                                      // the Zzz float this high over the cat
 };
-const P = UP_PLAY, Y = HOUSE_VIS.floorY;
+const P = UP_PLAY, Y = HOUSE_VIS.floorY, CLEAN = [1, 1, 1];
 
 export function makeUpstairs(ctx) {
   const S = () => ctx.state, T = () => ctx.isl.T, { sfx, voice } = ctx;
@@ -49,7 +50,7 @@ export function makeUpstairs(ctx) {
   const at = (x, y, z) => ctx.toScreen(x, Y + y, z);
   const paid = (r, x, y, z) => { if (r.hearts) ctx.flyHearts(r.hearts, ...Object.values(at(x, y, z))); };
   const gateOf = (room) => ctx.isl.data.gates.find((g) => g.room === room);
-  let on = false, job = null, ptr = null, tubK = 0, burst = null, burstT = -1;
+  let on = false, grin = 0, job = null, ptr = null, tubK = 0, burst = null, burstT = -1;
   const moves = [], gatesShut = new Map();          // room -> shut as last drawn (a gate opening mid-visit sparkles)
   const strip = makeRoutineStrip();
   let sponge = null, brush = null, pawsT = -1, pawsShow = null;
@@ -59,7 +60,7 @@ export function makeUpstairs(ctx) {
   const codeKinds = {
     upShell: () => buildUpShell({ room: ctx.isl.T.ROOM, parts: ctx.isl.data.parts, rooms: ctx.isl.data.rooms }),
     stairsDown: buildStairsDown, post: () => new THREE.Group(),
-    gate: (p) => buildGate(gateOf(p.room), p.z), bath: buildBath, basin: buildBasin,
+    gate: (p) => buildGate(gateOf(p.room), p.z), bath: buildBath, basin: () => buildBasin(ctx.catBody.userData.cat),
     washer: buildWasher, hamper: buildHamper, airer: buildAirer, sofa: buildSofa, coffeeTable: buildCoffeeTable,
   };
   // The gates' posts for the walker: solid while their room is locked (read live, so a room opening mid-visit lets the cat through).
@@ -87,15 +88,16 @@ export function makeUpstairs(ctx) {
     }
   }
   function placed() { on = true; tools(); syncGates(true); syncLaundry(); strip.show(true); paintBoard(); }
-  // The jigsaw's board on the coffee table shows the child's island as it is now.
+  // The jigsaw's picture: the photograph of Home Isle taken as the cat last came in, or drawn from the save if it has not been out yet.
+  const picture = () => ctx.homePhoto || drawIsland(S());
   function paintBoard() {
     const q = prop('coffeeTable'); if (!q) return;
     const m = q.owned.userData.board.material;
     if (m.map) m.map.dispose();
-    m.map = new THREE.CanvasTexture(drawIsland(S())); m.map.colorSpace = THREE.SRGBColorSpace; m.needsUpdate = true;
+    m.map = new THREE.CanvasTexture(picture()); m.map.colorSpace = THREE.SRGBColorSpace; m.needsUpdate = true;
   }
   function unload() {
-    stopJob(); stopWashing(); if (napT >= 0) { napT = -1; zzz.hidden = true; } napK = 0; ctx.cat.scale.setScalar(1); ctx.cat.rotation.z = 0; jig.close();
+    stopJob(); stopWashing(); if (napT >= 0) { napT = -1; zzz.hidden = true; } napK = grin = 0; ctx.catBody.userData.sleep = 0; ctx.cat.scale.setScalar(1); ctx.cat.rotation.z = 0; jig.close();
     for (const f of flights.splice(0)) f.m.parent?.remove(f.m);
     flying.clear();
     if (pawsT >= 0) { pawsT = -1; pawsShow.g.visible = pawsShow.stream.visible = false; }
@@ -234,6 +236,7 @@ export function makeUpstairs(ctx) {
     if (!r.finished) return;
     const kind = job.kind, res = kind === 'bath' ? bathDone(S(), T()) : teethDone(S(), T());
     stopJob();
+    if (kind === 'teeth') grin = P.grinMs;
     ctx.persist();
     paid(res, q.p.x, 2.2, q.p.z); sparkle(q.p.x, 1.6, q.p.z);
     voice.say(kind === 'bath' ? 'v.bath' : 'v.teeth');
@@ -305,6 +308,7 @@ export function makeUpstairs(ctx) {
   function poseNap(dtMs) {
     napK = napT >= 0 ? Math.min(1, napK + dtMs / P.napInMs) : Math.max(0, napK - dtMs / P.napInMs);
     const cat = ctx.cat;
+    ctx.catBody.userData.sleep = napK;                  // its eyes close as it curls up, and open as it wakes
     if (napK <= 0) { cat.scale.setScalar(1); cat.rotation.z = 0; return; }
     const q = prop('sofa'), seat = q.owned.userData.seat.clone().add(q.pivot.position), k = napK * napK * (3 - 2 * napK);
     cat.position.lerp(seat, k);
@@ -322,7 +326,7 @@ export function makeUpstairs(ctx) {
   function startJigsaw(t) {
     ctx.halt(); ctx.faceThing(t);
     const n = jigsawSize(ctx.level(), T());
-    jig.open(new Jigsaw(n, ctx.rng, T()), drawIsland(S()), n <= 4);
+    jig.open(new Jigsaw(n, ctx.rng, T()), picture(), n <= 4);
     sfx.pop();
   }
   function jigDone() {
@@ -354,6 +358,7 @@ export function makeUpstairs(ctx) {
       return true;
     }
     if (t.act === 'airer') {
+      if (canHang(S()) || canFold(S())) ctx.stepAside(t);
       if (canHang(S())) hang(t); else if (canFold(S())) fold(t); else { ctx.shakeHead(); sfx.no(); }
       return true;
     }
@@ -385,6 +390,7 @@ export function makeUpstairs(ctx) {
   function step(dt, dtMs, t, inp) {
     if (!on) return;
     syncGates();
+    if (grin > 0) grin = inp.pressed || inp.back || job || ctx.moving() ? 0 : Math.max(0, grin - dtMs);
     if (job) stepJob(dt, dtMs, t, inp);
     else if (washing) stepWashing(dt, dtMs, t, inp);
     else if (napT >= 0) stepNap(dt, dtMs, inp);
@@ -394,7 +400,7 @@ export function makeUpstairs(ctx) {
     poseCat(dtMs);
     poseNap(dtMs);
     animateBubbles(prop('bath').owned, job && job.kind === 'bath' ? job.b.clean : null, t);
-    animateTeeth(prop('basin').owned, job && job.kind === 'teeth' ? job.b.clean : null, t);
+    animateTeeth(prop('basin').owned, job && job.kind === 'teeth' ? job.b.clean : grin > 0 ? CLEAN : null, t, grin > 0 ? Math.min(1, (P.grinMs - grin) / 350) : 0);
     if (burstT >= 0) {
       const k = Math.min(1, (burstT += dtMs) / P.burst.ms);
       burst.visible = k < 1;
@@ -404,7 +410,13 @@ export function makeUpstairs(ctx) {
     const steps = routineFor(S(), T());
     strip.set(steps, Object.fromEntries(steps.map((k) => [k, choreDone(S(), k)])));
   }
-  function focus() { return job ? (job.kind === 'bath' ? P.bathCam : P.teethCam) : washing ? P.washCam : napT >= 0 ? P.napCam : null; }
+  function tool() {
+    const I = HOUSE_UI.icons;
+    if (job) return { icon: I[job.kind], k: job.b.clean.reduce((a, c) => a + Math.min(1, c), 0) / job.b.clean.length };
+    if (washing) return { icon: I.washer, k: washing.sim.k };
+    return napT >= 0 ? { icon: I.nap } : null;
+  }
+  function focus() { return job ? (job.kind === 'bath' ? P.bathCam : P.teethCam) : washing ? P.washCam : napT >= 0 ? P.napCam : grin > 0 ? P.teethCam : null; }
   // A finger while scrubbing: the sponge (or brush) goes to the patch under it; a tap far from the work leaves it.
   function pointer(e, down) {
     if (!down) { if (ptr === e.pointerId) ptr = null; if (washing && washing.ptr === e.pointerId) washing.ptr = null; return; }
@@ -434,7 +446,8 @@ export function makeUpstairs(ctx) {
   }, { capture: true });
 
   return {
-    codeKinds, solids, placed, unload, afterSleep: () => {}, act, active, icon, step, focus, pointer,
+    codeKinds, solids, placed, unload, afterSleep: () => {}, act, active, icon, tool, step, focus, pointer,
+    get admiring() { return grin > 0; },                                 // the clean smile in the mirror: the pointer keeps out of the way
     get busy() { return !!job || !!washing || pawsT >= 0 || napT >= 0 || jig.isOpen; },
     get test() {
       return {

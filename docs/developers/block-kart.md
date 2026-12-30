@@ -147,7 +147,7 @@ Lap progress on open sand comes from a nearest-guide field with 4 m cells. It ca
 
 **Drawing.** `buildGraphWorld` in `graph-world.js` merges everything into a few meshes. Paint on the sand is drawn from the ribbons: dashed edge lines, chevrons, a packed-sand strip, blue and yellow pennant flags every ten samples along the main line, and big ground arrows at bends and forks. Branch surfaces differ by kind (grass, timber, limestone). In the sea there is a float line of red and white spheres, a foam strip and a shallows overlay. `LANDMARKS` in `cottesloe-track.js` places the teahouse, 22 Norfolk pines, the groyne, a shark net, the sea life and beach towels and umbrellas. The pieces themselves are built in `shared/places/cottesloe.js`. `graphCamera` in `game.js` pulls the camera boom in so it never sits inside a seawall or terrace block, and keeps it under a tunnel roof.
 
-The menu tile draws the sea, sand, seawall, teahouse, pines and a leaping dolphin. Cottesloe awards stars but no sticker, because `shared/stickers.js` has no entry for it.
+The menu tile draws the sea, sand, seawall, teahouse, pines and a leaping dolphin. Finishing it gives the beach sticker (`kart-cottesloe` in `shared/stickers.js`).
 
 ## Characters
 

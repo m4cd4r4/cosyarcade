@@ -2,6 +2,8 @@
 // and the stairs on both floors. Visual numbers: UP_VIS. Every builder stands on its own floor spot (y = 0 is the floor).
 import * as THREE from '../../vendor/three.module.js';
 import { cartoon } from '../../shared/toon.js';
+import { buildCatRound } from '../../shared/cats.js';
+import { shut } from '../../shared/cat-model.js';
 import { HOUSE_VIS, merged, bx, cy } from './houseprops.js';
 
 export const UP_VIS = {
@@ -15,8 +17,9 @@ export const UP_VIS = {
   // where the bubble patches sit on the cat and the water round it, above the rim (tub-local x, y, z; the cat sits at the middle)
   bubbles: [[-0.95, 1.25, 0.3], [0.95, 1.25, 0.3], [-0.45, 2.05, 0.35], [0.5, 1.75, 0.55]],
   basin: { r: 0.55, h: 1.0, stem: 0.22, body: 0xffffff, tap: 0xc0c8d0, water: 0x8fd8ff },
-  mirror: { w: 1.7, h: 1.5, y: 2.45, back: -0.58, smile: 1.35, frame: 0xf2c14e, glass: 0xdff4ff,
-    mouth: 0xff7a9a, teeth: 0xffffff, spot: 0xe8c94a, glow: 0xfff59a, pulse: 5, spotR: 0.11 },
+  mirror: { w: 1.9, h: 1.85, y: 2.6, back: -0.58, smile: 1.0, smileY: -0.36, frame: 0xf2c14e, glass: 0xdff4ff,
+    head: 1.2, headY: -0.16, flat: 0.22,      // the cat's own face in the glass: this big, this low, pressed this flat
+    mouth: 0x8a3346, tongue: 0xff8aa6, teeth: 0xffffff, spot: 0xe8c94a, glow: 0xfff59a, pulse: 5, spotR: 0.11 },
   teethAt: [-0.26, 0, 0.26],                // the spots along the smile in the mirror (mirror-local x)
   brush: { handle: 0x2f9bff, bristles: 0xffffff, len: 0.8 },
   // the laundry (phase 3b): a washing machine with a round door, a wicker basket, a clothes airer
@@ -123,9 +126,9 @@ export function animateBubbles(bath, clean, t) {
   });
 }
 
-// The basin on its stem with a tap, and the mirror on the wall behind it. While the teeth are brushed the mirror shows a
-// big smile with spots on its teeth (userData.smile, userData.spots, mirror-local).
-export function buildBasin() {
+// The basin on its stem with a tap, and the mirror on the wall behind it. While the teeth are brushed the mirror shows the
+// cat's own face (id: which cat) with a wide grin, two little fangs in it, and spots on the teeth (userData.smile, userData.spots).
+export function buildBasin(id) {
   const B = U.basin, M = U.mirror, out = [];
   out.push(cy(B.stem, B.stem * 1.3, B.h - 0.2, B.body, 0, (B.h - 0.2) / 2, 0));
   out.push(cy(B.r, B.r * 0.7, 0.3, B.body, 0, B.h - 0.05, 0, 20));
@@ -137,22 +140,29 @@ export function buildBasin() {
   water.position.y = B.h + 0.06; water.userData.noOutline = true; g.add(water);
   const glass = new THREE.Mesh(new THREE.BoxGeometry(M.w, M.h, 0.04), new THREE.MeshBasicMaterial({ color: M.glass }));
   glass.position.set(0, M.y, M.back + 0.04); glass.userData.noOutline = true; g.add(glass);
-  const smile = new THREE.Group();
-  smile.position.set(0, M.y - 0.1, M.back + 0.08);
-  const mouth = new THREE.Mesh(new THREE.SphereGeometry(0.55, 20, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), new THREE.MeshBasicMaterial({ color: M.mouth }));
-  mouth.scale.set(1, 0.7, 0.15); mouth.position.y = 0.2; mouth.userData.noOutline = true;
-  const teeth = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.2, 0.06), new THREE.MeshBasicMaterial({ color: M.teeth }));
-  teeth.position.set(0, 0.08, 0.05); teeth.userData.noOutline = true;
-  smile.add(mouth, teeth);
-  const spots = U.teethAt.map((x) => { const m = glowSpot(M.spotR, M.spot); m.scale.z = 0.4; m.position.set(x, 0.08, 0.1); smile.add(m); return m; });
-  smile.scale.setScalar(M.smile); smile.visible = false; g.add(smile);
-  g.userData = { smile, spots };
+  const smile = new THREE.Group(), grin = new THREE.Group(), cat = buildCatRound(THREE, id), face = cat.userData.head, flat = (m) => { m.userData.noOutline = true; return m; };
+  smile.position.set(0, M.y, M.back + 0.12);
+  face.position.set(0, M.headY, 0); face.rotation.set(0, 0, 0); face.scale.set(M.head, M.head, M.head * M.flat);
+  const shape = new THREE.Shape(); shape.moveTo(-0.46, 0.13); shape.quadraticCurveTo(0, 0.03, 0.46, 0.13); shape.bezierCurveTo(0.4, -0.34, -0.4, -0.34, -0.46, 0.13);
+  const mouth = flat(new THREE.Mesh(new THREE.ShapeGeometry(shape, 20), new THREE.MeshBasicMaterial({ color: M.mouth })));
+  const tongue = flat(new THREE.Mesh(new THREE.CircleGeometry(0.17, 20), new THREE.MeshBasicMaterial({ color: M.tongue })));
+  tongue.scale.set(1.15, 0.55, 1); tongue.position.set(0, -0.13, 0.004);
+  const row = new THREE.Shape(); row.moveTo(-0.43, 0.12); row.quadraticCurveTo(0, 0.02, 0.43, 0.12);   // the top teeth, a fang at each side
+  row.quadraticCurveTo(0.4, 0.02, 0.36, -0.03); row.lineTo(0.31, -0.13); row.lineTo(0.22, -0.055); row.quadraticCurveTo(0, -0.1, -0.22, -0.055); row.lineTo(-0.31, -0.13); row.lineTo(-0.36, -0.03); row.quadraticCurveTo(-0.4, 0.02, -0.43, 0.12);
+  const teeth = flat(new THREE.Mesh(new THREE.ShapeGeometry(row, 16), new THREE.MeshBasicMaterial({ color: M.teeth })));
+  teeth.position.z = 0.008;
+  grin.position.set(0, M.smileY, 0.62 * M.head * M.flat + 0.02); grin.add(mouth, tongue, teeth);
+  const spots = U.teethAt.map((x) => { const m = glowSpot(M.spotR, M.spot); m.scale.z = 0.4; m.position.set(x, x ? 0.0 : -0.01, 0.03); grin.add(m); return m; });
+  grin.scale.setScalar(M.smile); smile.add(face, grin); smile.visible = false; g.add(smile);
+  g.userData = { smile, spots, eyes: cat };
   return cartoon(g);
 }
 const PLAQUE = new THREE.Color(U.mirror.spot), PLAQUE_GLOW = new THREE.Color(U.mirror.glow);
-export function animateTeeth(basin, clean, t) {
+// happy: 0 to 1, how far the eyes in the mirror have closed with pleasure at the clean smile.
+export function animateTeeth(basin, clean, t, happy = 0) {
   const u = basin.userData;
   u.smile.visible = !!clean;
+  if (clean) shut(u.eyes, happy);
   u.spots.forEach((m, i) => {
     const k = clean ? clean[i] ?? 1 : 1;
     m.visible = k < 1;

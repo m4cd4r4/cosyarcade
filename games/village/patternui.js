@@ -9,6 +9,7 @@ export const PATTERN_UI = {
   gap: { wide: 14, tall: 8 },   // px between pebbles in a row (a phone's row of 5 needs the room)
   rowGap: 24,                   // px between the rows
   maxP: 130,                    // the biggest a pebble gets (a big screen)
+  trayMin: 72,                  // px: and never smaller than a finger wants, however long the row
   trayMax: 1.4,                 // a tray pebble may be this much bigger than the row's (on a phone the row of 5 is small, the tray stays 64px+)
   pad: { wide: 12, tall: 8 },   // the row's and the stone's own padding (style.css .pattern .model, .dents, .tray)
   top: 168, bars: 100, frame: 48, edge: 12,   // as PAIRS_UI: clear of the World's bars, the board's own frame
@@ -52,7 +53,7 @@ export function makePatternUI(hooks) {
     const availW = (tall ? w - 2 * U.edge : w * 0.8) - U.frame - 2 * pad, availH = (tall ? h - U.top - 2 * U.edge : h - 2 * U.bars) - U.frame;
     const rowsH = availH - 2 * U.rowGap - 6 * pad;
     const pw = Math.floor(Math.min(U.maxP, (availW - gap * (L - 1)) / L, rowsH / (2 + U.trayMax)));
-    const tw = Math.floor(Math.min(U.maxP, (availW - gap * (n - 1)) / n, pw * U.trayMax));
+    const tw = Math.floor(Math.min(U.maxP, (availW - gap * (n - 1)) / n, Math.max(U.trayMin, pw * U.trayMax)));
     board.style.setProperty('--pw', pw + 'px');
     board.style.setProperty('--tw', tw + 'px');
     board.style.setProperty('--gap', gap + 'px');

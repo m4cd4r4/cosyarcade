@@ -103,6 +103,9 @@ html, body {
 .tbtn.throw { background: rgba(255, 210, 63, .85); }
 .tbtn.throw.down { background: rgba(230, 180, 30, .95); }
 .tbtn svg { pointer-events: none; }
+.tbtn.throw.now { animation: thrownow .7s ease-in-out infinite alternate; } /* a gull is near: throw the chips now */
+@keyframes thrownow { to { transform: scale(1.14); box-shadow: 0 6px 0 var(--ink), 0 0 0 9px rgba(255, 210, 63, .55); } }
+@media (prefers-reduced-motion: reduce) { .tbtn.throw.now { animation: none; box-shadow: 0 6px 0 var(--ink), 0 0 0 9px rgba(255, 210, 63, .55); } }
 .tbtn.throw .ic-chips, .tbtn.throw.chips .ic-boom { display: none; } /* the throw button shows chips while the cat holds chips */
 .tbtn.throw.chips .ic-chips { display: block; }
 .tbtn span { margin-top: -6px; pointer-events: none; }
@@ -111,6 +114,11 @@ html, body {
 
   .screen { padding-top: 64px; gap: 8px; } .heroes .hero-btn { width: 150px; }
   .tbtn { width: 78px; height: 78px; } .tbtn.jump { width: 96px; height: 96px; }
+}
+/* an upright phone: left, down, right and jump side by side all fit; the throw button sits over jump */
+@media (max-width: 560px) {
+  .dpad { gap: 8px; } .acts { flex-direction: column; align-items: center; gap: 12px; }
+  .tbtn { width: 70px; height: 70px; } .tbtn.jump { width: 96px; height: 96px; }
 }
 @media (prefers-reduced-motion: reduce) { .title span { animation: none; } }
 
@@ -121,6 +129,10 @@ html, body {
 .map-ui .map-bar > * { pointer-events: auto; }
 .touch-on .map-ui .map-bar { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 136px); } /* clear of the touch buttons */
 @media (max-height: 420px) { .touch-on .map-ui .map-bar { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 108px); } }
+/* upright: just clear of Jump, so the map has room for its signs */
+@media (orientation: portrait) { .touch-on .map-ui .map-bar { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 112px); } }
+/* a phone on its side: between the arrows and Jump (above them it covered dot 4) */
+@media (max-height: 420px) and (min-width: 560px) { .touch-on .map-ui .map-bar { bottom: max(14px, env(safe-area-inset-bottom)); } }
 
 /* Level name sign (polish round): a cream sign card that drops in while the camera peeks ahead */
 .sign {
@@ -143,3 +155,32 @@ html, body {
   .card { gap: 6px; padding-top: 12px; padding-bottom: 14px; }
   .card-trophy canvas { width: 64px; height: 68px; }
 }
+
+/* The picker and the map in painted wood (wood.js, 2026-12-30). wood-wait: it is still loading. wood-on: it is on screen, and
+   the buttons are the wooden Games page's. The picker's own buttons lie, unseen, over the wooden frames. */
+#wood { position: fixed; inset: 0; width: 100%; height: 100%; display: none; pointer-events: none; }
+.wood-on #wood { display: block; }
+.map-lives { display: none; }
+.wood-wait #screen-start > * { opacity: 0; }
+.wood-on #screen-start > .title, .wood-on #screen-start > .sub { opacity: 0; pointer-events: none; }
+.wood-on .hero-btn { position: fixed; opacity: 0; padding: 0; border: 0; }
+.wood-on #home, .wood-on .ltw-btn, .wood-on #change-hero, .wood-on .map-lives, .wood-on .tbtn { --edge: #2c3f68; color: #2c3f68;
+  background: repeating-linear-gradient(92deg, rgba(154, 94, 46, .1) 0 2px, transparent 2px 9px, rgba(154, 94, 46, .06) 9px 10px, transparent 10px 23px), #fff0d2; border: 4px solid var(--edge);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 -4px 0 rgba(120, 70, 20, .2) inset, 0 5px 0 #b9773f, 0 6px 0 1px var(--edge), 0 11px 12px rgba(30, 50, 80, .35); }
+.wood-on #home:active, .wood-on .ltw-btn:active, .wood-on #change-hero:active, .wood-on .tbtn:active { transform: translateY(3px); }
+.wood-on #change-hero { border-radius: 18px; font-size: 24px; padding: 8px 26px; }
+.wood-on .tbtn path { stroke: #2c3f68; }
+.wood-on .map-lives { display: flex; align-items: center; gap: 8px; position: absolute; top: max(12px, env(safe-area-inset-top)); left: 50%; /* game.js placeLives */
+  height: 64px; padding: 0 16px 3px 12px; border-radius: 18px; font-size: 24px; font-weight: 900; pointer-events: none; }
+.map-lives .fur { fill: #26252d; stroke: #15141a; } .map-lives.roxy .fur { fill: #a8937a; stroke: #55432f; }
+@media (orientation: landscape) and (min-width: 560px) { .touch-on.wood-on .map-ui .map-bar { bottom: max(16px, env(safe-area-inset-bottom)); } } /* between the arrows and Jump */
+/* a phone on its side: small buttons, so the dots, the trophies and the cat stay in view */
+@media (max-height: 520px) and (min-width: 560px) {
+  .wood-on #home { top: 8px; width: 48px; min-width: 0; height: 48px; min-height: 0; padding: 0; justify-content: center; } .wood-on #home span { display: none; }
+  .wood-on .ltw-bar.ltw-right { top: 8px; } .wood-on .ltw-bar .ltw-btn { min-width: 48px; width: 48px; height: 48px; padding: 0; font-size: 22px; } .wood-on .ltw-bar .ltw-btn svg { width: 24px; height: 24px; }
+  .wood-on .map-lives { height: 44px; padding: 0 10px 2px 8px; gap: 5px; font-size: 19px; border-radius: 14px; } .wood-on .map-lives svg { width: 28px; height: 25px; }
+  .wood-on #change-hero { min-height: 0; height: 44px; font-size: 18px; padding: 0 16px 2px; border-radius: 14px; }
+  .touch-on.wood-on .map-ui .map-bar { justify-content: flex-end; padding-right: 128px; bottom: max(12px, env(safe-area-inset-bottom)); }
+  .wood-on .tbtn:not(.jump) { width: 64px; height: 64px; } .wood-on .dpad { gap: 12px; }
+}
+@media (max-width: 560px) { .wood-on #home { width: 64px; padding: 0; justify-content: center; } .wood-on #home span { display: none; } }

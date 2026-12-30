@@ -1,4 +1,4 @@
-// The home page's own sounds (index.html and the Games page, home-montage.html), as a bank for the page's one sound
+// The home page's own sounds (index.html and the Games page, home-wood-games.html; and the old two, home-old.html and home-montage.html), as a bank for the page's one sound
 // engine (shared/sound/, contract in docs/sound/PROJECT-PLAN.md). Takes come straight from the shelf
 // (docs/sound/CATALOGUE.md, "Home"); calm picks, several per sound, never the same take twice in a row.
 // The panels' "moments" (home-start.js) still play each game's own sound through that game's module.
@@ -33,15 +33,11 @@ export const bank = {
         'kenney-ui-audio/switch19.ogg', 'kenney-ui-audio/switch10.ogg'],
       bus: 'ui', gain: 0.25, pitch: 80, vol: 2, gapMs: 90, max: 2,
     },
-    // Start, or a Games tile, pressed: a spring, then the collect chime
+    // Start, or a Games tile, pressed: Sky Hop's kangaroo hop, then the collect chime. The owner's pick by ear for Sky
+    // Hop's map, 2026-12-30: same file, level and pitch as its rooJump (games/platformer/audio.js, rate 0.85).
     'home.jump': {
-      files: ['oga-cc0-sounds/100-cc0-sfx/spring_01.ogg', 'oga-cc0-sounds/100-cc0-sfx/spring_06.ogg',
-        'oga-cc0-sounds/a-slide-pop-sound/slidepop_0.mp3'],
-      bus: 'ui', gain: 0.35, pitch: 60, vol: 2, gapMs: 250, max: 1,
-    },
-    'home.spring': {
-      files: ['oga-cc0-sounds/100-cc0-sfx/spring_06.ogg', 'oga-cc0-sounds/100-cc0-sfx/spring_01.ogg'],
-      bus: 'ui', gain: 0.35, pitch: 120, vol: 2, gapMs: 250, max: 1,
+      files: ['ai-sounds/spring.ogg'], scale: [12 * Math.log2(0.85)], // one fixed step, in semitones
+      bus: 'ui', gain: 0.829, pitch: 60, vol: 2, gapMs: 250, max: 1,
     },
     'home.splash': {
       files: ['oga-cc0-sounds/100-cc0-sfx/splash_02.ogg', 'oga-cc0-sounds/40-cc0-water-splash-slime-sfx/splash_14.ogg',

@@ -14,7 +14,7 @@ import { draw2D as draw2DBee } from './shared/cast/bee.js';
 
 const T = TUNING.tile;
 let ctx = null, viewW = 800, viewH = 450;
-const game = { t: 0, p: null, cam: { x: 0, y: 0 } };
+const game = { t: 0, p: null, cam: { x: 0, y: 0 }, L: { def: {} } };
 // c: the canvas context to draw on; w, h: the view size the backdrops fill; t: seconds, for the small animations.
 export function bind(c, w, h, t) { ctx = c; viewW = w; viewH = h; game.t = t; }
 
@@ -1130,6 +1130,8 @@ function drawBackground(theme, camX, camY) {
 const RING_C = [['#ff5a5a', '#ffffff'], ['#ffd23f', '#3d8be0'], ['#ff8fd0', '#ffffff'], ['#ff9a3c', '#ffffff'], ['#5fd3a0', '#ffffff']];
 const OPAL_C = ['#7fe8ff', '#6be07a', '#ff9ad2', '#ffb347', '#b07bff'];
 const BOX_C = [['#d9573f', '#9c3526'], ['#2f78c4', '#1f4f86'], ['#3fa35e', '#28703f'], ['#f0952e', '#b0651a'], ['#2aa5a0', '#1b706c'], ['#e8bd34', '#a8841c']];
+const rooHopK = (tr) => Math.abs(Math.sin(game.t * TUNING.rooHopRate + tr.ph));
+const rooSag = (tr, hop) => Math.max(0, tr.squash) * 9 + (hop < 0.25 ? (0.25 - hop) * 16 : 0);
 function drawParkBack(L) {
   const x0 = game.cam.x - 200, x1 = game.cam.x + viewW + 200;
   for (const w of L.walks) {
@@ -1220,8 +1222,9 @@ function drawFerry(pl) {
   ctx.restore();
 }
 function drawQuokka(q) {
-  draw2DQuokka(ctx, q);
-  if (q.smile > 0) drawStar(q.x, q.y - 52 - (1 - q.smile / TUNING.quokkaSmileS) * 10, 6, '#ffd23f', '#8a5a00', game.t * 2);
+  draw2DQuokka(ctx, { ...q, holds: !q.gave });
+  if (!q.gave) drawCollectible(ctx, game.L.def.coin || 'gumnut', q.x + q.face * 14, q.y - q.hop - 15, 0, 7.5); // held out for the cat
+  if (q.wave > 0 || q.smile > 0) drawHeart(q.x - q.face * 2, q.y - q.hop - 54 - Math.sin(game.t * 4) * 2, 13, true); // pleased to see the cat
 }
 function drawRing(pl) {
   const [a, b] = RING_C[hash(pl.x0 / T | 0, 31) % RING_C.length];
@@ -1290,8 +1293,8 @@ function drawLog(lg) {
   }
 }
 function drawTramp(tr) {
-  const base = tr.y + T, hop = Math.abs(Math.sin(game.t * TUNING.rooHopRate + tr.ph));
-  const sag = Math.max(0, tr.squash) * 9 + (hop < 0.25 ? (0.25 - hop) * 16 : 0);
+  const away = tr.roo.state === 'leave' || tr.roo.state === 'gone';
+  const base = tr.y + T, sag = rooSag(tr, away ? 1 : rooHopK(tr));
   const x0 = tr.x + 2, x1 = tr.x + tr.w - 2, mx = (x0 + x1) / 2;
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   // legs and frame
@@ -1304,9 +1307,7 @@ function drawTramp(tr) {
   for (const [ax, c] of [[x0, '#e8452c'], [x1, '#e8452c']]) circ(ax, base - 10, 6, c, '#7a1d10');
   ctx.lineWidth = 2;
   for (let k = 0; k < 6; k++) { const sx = x0 + 10 + k * ((x1 - x0 - 20) / 5); circ(sx, base - 10 + (sag * 2) * (1 - Math.pow((sx - mx) / (mx - x0), 2)) * 0.5, 2.6, k % 2 ? '#ffd23f' : '#e8452c'); }
-  // the roo, facing left (towards the cat), hopping straight up and down
-  const ry = base - 10 + sag - hop * TUNING.rooHop, rx = x0 + 22; // left end: the gumnut arc rises over the right end
-  draw2DKangaroo(ctx, { x: rx, y: ry });
+  if (!away) drawRooFriend(tr.roo); // at the left end: the gumnut arc rises over the right end
 }
 function drawSpring(s) {
   const sq = Math.max(0, s.squash);
@@ -1485,5 +1486,25 @@ function gloss(x, y, rx, ry, ph) {
     ctx.quadraticCurveTo(tx, ty, tx - s, ty); ctx.quadraticCurveTo(tx, ty, tx, ty - s); ctx.fill();
     ctx.restore();
   }
+}
+function drawHeart(x, y, s, full) {
+  ctx.beginPath();
+  ctx.moveTo(x, y + s * 0.35);
+  ctx.bezierCurveTo(x - s * 0.1, y - s * 0.2, x - s * 0.6, y - s * 0.1, x - s * 0.5, y + s * 0.2);
+  ctx.bezierCurveTo(x - s * 0.45, y + s * 0.5, x - s * 0.1, y + s * 0.65, x, y + s * 0.85);
+  ctx.bezierCurveTo(x + s * 0.1, y + s * 0.65, x + s * 0.45, y + s * 0.5, x + s * 0.5, y + s * 0.2);
+  ctx.bezierCurveTo(x + s * 0.6, y - s * 0.1, x + s * 0.1, y - s * 0.2, x, y + s * 0.35);
+  ctx.closePath();
+  ctx.fillStyle = full ? '#ff4d79' : 'rgba(255,255,255,.55)';
+  ctx.fill();
+  ctx.lineWidth = 3; ctx.strokeStyle = '#7a1d3a'; ctx.lineJoin = 'round'; ctx.stroke();
+  if (full) { ctx.beginPath(); ctx.ellipse(x - s * 0.22, y + s * 0.12, s * 0.09, s * 0.14, 0.5, 0, 7); ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fill(); }
+}
+function drawRooFriend(r) {
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.save(); ctx.translate(r.x, r.y); if (r.state === 'leave') ctx.scale(-1, 1);
+  draw2DKangaroo(ctx, { x: 0, y: 0 });
+  if (r.state === 'hop') drawHeart(-4, -25, 14, true);
+  ctx.restore();
 }
 export { drawBackground, drawCloud, drawStar, drawParkBack, drawFerry, drawQuokka, drawRing, drawShark, drawLeaper, drawDolphinItem, drawLog, drawTramp, drawSpring, drawFlag, drawEnemy, drawOneUp, drawRooCoin, drawKooka, drawPost, drawMagpie, drawBoomerang, drawOpal };

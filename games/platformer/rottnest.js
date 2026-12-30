@@ -60,7 +60,7 @@ export function jettyGate(f, p, tu = TUNING) {
 // ---- quokka
 // A quokka standing on the ground at (x, y) = bottom middle. It hops up to quokkaRange px either side.
 export function newQuokka(x, y, ph = 0, tu = TUNING) {
-  return { x, y, x0: x, hop: 0, dir: ph % 2 < 1 ? 1 : -1, t: ph, face: 1, smile: 0, gave: false, w: tu.quokkaW, h: tu.quokkaH };
+  return { x, y, x0: x, hop: 0, dir: ph % 2 < 1 ? 1 : -1, t: ph, face: 1, smile: 0, wave: 0, gave: false, w: tu.quokkaW, h: tu.quokkaH };
 }
 
 // One step. cx, cy: the middle of the cat. Returns 'selfie' the moment the cat first reaches it.
@@ -72,6 +72,9 @@ export function stepQuokka(q, cx, cy, dt, tu = TUNING) {
     q.face = cx < q.x ? -1 : 1;
     return null;
   }
+  // the cat is near and it still has its gumnut: it stands and waves
+  const near = !q.gave && Math.hypot(cx - q.x, cy - (q.y - q.h / 2)) < tu.quokkaWaveR;
+  q.wave = near ? q.wave + dt : 0;
   // hop: a little arc every quokkaHopS, moving quokkaHopPx along it; turn at the end of its patch
   const k = (q.t % tu.quokkaHopS) / tu.quokkaHopS;
   q.hop = Math.sin(Math.PI * Math.min(1, k * 2)) * tu.quokkaHopH * (k < 0.5 ? 1 : 0);

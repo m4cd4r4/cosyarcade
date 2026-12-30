@@ -1,0 +1,95 @@
+/* The wooden homepage (index.html, plan docs/home/PROJECT-PLAN.md). Load home.css first: this file only restyles
+   what shows over the picture, the child's strip as painted wood, and Start and the title until the picture is up.
+   Their places and sizes are set by home-wood.js from home-wood-plan.js. */
+html, body { height: 100%; overflow: hidden; background: #7cc9de; }
+#world { position: fixed; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .18s; touch-action: none; }
+.drawn #world { opacity: 1; }
+.poster { position: absolute; inset: 0; pointer-events: none; }
+
+/* Start: a plain round button until the picture draws its own, then only the thing that is pressed */
+.start { position: absolute; border-radius: 50%; display: grid; place-items: center; pointer-events: auto; cursor: pointer; background: #4fb944; border: 8px solid #d8593f; box-shadow: 0 0 0 4px #2c3f68; -webkit-tap-highlight-color: transparent; }
+.start svg { width: 58%; height: 58%; fill: #fffdf6; }
+.start.go { animation: press .42s ease-out; }
+@keyframes press { 30% { transform: scale(.93); } }
+.poster-title { position: absolute; margin: 0; transform: translateX(-50%); font-family: "Arial Black", "Arial Bold", Arial, sans-serif; line-height: 1.12; letter-spacing: 0; white-space: nowrap; text-align: center; color: #fffdf6; text-shadow: 0 .06em 0 #2c3f68; }
+.poster-title.rows { white-space: normal; width: min-content; }
+.drawn .start { background: none; border-color: transparent; box-shadow: none; }
+.drawn .start svg, .drawn .poster-title { opacity: 0; }
+/* the keyboard's and the pad's mark: a cream ring with a dark edge, round the red one */
+.start:focus-visible, .start.pad-focus { outline: none !important; box-shadow: 0 0 0 5px #fffdf6, 0 0 0 10px #2c3f68 !important; }
+
+/* ---- the child's strip, painted wood: same buttons, places and words */
+.hud { --edge: #2c3f68; --drop: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 -3px 0 rgba(120, 70, 20, .2) inset, 0 4px 0 #b9773f, 0 5px 0 1px var(--edge), 0 9px 10px rgba(30, 50, 80, .35);
+  --wood: repeating-linear-gradient(92deg, rgba(154, 94, 46, .1) 0 2px, transparent 2px 9px, rgba(154, 94, 46, .06) 9px 10px, transparent 10px 23px), #fff0d2; }
+.hud .switch-btn, .hud .round, .hud .pill-btn, .hud .chip { background: var(--wood); color: var(--edge); border: 3px solid var(--edge); box-shadow: var(--drop); }
+.hud .pill-btn { border-color: var(--edge); }
+.hud .round.key-hold.holding { background: conic-gradient(#4fb944 calc(var(--hold, 0) * 360deg), #fff0d2 0); }
+.hud .chip.warn { background: #f0b02e; }
+.hud .me { color: #fffdf6; text-shadow: 0 2px 0 var(--edge), 0 0 6px rgba(44, 63, 104, .55); }
+.hud button:active { transform: translateY(3px); box-shadow: 0 1px 0 #b9773f, 0 2px 0 1px var(--edge), 0 4px 6px rgba(30, 50, 80, .35); }
+.hud button:focus-visible { outline: 4px solid #fffdf6; outline-offset: 2px; }
+
+/* nobody set up yet: a small painted board where the strip's buttons go; its button opens the welcome card */
+.newcomer { position: absolute; left: 14px; bottom: 14px; padding: 8px; pointer-events: auto; border-radius: 18px; border: 3px solid #2c3f68;
+  background: repeating-linear-gradient(92deg, rgba(154, 94, 46, .1) 0 2px, transparent 2px 9px, rgba(154, 94, 46, .06) 9px 10px, transparent 10px 23px), #fff0d2; box-shadow: 0 4px 0 #b9773f, 0 5px 0 1px #2c3f68, 0 9px 10px rgba(30, 50, 80, .35); }
+.newcomer[hidden] { display: none; }
+.newcomer button { display: block; height: 48px; padding: 0 16px; border: 0; border-radius: 12px; font-family: inherit; font-size: 18px; font-weight: bold; white-space: nowrap; color: #fffdf6; background: #2c3f68; cursor: pointer; }
+.newcomer button:active { transform: translateY(2px); }
+.newcomer button:focus-visible, .newcomer button.pad-focus { outline: 4px solid #d8593f; outline-offset: 2px; }
+
+/* the welcome card: cream wood in the pictures' red frame, over the homepage */
+.overlay.welcome { pointer-events: auto; background: rgba(28, 44, 78, .5); justify-content: flex-start; padding: 28px 24px 40px; animation: w-in .25s ease-out; }
+.overlay.welcome[hidden] { display: none; }
+@keyframes w-in { from { opacity: 0; } }
+@keyframes w-up { from { transform: translateY(60px) rotate(-1.2deg); } 70% { transform: translateY(-6px) rotate(.4deg); } }
+.w-card { position: relative; box-sizing: border-box; flex: none; margin: auto; width: min(700px, 100%); padding: 30px 34px 26px; border-radius: 30px; border: 4px solid #2c3f68; color: #2c3f68; text-align: left;
+  background: repeating-linear-gradient(92deg, rgba(154, 94, 46, .09) 0 2px, transparent 2px 9px, rgba(154, 94, 46, .05) 9px 10px, transparent 10px 23px), #fff4dd;
+  box-shadow: 0 0 0 10px #d8593f, 0 0 0 14px #2c3f68, 0 12px 0 14px #9a5e2e, 0 26px 40px 10px rgba(20, 30, 55, .45); animation: w-up .45s cubic-bezier(.2, .8, .3, 1); }
+.w-card h2 { margin: 0 56px 4px 0; font-size: 36px; line-height: 1.1; }
+.w-sub { margin: 0 0 20px; font-size: 20px; line-height: 1.35; }
+.w-list { list-style: none; margin: 0 0 22px; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 18px 24px; }
+.w-list li { display: grid; grid-template-columns: 54px 1fr; gap: 12px; align-items: start; }
+.w-list svg { width: 54px; height: 54px; }
+.w-list b { display: block; font-size: 18px; line-height: 1.2; margin: 2px 0 3px; }
+.w-list span { display: block; font-size: 15.5px; line-height: 1.35; }
+.w-acts { display: flex; gap: 14px; flex-wrap: wrap; }
+.w-acts button { flex: 1 1 200px; height: 62px; border-radius: 18px; border: 3px solid #2c3f68; font-size: 22px; font-weight: bold; }
+#w-play { color: #fff; background: #2f7d27; box-shadow: 0 5px 0 #1c4f18; }
+#newcomer-setup { color: #2c3f68; background: #fffdf6; box-shadow: 0 5px 0 #b9773f; }
+.w-acts button:active { transform: translateY(4px); box-shadow: none; }
+.w-card button:focus-visible, .w-card button.pad-focus { outline: 4px solid #d8593f; outline-offset: 3px; }
+#w-close { position: absolute; top: 16px; right: 16px; width: 48px; height: 48px; padding: 0; border-radius: 50%; border: 3px solid #2c3f68; background: #fffdf6; color: #2c3f68; font-size: 20px; font-weight: bold; }
+.w-later { margin: 14px 0 0; font-size: 15px; line-height: 1.35; }
+@media (max-width: 599px) {
+  .w-card { padding: 20px 18px 16px; border-radius: 24px; } .w-card h2 { font-size: 26px; } .w-sub { font-size: 16.5px; margin-bottom: 14px; }
+  .w-list { grid-template-columns: 1fr; gap: 11px; margin-bottom: 16px; } .w-list li { grid-template-columns: 42px 1fr; gap: 10px; } .w-list svg { width: 42px; height: 42px; } .w-list b { font-size: 16.5px; margin-top: 0; } .w-list span { font-size: 14.5px; }
+  .w-acts { gap: 12px; } .w-acts button { height: 52px; flex-basis: 100%; font-size: 20px; } .w-later { font-size: 14px; margin-top: 12px; }
+}
+/* a phone sideways: wide and low */
+@media (min-aspect-ratio: 1/1) and (max-height: 519px) {
+  .overlay.welcome { padding: 18px 22px 30px; } .w-card { width: min(780px, 100%); padding: 12px 20px 10px; border-radius: 22px; box-shadow: 0 0 0 6px #d8593f, 0 0 0 9px #2c3f68, 0 8px 0 9px #9a5e2e; }
+  .w-card h2 { font-size: 24px; margin-bottom: 0; } .w-sub { font-size: 15.5px; margin-bottom: 8px; } .w-list { gap: 8px 18px; margin-bottom: 10px; } .w-list li { grid-template-columns: 38px 1fr; gap: 9px; } .w-list svg { width: 38px; height: 38px; }
+  .w-list b { font-size: 15.5px; margin: 0 0 1px; } .w-list span { font-size: 13.5px; line-height: 1.25; } .w-acts button { height: 48px; font-size: 18px; } #w-close { top: 8px; right: 10px; } .w-later { font-size: 13px; margin-top: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .overlay.welcome, .w-card { animation: none; } }
+
+/* "who's playing?": the same planks, and the children's cards in carved cream frames */
+.overlay.who { background: radial-gradient(circle at 25% 25%, rgba(255, 255, 255, .42) 0 5px, transparent 6px) 0 0 / 160px 160px, repeating-linear-gradient(90deg, #7cc9de 0 77px, #5fb0c9 77px 80px, #74c1d8 80px 157px, #5fb0c9 157px 160px); }
+.who h1 { color: #fffdf6; text-shadow: 0 4px 0 #2c3f68, 0 0 8px rgba(44, 63, 104, .5); }
+.who .who-card { border: 12px solid #fffdf6; box-shadow: 0 0 0 3px #2c3f68, 0 9px 0 3px #b9773f, 0 11px 0 5px #2c3f68, 0 20px 18px rgba(30, 50, 80, .35); }
+.who .who-name { text-shadow: 0 3px 0 #2c3f68; }
+@media (max-width: 519px), (max-height: 519px) { .who .who-card { width: 220px; height: 236px; gap: 8px; } .who .who-card .face { width: 116px; height: 116px; } .who .who-card .face-cat { width: 102px; height: 102px; } .who .who-name { font-size: 34px; } }
+
+/* a phone sideways (wide and under 520 px high): the strip and the buttons drop from 64 to 48 px, so the picture fits between them */
+@media (min-aspect-ratio: 1/1) and (max-height: 519px) {
+  .hud .hub-top { top: 8px; gap: 8px; }
+  .hud .hub-bottom { bottom: 10px; gap: 8px; }
+  .hud .round { width: 48px; height: 48px; font-size: 22px; }
+  .hud .round.ltw-mute svg { width: 26px; height: 26px; }
+  .hud .chip { height: 40px; padding: 0 10px; font-size: 20px; }
+  .hud .me { font-size: 22px; }
+  .hud .switch-btn { height: 48px; }
+  .newcomer { left: 10px; bottom: 10px; padding: 5px; }
+  .hud .pill-btn { height: 48px; min-width: 60px; padding: 0 12px; font-size: 24px; }
+}
+@media (prefers-reduced-motion: reduce) { #world { transition: none; } .start.go { animation: none; } }

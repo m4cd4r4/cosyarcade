@@ -271,7 +271,7 @@ export function makeBugs(ctx) {
     const entry = [...views.entries()].find(([, v]) => v.thing === t);
     if (!entry || swingAt >= 0) return true;
     const [b, v] = entry, i = out.indexOf(b), w = ctx.walker;
-    ctx.faceThing(t); ctx.halt(); ctx.unlock();
+    ctx.faceThing(t); ctx.halt(); ctx.unlock(); ctx.stepAside(t);   // from the side the net shows, not the cat's back
     const d = Math.hypot(t.x - w.x, t.z - w.z), r = swing(S(), out, i, d, level(), perches, here(), T());
     ctx.persist();
     r.art = r.sticker ? ctx.giveSticker(r.sticker) : null;   // the first bug's sticker is the child's at the press (a reload mid-show loses nothing); its picture when new, else null
@@ -297,7 +297,7 @@ export function makeBugs(ctx) {
     views.delete(b);
     flying.push({ mesh: v.mesh, t: 0, from: v.mesh.position.clone(), k: b.k, r, paid: false });
     comebacks.push({ k: b.k, ms: T().BOOK.RESPAWN_MS });
-    ctx.sfx.heart();
+    ctx.sfx.heart(); ctx.showOff();
   }
   // A fish landed (fishgame.js, at the pull): recorded on the Fish page now (a reload loses nothing). The first of a kind ever pays
   // a heart; its picture and New! pop over the cat once the round is over (after the round's own star and the trot back).
@@ -316,7 +316,8 @@ export function makeBugs(ctx) {
   }
   function placePop() {                // over the bug held up over the cat (the bubble's foot just above it)
     const w = ctx.walker, p = ctx.toScreen(w.x, ctx.groundY(w.x, w.z) + V.holdY + 1.1, w.z + V.holdOut);
-    pop.style.left = Math.round(p.x) + 'px'; pop.style.top = Math.round(Math.max(pop.offsetHeight + 8, p.y)) + 'px';
+    const half = pop.offsetWidth / 2 + 8, low = window.innerHeight - (window.innerWidth < 720 ? 250 : 130);   // whole on the screen, clear of the pocket and the button
+    pop.style.left = Math.round(Math.max(half, Math.min(window.innerWidth - half, p.x))) + 'px'; pop.style.top = Math.round(Math.min(low, Math.max(pop.offsetHeight + 8, p.y))) + 'px';
   }
   function paid(f) {                    // held up over the cat: the first of a kind shows its heart and the pop (the save has both since the press); the first bug's sticker in it
     f.paid = true;
@@ -355,7 +356,7 @@ export function makeBugs(ctx) {
       if (fishHearts) ctx.flyHearts(fishHearts, h.x, h.y - 40);
       showPop(null, null, newFish.map((k) => `<span class="pic fish">${fishPic(k, 64)}</span>`).join(''));
       for (const k of newFish) ctx.voice.say('v.caught.fish.' + k, { queue: true });
-      ctx.sfx.heart();
+      ctx.sfx.heart(); ctx.showOff();
       newFish.length = 0; fishHearts = 0;
     }
     if (popMs >= 0 && !out) { popMs -= dtMs; placePop(); if (popMs < 0) pop.hidden = true; }

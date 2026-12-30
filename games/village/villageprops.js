@@ -2,6 +2,7 @@
 // stands where a critter has still to move in. The critters themselves are the shared cast (shared/cast build3D),
 // built in villagegame.js. Visual numbers live here (VILLAGE_VIS), not in game.js VIS: game.js is long enough.
 import * as THREE from '../../vendor/three.module.js';
+import { mergeGeometries } from '../../vendor/BufferGeometryUtils.js';
 import { cartoon } from '../../shared/toon.js';
 import { HOUSE_PATH } from '../../shared/home-icon.js';
 
@@ -12,7 +13,7 @@ export const VILLAGE_VIS = {
     door: { w: 0.95, h: 1.35, d: 0.18, colour: 0x8a5a32 },      // on the south side, facing the viewer
     window: { r: 0.26, colour: 0x9fd8ff, frame: 0xffffff, y: 1.25, a: 0.75 },   // a round window either side of the door, this far round (radians)
     step: { w: 1.3, d: 0.6, h: 0.12, colour: 0xc9a27a },
-    roofs: { quokka: 0xe07a5f, kookaburra: 0x4a90c2, emu: 0x6aa84f },    // each critter's roof colour
+    roofs: { quokka: 0xe07a5f, kookaburra: 0x4a90c2, emu: 0x6aa84f, kangaroo: 0xd99a3a, magpie: 0x4b4a5e, goanna: 0x46a39c, swan: 0x9b86c9 },    // each critter's roof colour
   },
   plot: {
     r: 1.6, posts: 10, postR: 0.09, postH: 0.55, post: 0xffffff,         // a ring of little white posts round soil
@@ -22,13 +23,13 @@ export const VILLAGE_VIS = {
   // north over the cat's shoulder) does not hide it
   porch: { r: 0.95, h: 0.8, top: 0xd9a05b, side: 0xb9803f },
   // how tall each resident stands (world units; the cat is about 1.9): the cast's own sizes differ, so each is scaled to this
-  heights: { quokka: 1.8, kookaburra: 1.6, emu: 2.7 },
+  heights: { quokka: 1.8, kookaburra: 1.6, emu: 2.7, kangaroo: 2.5, magpie: 1.5, goanna: 1.15, swan: 2.1 },
 };
 
 const mat = (c) => new THREE.MeshLambertMaterial({ color: c });
 
 // A round picture on a board: an emoji drawn into a canvas texture (a font glyph, offline; the arcade's stickers are the
-// same). Faces +z. Used by the plot's heart sign and the dock's where-it-goes sign (dock.js).
+// same). Faces +z and -z. Used by the plot's heart sign and the dock's where-it-goes sign (dock.js).
 export function pictureDisc(pic, r, board = 0xffffff) {
   const c = document.createElement('canvas'); c.width = c.height = 128;
   const x = c.getContext('2d');
@@ -39,10 +40,11 @@ export function pictureDisc(pic, r, board = 0xffffff) {
     x.fillStyle = '#ffd23f'; x.strokeStyle = '#5a2d0c'; x.lineWidth = 2; x.lineJoin = 'round';
     const p = new Path2D(HOUSE_PATH); x.fill(p); x.stroke(p); x.restore();
   } else x.fillText(pic, 64, 70);
-  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.userData.once = true;
   const g = new THREE.Group();
-  const face = new THREE.Mesh(new THREE.CircleGeometry(r, 28), new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
-  face.position.z = 0.04; face.userData.noToon = true; face.userData.noOutline = true;   // drawn flat as painted, no toon bands, no outline hull
+  const both = [new THREE.CircleGeometry(r, 28).translate(0, 0, 0.04), new THREE.CircleGeometry(r, 28).translate(0, 0, 0.04).rotateY(Math.PI)];   // the picture on both sides: the view turns
+  const face = new THREE.Mesh(mergeGeometries(both), new THREE.MeshBasicMaterial({ map: tex, transparent: true })); both.forEach((geo) => geo.dispose());
+  face.userData.noToon = true; face.userData.noOutline = true;   // drawn flat as painted, no toon bands, no outline hull
   const back = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.08, r * 1.08, 0.07, 28), mat(0x1b2a49));
   back.rotation.x = Math.PI / 2;
   g.add(back, face);
@@ -57,6 +59,13 @@ export function buildPorch() {
   deck.position.y = P.h / 2;
   g.add(cartoon(deck));
   return g;
+}
+
+// The swan's pond, plain: a low blue cushion of water in a ring of stones.
+export function buildPond(p) {
+  const g = new THREE.Group(), water = new THREE.Mesh(new THREE.CylinderGeometry(p.r, p.r, 0.16, 32), mat(0x7fd0ec)); water.position.y = 0.08; g.add(water);
+  for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2, s = new THREE.Mesh(new THREE.SphereGeometry(0.36, 10, 7), mat(i % 2 ? 0xd8dbe2 : 0xb9bec9)); s.scale.y = 0.55; s.position.set(Math.cos(a) * p.r, 0.1, Math.sin(a) * p.r); g.add(s); }
+  return cartoon(g);
 }
 
 // The hut for prop p (p.resident names whose it is). Returns a group whose userData.hut and userData.plot are the two

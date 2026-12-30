@@ -30,8 +30,8 @@ Back to [the Cosy Arcade README](../../README.md).
   held.
 - Levels open one at a time: finishing a level opens the next dot. A grown-up can open every level for a child with
   Open every level in the grown-ups' panel; the game still records how far that child has really got.
-- Stars for gumnuts, three hidden gold coins in every level, a trophy for each island, and a sticker for each of
-  levels 1 to 11 and level 15.
+- Stars for gumnuts, three hidden gold coins in every level, a trophy for each island, and a sticker for each
+  level.
 - Two speeds, Slow and Fast, which a grown-up sets for each child in the grown-ups' panel.
 - Keyboard, mouse, touch and game controller.
 
@@ -41,7 +41,7 @@ Back to [the Cosy Arcade README](../../README.md).
 
 A child picked on the home page goes straight to the map with the cat they chose in setup; the Change hero button on
 the map opens "Pick your hero!". With nobody picked, the game opens on "Pick your hero!": Batman ("Double jump!") and
-Roxy ("Hold jump: float!") on little clouds. Tapping a cat opens the map.
+Roxy ("Hold jump: float!"), each in a painted wooden frame, showing their jump. Tapping a cat opens the map.
 
 ![Picking a cat: Batman and Roxy, each with what their jump does](img/sky-hop/start.jpg)
 
@@ -56,12 +56,16 @@ The cat stands on a dot, and a sign by it shows the level's number and name, for
 sits clear of the other dots. Left and right walk the cat along the path, one dot at a time; jump or Enter starts
 that level. A tap on another dot walks the cat there and shows its name; a second tap on that dot starts it.
 
-- A pink dot is open, a yellow dot is finished. A finished dot shows its best stars and the gold coins found.
+On a phone held upright the map is bigger than the screen, so the dots stay big enough to tap. It slides along with
+the cat, and a finger can slide it to look around.
+
+- A red rim means a dot is open, a gold rim means it is finished. A finished dot shows its best stars and the gold coins found.
 - Boss dots are bigger and wear a crown.
 - Each island's name sign shows the best trophy won there.
 - The "Change hero" button sits at the bottom.
+- The lives left show beside a cat's face near the top.
 
-![The map: three islands, 17 dots with a picture on each, the cat on dot 1 with its name sign just below, and the Reef locked in the corner](img/sky-hop/map.jpg)
+![The map: three islands, 17 dots with a picture on each, the cat on dot 1 with its name sign, and the Reef locked in the corner](img/sky-hop/map.jpg)
 
 ### The name sign
 
@@ -162,8 +166,7 @@ level, or back to the map after a boss. "Map" goes to the map.
 | Fewer | 1 |
 
 Each level keeps its best stars; a worse run never lowers them. Stars add to the child's total on the home page.
-Levels 1 to 11 and level 15 (Pirate Ship, the anchor) each give a sticker the first time they are finished;
-levels 12 to 14, 16 and 17 have no sticker in this release.
+Each level gives its own sticker the first time it is finished.
 
 Once every level on an island has at least one star, the island gives a trophy: gold if every level there has 3
 stars, silver if every level has 2 or more, bronze otherwise. A better trophy replaces a worse one. The trophy
@@ -178,9 +181,10 @@ shows on the end card and beside the island's name on the map.
 | The buddy | The other cat. It is always with the hero and does each move a moment later: the same jump, double jump or glide, onto the same rope, swinging log, moving platform or ladder, down the same slide or drain. Standing still, it waits just behind the hero on the same floor. If the hero falls into a pit or the water, the buddy falls in after them and pops back beside them at the checkpoint. It wears whatever the hero is wearing (a kangaroo suit, a dolphin suit or a helmet), and points the way after 4 seconds standing still. It never touches anything in the level: it collects nothing, hurts nothing and opens nothing |
 | Cane toad, pinecone, bee | Critters. The toad walks and turns at walls and edges, the pinecone rolls, the bee drifts in a loop. A stomp from above knocks them out; a touch from the side costs a heart |
 | Magpie | Sits on a post. When the cat comes near it flaps and calls, then swoops where the cat was. A cat that keeps moving is missed. It can never be knocked out. A bike helmet stops the swoop |
-| Seagull | Like the magpie, at the Terraces and Fremantle. A thrown bag of chips brings every gull nearby down to peck at it instead |
+| Seagull | Like the magpie, at the Terraces and Fremantle. A thrown bag of chips brings every gull nearby down to peck at it instead. So does the popcorn at the Pirate Ship |
 | Kookaburra | Friendly. Laughs and drops three gumnuts as the cat comes near |
-| Quokka | Friendly, on Rottnest. Stops for a selfie with the cat (a camera flash) and gives a gumnut |
+| Quokka | Friendly, on Rottnest. Holds a gumnut and waves as the cat comes near. Stops for a selfie (a camera flash), and the gumnut flies over to the cat |
+| Trampoline kangaroo | Friendly. Hops on its trampoline with a heart in its pouch. The heart flies over to the cat, one more even when the cat has all its hearts, then the kangaroo bounces away over the cliff. The trampoline stays |
 | Mermaid | Friendly, in a rock pool at the Pirate Ship. Smiles, waves and gives a seaweed flower the first time the cat reaches her. Never blocks or hurts |
 | Shark | Swims along the shark net at Cottesloe. Cannot be stomped; a touch costs a heart. Some sharks leap across a small gap every few seconds |
 | Emu, goanna, black swan | The three bosses (see [Bosses](#bosses)) |
@@ -190,7 +194,7 @@ shows on the end card and beside the island's name on the map.
 | Level | Name | Island | What is new or special |
 |---|---|---|---|
 | 1 | Red Dirt Run | Outback | Toads, small pits, hills, a spring flower, the first kangaroo coin |
-| 2 | Gum Tree Gully | Outback | A kangaroo trampoline up a cliff, bees, a kookaburra, pinecones, a 1-up |
+| 2 | Gum Tree Gully | Outback | A kookaburra, bees, a 1-up, a kangaroo trampoline up a cliff, pinecones |
 | 3 | Spinifex Hills | Outback | A swinging log, a moving platform, a billabong to swim in |
 | 4 | Dusty Track | Outback | Magpies and a bike helmet, a crumbly bridge, a rope swing over a wide pit, a 1-up |
 | 5 | Big Emu | Outback | Boss |
@@ -227,7 +231,7 @@ logs, ropes and platforms swing quicker (see [Gameplay settings](#gameplay-setti
 | Opal | 10 seconds of shimmer: the cat runs faster, nothing hurts it, critters it touches are knocked out, and a fall into a pit throws it back up |
 | Boomerang | Thrown ahead in a low arc. Knocks out critters, grabs gumnuts, and comes back to the cat. A knock loses it |
 | Bike helmet | Stops magpie and seagull swoops until a knock or a fall |
-| Bag of chips | Thrown to lure seagulls away |
+| Bag of chips, popcorn | The cat holds it out in front. Near a seagull, dots show where it will land and the throw key or button shows itself. Thrown, it lures the seagulls away |
 | Picnic basket | Landing on the lid pops out a sandwich, worth a gumnut |
 | Seaweed flower | Grows by the mermaid's rock pool, and she gives one. Worth a gumnut |
 
@@ -272,8 +276,7 @@ while the play clock is on for that child, and a tap on it shows the time left u
 button and the clock show only when a child has been picked on the home page; the Sound button always shows. A tap on
 the Sound button opens three round buttons under it: Mute, Sound Effects and Music. Sound Effects and Music each open
 a volume slider. Mute silences everything, the music too; Music at 0 turns off only the music. Moving a slider while
-that sound is off turns it back on. All three are remembered on the device, for every game and the home page. Sky Hop
-has no music, so the Music slider has nothing to play here.
+that sound is off turns it back on. All three are remembered on the device, for every game and the home page.
 
 **Slow and Fast** are set by a grown-up, for each child, in the grown-ups' panel on the home page (hold the key
 button there for 3 seconds). No game screen shows them. Fast is the game at full speed and the default. Slow runs the
@@ -436,41 +439,44 @@ No voice plays in this release; the game uses sound effects only.
 
 ## Sounds
 
-The sounds are recorded sound files, all CC0 (public domain), shipped with the game; each pack is credited in
-[THIRD-PARTY.md](../../THIRD-PARTY.md#sounds). The magpie, kookaburra, swan and sunbather calls and the play clock's
-chime are made by the browser as they play (Web Audio). There is no music.
+Most sounds are recorded sound files, CC0 (public domain). The springs, the ball, the landing, the stomp, the kookaburra
+and two of the music tracks are AI-made, with Stable Audio 3. All ship with the game and are credited in
+[THIRD-PARTY.md](../../THIRD-PARTY.md#sounds). The play clock's chime is made by the browser as it plays (Web Audio).
+
+Each island has its own music: a guitar tune in the Outback, a lullaby with bells on Sky Island, and a bossa nova guitar in
+Perth. It plays in the levels, fades out at the flag, and is off on the map. After the tune ends there is a quiet gap of
+30 to 90 seconds before it plays again.
 
 | Sound | When | Sounds like |
 |---|---|---|
 | Jump | The cat jumps; Batman's second jump has its own sound | A soft paw push-off on grass; a cloth flap for the second jump |
 | Collect | A gumnut is picked up | A light clink of chips or a coin |
-| Stomp | A critter or a boss is stomped, or hit by the boomerang | A soft thud |
+| Stomp | A critter or a boss is stomped, or hit by the boomerang | A short, soft squash |
 | Hurt | A heart is lost | A gentle low "uh-oh" |
-| Spring, trampoline, umbrella | A bounce | A spring boing; deeper for the trampoline and the umbrella |
+| Spring, trampoline, umbrella | A bounce | A low, soft thump; deeper for the trampoline and the umbrella |
 | Checkpoint | A checkpoint flag, a gold coin found the first time, a boss beaten, a dot opening on the map | One gentle bell |
 | One up | An extra life | A short run of plucked notes |
 | Respawn | The cat comes back at a checkpoint | A soft shimmer |
-| Land | The cat lands from a height | A quiet thud, a little deeper for a big drop |
+| Land | The cat lands from a height | A very quiet pat; a soft thud for a big drop |
 | Not yet | A locked dot on the map is tapped or walked toward | A soft tap |
-| Suit sounds | Putting on or losing the kangaroo suit, the dolphin suit or the helmet, and jumping in them | Plucked notes going on (a splash for the dolphin, a wooden tock for the helmet), a pop coming off, a deep boing or a splash for each jump |
+| Suit sounds | Putting on or losing the kangaroo suit, the dolphin suit or the helmet, and jumping in them | Plucked notes going on (a splash for the dolphin, a wooden tock for the helmet), a pop coming off, a deep thump or a splash for each jump |
 | Opal sounds | An opal picked up, running out, and throwing the cat out of a pit | Notes rising, notes falling, a whoosh and three notes |
 | Boomerang | Thrown and caught | A whoosh, a soft clack |
-| Magpie and seagull | A warning call and a swoop; a bonk when a helmet stops it | A made-up warble for the magpie, a recorded gull call, a whoosh, a hollow wooden knock |
-| Kookaburra | A laugh as it drops a gumnut | A made-up chuckle |
-| Swan | A honk and a gust of wind | A made-up honk, a breath of wind |
+| Magpie and seagull | A call, then a swoop; a bonk when a helmet stops it | A recorded magpie or gull call, a whoosh, a hollow wooden knock |
+| Kookaburra | A laugh as it drops a gumnut | A short, warm chuckle |
+| Swan | A gust of wind from its wings; a honk before it glides | A breath of wind, a recorded black swan honk |
 | Splash | Into the water | A small splash |
 | Glow-worms | A colony lights up | A tiny glass twinkle |
 | Selfie | A quokka's camera flash | A camera click and three notes |
 | Rope, zoom, ladder, drain | Grabbing and letting go of a rope, a zoom pad, each ladder rung, into and out of a drain | A rope creak, whooshes, a light wooden step, a gurgle and a plop |
-| Terraces | A sunbather's grumble, a basket popping, chips thrown, a beach ball bump | A made-up grumpy hum, a pop and notes, a paper rustle, a boing |
+| Terraces | A basket popping, chips thrown, a beach ball bump | A pop and notes, a paper rustle, a soft hollow bop |
 | Pirate Ship | A whee down the slide, a soft harp run as the mermaid waves | A long whoosh, plucked notes and a twinkle |
 | Click | A step on the map and every button | A small click |
 | Jingle | Reaching the flag | A run of plucked notes ending on a bell |
 
-Each sound has two to six recorded takes, and a different one plays each time, a little higher or lower and louder or
-softer. A sound asked for again too soon is skipped, so a run of gumnuts or ladder rungs never piles up. Critters,
-birds and things the cat bumps are heard from their side of the screen. The magpie, kookaburra, swan and sunbather
-calls are still made by the browser, because no free recording of them was found yet. Mute silences everything.
+Most sounds have two to six takes, and a different one plays each time. Every sound comes out a little higher or lower and
+louder or softer each time. A sound asked for again too soon is skipped, so a run of gumnuts or ladder rungs never piles up. Critters,
+birds and things the cat bumps are heard from their side of the screen. Mute silences everything.
 
 ## Save data
 

@@ -2,7 +2,7 @@
 // behind home-poster.js's Start, title and the child's strip. Built as R2f-1 (a grey box) to R2f-8:
 // the sky, grass, page, tear and scraps with their sounds (home-intro-paper.js); the cats, live in 3D
 // (home-intro-cats.js); the four torn panels and the horse (home-intro-panels.js). Times and places: home-intro.js.
-//   index.html          the intro if it has not played today on this device, else the settled frame
+//   home-old.html       the intro if it has not played today on this device, else the settled frame
 //   ?intro              play it again        ?t=1.86   freeze at 1.86 s, with the beat named (frame checks)
 import * as I from './home-intro.js';
 import * as Paper from './home-intro-paper.js';

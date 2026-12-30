@@ -531,6 +531,8 @@ export const SEG = {
 // diff: 1-5, scales critter speed, bee drift and platform speed (TUNING.diff*); rises across each island.
 // boss: 'emu' | 'goanna' | 'swan' for a boss level.
 // gold: 3 x [segment index, level row (0-13), column in that segment] for the hidden gold coins.
+// goldSlots: the save slot of each coin, left to right, for a level whose segments moved after children had played it,
+// so a coin found before the move is still the one marked as found.
 // oneUp: one [segment index, level row, column] for a 1-up (some levels only).
 // toys: [text, [segment index, level row, column]] for one level only, the text running right from the spot: a toy
 // met earlier coming back, or a cloud for a hidden gold route (QA fixes 2026-11-24). Placed before the gold.
@@ -569,20 +571,21 @@ export const LEVELS = [
   // ---- Outback
   // gold: on the kangaroo's cloud (QA fix 2, 2026-11-24: it was behind the start on the walking row), high over the
   // hill, up off the spring's cloud
-  // the kangaroo coin appears here alone first (wave 3 step 9)
+  // the kangaroo coin appears here alone first (wave 3 step 9), after the checkpoint
   build('Red Dirt Run', 'outback', [
-    'start', 'rooHop', 'flatBlob', 'gap3', 'hills', 'checkpoint',
-    'floatPlat', 'spring', 'gap3', 'flat', 'goal',
-  ], { diff: 1, gold: [[1, 5, 14], [4, 5, 10], [7, 3, 14]] }),
+    'start', 'flat', 'flatBlob', 'gap3', 'hills', 'checkpoint',
+    'rooHop', 'floatPlat', 'spring', 'gap3', 'goal',
+  ], { diff: 1, gold: [[6, 5, 14], [4, 5, 10], [8, 3, 14]], goldSlots: [1, 0, 2] }),
   // gold: on top of the trampoline cliff (QA fix 2: it was on the walking row under a bee), low between the stepping
   // clouds, high over the top cloud
   // Step 11 rule (tests/skyhop-sequence.test.mjs): a piece's first appearance has a checkpoint section to itself;
   // later levels mix pieces already met. Swaps keep segment widths, so bee phases (absolute x) do not move.
-  // the roo trampoline (wave 3 step 7) appears here alone first; after the checkpoint, the kookaburra (step 10)
+  // the kookaburra (step 10) appears here alone first; after the checkpoint, the roo trampoline (wave 3 step 7), ahead
+  // of the pinecones: their piece's block stops them rolling back onto the mat (tests/skyhop-tramp.test.mjs)
   build('Gum Tree Gully', 'outback', [
-    'start', 'rooCliff', 'gap3', 'bees', 'hills', 'checkpoint',
-    'kooka', 'pine', 'stones', 'floatPlat', 'blobsHill', 'flatBlob', 'goal',
-  ], { diff: 2, gold: [[1, 4, 17], [8, 10, 12], [9, 3, 11]], oneUp: [4, 5, 13] }),
+    'start', 'kooka', 'gap3', 'bees', 'hills', 'checkpoint',
+    'stones', 'rooCliff', 'pine', 'floatPlat', 'blobsHill', 'flatBlob', 'goal',
+  ], { diff: 2, gold: [[7, 4, 17], [6, 10, 12], [9, 3, 11]], goldSlots: [1, 0, 2], oneUp: [4, 5, 13] }),
   // the swinging log (wave 3 step 5) appears here alone first; after the checkpoint, the billabong (step 10), then
   // the trampoline again (met in Gum Tree Gully)
   build('Spinifex Hills', 'outback', [

@@ -146,13 +146,21 @@ export function createEngine({
       src = ctx.createBufferSource();
       src.buffer = bufferOf(cue.urls[d.take]);
       src.playbackRate.value = d.rate * (opts.rate || 1);
-      src.connect(gain);
+      // soft edges (2026-12-11, "more low-fi, more soft edges"): `lp` muffles the take through a gentle low-pass (Hz),
+      // `attack` fades it in over that many seconds so its first transient never clicks or snaps
+      if (cue.lp > 0) {
+        const f = ctx.createBiquadFilter();
+        f.type = 'lowpass'; f.frequency.value = cue.lp; f.Q.value = 0.5;
+        src.connect(f); f.connect(gain);
+      } else src.connect(gain);
+      const level = gain.gain.value;
+      if (cue.attack > 0) { gain.gain.setValueAtTime(0, t); gain.gain.linearRampToValueAtTime(level, t + cue.attack); }
       src.onended = done;
       const cut = cue.cuts && cue.cuts[d.take];
       if (cut && cut.dur > 0) {
         // the recording goes on past the slice: fade its last 10 ms (in time heard) so the cut never clicks
         const end = t + cut.dur / src.playbackRate.value, g = gain.gain;
-        g.setValueAtTime(g.value, Math.max(t, end - SLICE_FADE_S)); g.linearRampToValueAtTime(0, end);
+        g.setValueAtTime(level, Math.max(t + (cue.attack || 0), end - SLICE_FADE_S)); g.linearRampToValueAtTime(0, end);
         src.start(t, cut.offset, cut.dur);
       } else if (cut) src.start(t, cut.offset); else src.start(t);
       stopFn = (when) => { try { src.stop(when); } catch (_) { /* ignore */ } };

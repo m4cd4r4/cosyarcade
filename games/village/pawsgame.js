@@ -2,13 +2,14 @@
 // sweepPrint); this module is the show on both indoor floors, so game.js calls it whichever floor is loaded.
 //   Prints: muddy paws walked indoors leave a pair of prints every TUNING.HOUSE.PRINT_GAP (saved at once, per floor).
 //   Broom: Action at the broom by the kitchen door takes it in the paw (not saved: a reload or going outside puts it
-//   back). With the broom held the prints are the targets; each press is one stroke (SWEEP_PASSES strokes a print, it
+//   back). With the broom held a print in reach is the target; each press is one stroke (SWEEP_PASSES strokes a print, it
 //   fades with each), a dust puff on the last. The last print in the house is the day's heart. Action at the broom's
-//   spot puts it back. Washing paws is the basin's (upstairsgame.js).
+//   spot puts it back, and so does using anything else (a bed, a toy, the stove). Washing paws is the basin's (upstairsgame.js).
 import * as THREE from '../../vendor/three.module.js';
 import { cartoon } from '../../shared/toon.js';
 import { HOUSE_VIS } from './houseprops.js';
 import { addPrint, sweepPrint } from './housesim.js';
+import { PRINT_FLOORS } from './sim.js';
 
 export const PAWS_VIS = {
   print: { colour: 0x5a3a1e, opacity: 0.85, pad: 0.21, toe: 0.085, toeOut: 0.26, side: 0.24, ahead: 0.3, lift: 0.02, fadeTo: 0.25 },
@@ -20,7 +21,7 @@ export const PAWS_VIS = {
   burst: { ms: 700, r: 0.9, rise: 1.0 },
 };
 const V = PAWS_VIS, Y = HOUSE_VIS.floorY;
-// While the broom is in the paw, only these things are targets (no toy, cooking or bath with a broom in hand).
+// These the cat does with the broom in its paw. Anything else puts the broom back on its hook first (putBy), and waits while a print is in reach.
 const BROOM_ACTS = ['print', 'broom', 'stairs', 'down', 'exit', 'gate'];
 
 // A pair of paw prints, centred on its spot and facing +z (rotated to the cat's heading where it was made).
@@ -68,7 +69,7 @@ export function buildBroomStand() {
 
 export function makePaws(ctx) {
   const S = () => ctx.state, T = () => ctx.isl.T, { sfx, voice } = ctx;
-  const indoor = () => !!(ctx.isl && ctx.isl.data.indoor);
+  const indoor = () => !!(ctx.isl && PRINT_FLOORS.includes(ctx.isl.id));   // the house's two floors; the café has no broom, so no prints
   let on = false, held = false, walked = 0, last = null, left = false, burst = null, burstT = -1, strokeT = -1;
   const marks = new Map();                     // a print in the save -> { mesh, thing, passes }
   const puffs = [];                            // { g, t }
@@ -145,9 +146,15 @@ export function makePaws(ctx) {
     }
     return true;
   }
+  const printNear = () => [...marks.keys()].some((p) => Math.hypot(p.x - ctx.walker.x, p.z - ctx.walker.z) <= T().REACH);
+  // The cat is about to use something else: the broom goes back on its hook by itself.
+  function putBy(t) {
+    if (!on || !held || BROOM_ACTS.includes(t.act)) return;
+    held = false; ctx.setPaw(null); showHeld();
+  }
   function active(t) {
     if (!on) return true;
-    if (held) return BROOM_ACTS.includes(t.act);
+    if (held) return BROOM_ACTS.includes(t.act) || ctx.meant(t) || !printNear();
     return t.act !== 'print';
   }
   const ICONS = { broom: '🧹', print: '🧹' };
@@ -187,7 +194,7 @@ export function makePaws(ctx) {
   }
 
   return {
-    placed, act, active, icon, step,
+    placed, act, active, putBy, icon, step,
     get held() { return held; },
     get test() {
       return { on, held, muddy: S().house.muddy, prints: [...marks.entries()].map(([p, m]) => ({ f: p.f, x: p.x, z: p.z, id: m.thing.id, passes: m.passes })), saved: S().house.prints.length };

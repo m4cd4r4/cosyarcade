@@ -3,6 +3,7 @@
 // Stompable three times, gently, but only while it is tired after a glide (games/platformer/boss.js).
 // The dazed stars and the gust streaks stay in boss.js.
 import { ell } from './draw.js';
+import { kit } from './kit3d.js';
 
 export const spec = {
   id: 'swan',
@@ -132,4 +133,41 @@ export function draw2D(c, b) {
     }
   }
   c.restore();
+}
+
+// The same swan in 3D (kit3d.js), standing, its wings folded. Kart 3D floats it on the river, sunk to SWIM so that its legs are
+// under the water.
+export const SWIM = 0.42;
+export function build3D(THREE, opts = {}) {
+  const { g, body, put, ball, group, eye } = kit(THREE, spec, 'cast-swan');
+  void opts;
+  const leg = new THREE.CapsuleGeometry(0.05, 0.3, 4, 8);
+  for (const s of [-1, 1]) { put(g, leg, 'legs', s * 0.18, 0.24, 0); put(g, ball, 'legs', s * 0.18, 0.04, 0.1, 0.24, 0.08, 0.34); }
+  put(body, ball, 'body', 0, 0.68, 0, 0.92, 0.74, 1.5);                           // a round boat of a body
+  const rump = put(body, ball, 'body', 0, 0.86, -0.68, 0.4, 0.34, 0.6); rump.rotation.x = 0.6; // tail, curled up
+  const wings = [];
+  for (const s of [-1, 1]) {
+    const w = group(body, s * 0.36, 0.84, 0.1);
+    const blade = put(w, ball, 'curl', 0, 0, -0.12, 0.26, 0.56, 1.14); blade.rotation.x = 0.16;
+    put(w, ball, 'wingTip', -s * 0.02, 0.02, -0.68, 0.2, 0.24, 0.42);             // the white flight feathers
+    wings.push(w);
+  }
+  for (const [x, z] of [[-0.14, 0.12], [0.14, 0.02], [0, -0.22]]) put(body, ball, 'curl', x, 1.06, z, 0.26, 0.16, 0.34); // curly back feathers
+  const neck = group(body, 0, 0.8, 0.52), V = (y, z) => new THREE.Vector3(0, y, z);
+  put(neck, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(-0.1, -0.08), V(0.2, 0.26), V(0.55, 0.18), V(0.86, 0), V(1.08, 0.12)]), 10, 0.12, 7, false), 'body', 0, 0, 0);
+  const head = group(neck, 0, 1.12, 0.18);
+  put(head, ball, 'body', 0, 0, 0, 0.36, 0.33, 0.44);
+  const beak = put(head, new THREE.ConeGeometry(0.11, 0.42, 9), 'beak', 0, -0.05, 0.36); beak.rotation.x = Math.PI / 2;
+  put(head, ball, 'band', 0, -0.05, 0.43, 0.15, 0.15, 0.06, 'noOutline');
+  for (const s of [-1, 1]) eye(head, s * 0.14, 0.05, 0.1, 0.055, 'eyeWhite', 'pupil', s * 0.9);
+  g.userData = {
+    critter: spec.id, body, head, neck, wings,
+    tick(t, hop = 0) {
+      body.position.y = Math.sin(t * 1.8) * 0.015;
+      neck.rotation.x = Math.sin(t * 0.7) * 0.08;
+      head.rotation.y = Math.sin(t * 0.5) * 0.4;
+      wings[0].rotation.z = -hop * 0.7 - 0.03; wings[1].rotation.z = hop * 0.7 + 0.03;
+    },
+  };
+  return g;
 }

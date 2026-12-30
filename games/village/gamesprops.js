@@ -91,7 +91,7 @@ export function buildPairsTable() {
     x.strokeStyle = '#1b2a49'; x.lineWidth = 8; x.strokeRect(4, 4, 88, 120);
     x.font = '64px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
     x.fillText(C.pic, 48, 68);
-    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.userData.once = true;
     const face = new THREE.Mesh(new THREE.PlaneGeometry(C.w, C.h), new THREE.MeshBasicMaterial({ map: tex }));
     face.position.z = 0.03; face.userData.noToon = true; face.userData.noOutline = true;
     card.add(face);

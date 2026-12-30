@@ -29,6 +29,7 @@ export const HOUSE_PLAY = {
   toy: { r: 0.5, ring: 0.9, top: 0.9, paw: 1.3 },   // a toy on the floor as a thing: reach radius, ring, the arrow's height; its size in the paw
   dropMs: 380, wiggleMs: 420,         // a toy into its tub; a tub shaking (the wrong colour, or a toy going in)
   chopMs: 170, chopShrink: 0.8, toPotMs: 420, stirSpeed: 9,
+  eatCam: { y: 1.4, d: 10.5 },                        // eating: the camera comes in on the table
   cookCam: { x: 6.2, y: 2.6, z: -4.4, d: 11 },       // the camera comes in on the stove and the counter while cooking (the part wall out of frame)
   washCam: { x: 9.5, y: 2.8, z: -4.0, d: 9.5 },      // and on the sink while washing up
   cookStand: { x: 1.9, z: -3.0 }, washStand: { x: 6.7, z: -3.0 }, standGlide: 5,   // the cat steps aside so the pot and the dish stay in view
@@ -95,7 +96,7 @@ export function makeHouse(ctx) {
   }
   function syncLights() {
     const dark = S().house.dark, L = ctx.lights;
-    L.hemi.intensity = dark ? P.night.hemi : L.hemiDay; L.sun.intensity = dark ? P.night.sun : L.sunDay;
+    if (L.night) L.night(dark); else { L.hemi.intensity = dark ? P.night.hemi : L.hemiDay; L.sun.intensity = dark ? P.night.sun : L.sunDay; }
     setWindows(prop('shell').owned, dark); setLamp(prop('lamp').owned, !dark);
   }
   function syncCap() {
@@ -121,7 +122,7 @@ export function makeHouse(ctx) {
     for (const id of [...toys.keys()]) dropToyMesh(id);
     for (const f of flights.splice(0)) { if (f.m.parent) f.m.parent.remove(f.m); }
     on = false; syncCap(); strip.show(false); washed = 0; meal = null;
-    ctx.lights.hemi.intensity = ctx.lights.hemiDay; ctx.lights.sun.intensity = ctx.lights.sunDay;
+    if (ctx.lights.night) ctx.lights.night(false); else { ctx.lights.hemi.intensity = ctx.lights.hemiDay; ctx.lights.sun.intensity = ctx.lights.sunDay; }
   }
   // After a night's sleep (sim.js sleep unmade the bed, took the pyjamas off and put the lamp back on).
   function afterSleep() { if (!on) return; setBed(prop('catBed').owned, S().house.bed, true); syncLights(); syncCap(); }
@@ -295,7 +296,7 @@ export function makeHouse(ctx) {
     if (t.act === 'eat') {
       const r = eat(st, Tn);
       if (!r.ok) { sfx.no(); return true; }
-      ctx.faceThing(t); eatT = 0; sfx.munch(); ctx.persist(); syncSink();
+      ctx.faceThing(t); ctx.stepAside(prop('table').p); eatT = 0; sfx.munch(); ctx.persist(); syncSink();
       return true;
     }
     if (t.act === 'wash') { if (st.house.dishes) startWash(t); else sfx.no(); return true; }
@@ -366,7 +367,14 @@ export function makeHouse(ctx) {
     strip.set(steps, Object.fromEntries(steps.map((k) => [k, choreDone(S(), k)])));
   }
   // A close-up for the stove and the sink: { x, y, z, d } the camera looks at from d away (game.js keeps the slope).
-  function focus() { return cooking ? P.cookCam : washing ? P.washCam : null; }
+  function focus() { return cooking ? P.cookCam : washing ? P.washCam : eatT >= 0 ? { ...P.eatCam, x: prop('table').p.x, z: prop('table').p.z } : null; }
+  // What the big button shows while a job is up: its tool, and for a job done by holding, how much is done (0 to 1).
+  function tool() {
+    const I = HOUSE_UI.icons, H = T().HOUSE;
+    if (cooking) return cooking.sim.stage === 'chop' ? { icon: I.cook } : { icon: I.cook, k: Math.min(1, cooking.sim.stir / H.STIR_S) };
+    if (washing) return { icon: I.wash, k: washing.b ? washing.b.clean.reduce((a, c) => a + Math.min(1, c), 0) / washing.b.clean.length : 0 };
+    return null;
+  }
   // A finger on the screen while busy: the story turns, the knife chops, the sponge goes to the spot under it.
   function pointer(e, down) {
     if (!down) { if (ptr === e.pointerId) ptr = null; return; }
@@ -390,7 +398,7 @@ export function makeHouse(ctx) {
   }, { capture: true });
 
   return {
-    codeKinds, placed, unload, afterSleep, act, active, icon, step, focus, pointer,
+    codeKinds, placed, unload, afterSleep, act, active, icon, tool, step, focus, pointer,
     picker: recipes,
     get busy() { return !!(cooking || washing || story.isOpen); },
     get heldToy() { return heldToy; },

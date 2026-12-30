@@ -6,6 +6,8 @@
 // - drawCat2D(ctx, id, s): canvas drawing, feet at (0, 0), facing right, about 40 px tall at scale 1.
 // - buildCat3D(THREE, id): a three.js Group, sitting cat, about 1.6 units tall, facing +z.
 
+import { modelCat, animateCat } from './cat-model.js';
+
 export const CATS = {
   batman: {
     id: 'batman',
@@ -308,106 +310,15 @@ export function animateCat3D(g, t) {
 }
 
 // ------------------------------------------------------------ 3D, round walking cat
-// The console-cartoon cat (2026-11-13): chunky round body on four stubby legs, a big head with big
-// shiny eyes, tail up. Facing +z, about 1.9 units tall before the cat's size. Every 3D game uses it
+// The console-cartoon cat (2026-11-13), sculpted since 2026-12-26 (cat-model.js): chunky body on four stubby legs, a big
+// head with big shiny eyes, tail up. Facing +z, about 1.9 units tall before the cat's size. Every 3D game uses it
 // since the look rollout (2026-11-14); buildCat3D is kept for its tests and any older caller.
-export function buildCatRound(THREE, id) {
-  const cat = CATS[normalise(id) || 'batman'];
-  const C = cat.coat;
-  const isRoxy = cat.id === 'roxy';
-  const mats = {};
-  const mat = (hex) => mats[hex] || (mats[hex] = new THREE.MeshLambertMaterial({ color: new THREE.Color(hex) }));
-  const ball = new THREE.SphereGeometry(0.5, 20, 14);
-  const g = new THREE.Group();
-  g.name = 'cat-round-' + cat.id;
-  const body = new THREE.Group(); g.add(body);   // squash and stretch scale this
-  const put = (parent, geo, hex, x, y, z, sx = 1, sy = 1, sz = 1, tag) => {
-    const m = new THREE.Mesh(geo, mat(hex));
-    m.position.set(x, y, z); m.scale.set(sx, sy, sz); m.castShadow = true;
-    if (tag) m.userData[tag] = true;
-    parent.add(m); return m;
-  };
-
-  // legs: a pivot at each hip so they can swing; white socks for both cats
-  const legGeo = new THREE.CapsuleGeometry(0.13, 0.2, 4, 10);
-  const legs = [];
-  for (const [x, z] of [[-0.24, 0.3], [0.24, 0.3], [-0.24, -0.32], [0.24, -0.32]]) {
-    const hip = new THREE.Group(); hip.position.set(x, 0.5, z); body.add(hip);
-    put(hip, legGeo, isRoxy ? C.white : C.main, 0, -0.2, 0);   // Roxy's legs are white all the way up
-    put(hip, ball, C.white, 0, -0.4, 0.04, 0.3, 0.2, 0.36);   // paw
-    legs.push(hip);
-  }
-  // body and belly
-  put(body, ball, C.main, 0, 0.72, 0, 1.0, 0.82, 1.2);
-  put(body, ball, C.white, 0, 0.62, 0.22, 0.72, 0.6, 0.72, 'noOutline');
-  if (isRoxy) {
-    put(body, ball, C.white, 0, 0.56, 0.06, 0.99, 0.62, 1.12, 'noOutline');            // white belly and lower sides
-    // three dark tabby stripes over the back, each an arc of a ring hugging the body
-    for (const z of [0.12, -0.12, -0.36]) {
-      const f = Math.sqrt(1 - (z / 0.6) ** 2);
-      const arc = put(body, new THREE.TorusGeometry(0.5, 0.032, 6, 18, Math.PI * 0.62), C.stripe, 0, 0.72, z, f, 0.82 * f, 1, 'noOutline');
-      arc.rotation.z = Math.PI * 0.19;
-    }
-  }
-  // tail: a curve up and back, swishing from its base
-  const tail = new THREE.Group(); tail.position.set(0, 0.8, -0.58); body.add(tail);
-  const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0.25, -0.25), new THREE.Vector3(0, 0.62, -0.32), new THREE.Vector3(0, 0.82, -0.12)]);
-  put(tail, new THREE.TubeGeometry(curve, 16, isRoxy ? 0.12 : 0.09, 8, false), C.main, 0, 0, 0);
-  put(tail, ball, isRoxy ? C.stripe : C.main, 0, 0.82, -0.12, isRoxy ? 0.24 : 0.18, isRoxy ? 0.24 : 0.18, isRoxy ? 0.24 : 0.18); // Roxy: black tip
-  if (isRoxy) {
-    // dark rings round the tail, each turned to face along it
-    const ring = new THREE.TorusGeometry(0.122, 0.03, 6, 14), zAxis = new THREE.Vector3(0, 0, 1);
-    for (const u of [0.28, 0.5, 0.72]) {
-      const r = put(tail, ring, C.stripe, 0, 0, 0, 1, 1, 1, 'noOutline');
-      r.position.copy(curve.getPointAt(u));
-      r.quaternion.setFromUnitVectors(zAxis, curve.getTangentAt(u).normalize());
-    }
-  }
-
-  // head: big and round, set forward
-  const head = new THREE.Group(); head.position.set(0, 1.42, 0.42); body.add(head);
-  put(head, ball, C.main, 0, 0, 0, 1.3, 1.12, 1.12);
-  put(head, ball, C.white, 0, -0.2, 0.4, 0.62, 0.4, 0.34, 'noOutline');            // muzzle
-  put(head, ball, C.white, 0, 0.14, 0.5, 0.16, 0.5, 0.12, 'noOutline');           // white blaze
-  if (isRoxy) {
-    put(head, ball, C.white, 0, -0.3, 0.2, 0.98, 0.5, 0.74, 'noOutline');          // white chin and lower cheeks
-    put(head, ball, C.white, 0, -0.02, 0.5, 0.3, 0.3, 0.14, 'noOutline');          // the blaze widens to the nose
-    // the forehead's tabby M: two dark marks each side of the blaze
-    for (const s of [-1, 1]) {
-      const m = put(head, ball, C.stripe, s * 0.15, 0.4, 0.4, 0.05, 0.2, 0.05, 'noOutline');
-      m.rotation.z = s * 0.25; m.rotation.x = -0.6;
-    }
-  }
-  const ear = new THREE.ConeGeometry(0.22, 0.4, 4);
-  for (const s of [-1, 1]) {
-    const e = put(head, ear, C.main, s * 0.36, 0.52, -0.02);
-    e.rotation.z = -s * 0.3;
-    const inner = put(head, ear, C.nose, s * 0.35, 0.5, 0.05, 0.55, 0.6, 0.4, 'noOutline');
-    inner.rotation.z = -s * 0.3;
-    // big shiny eyes: coloured iris, dark pupil, two white sparkles
-    put(head, ball, C.eye, s * 0.24, 0.06, 0.5, 0.26, 0.32, 0.12, 'noOutline');
-    put(head, ball, '#111111', s * 0.24, 0.05, 0.55, 0.16, 0.24, 0.06, 'noOutline');
-    put(head, ball, '#ffffff', s * 0.24 + 0.05, 0.13, 0.585, 0.07, 0.07, 0.03, 'noOutline');
-    put(head, ball, '#ffffff', s * 0.24 - 0.04, 0.0, 0.585, 0.035, 0.035, 0.02, 'noOutline');
-  }
-  put(head, ball, C.nose, 0, -0.1, 0.58, 0.12, 0.08, 0.06, 'noOutline');
-
-  g.scale.setScalar(cat.size);
-  g.userData = { cat: cat.id, body, head, tail, legs };
-  return g;
-}
+export const buildCatRound = (THREE, id) => modelCat(THREE, CATS[normalise(id) || 'batman']);
 
 // Walk cycle and idle for buildCatRound. phase: stride angle (radians); moving: 0..1; t: seconds.
 export function animateCatRound(g, t, phase = 0, moving = 0) {
   const u = g && g.userData;
   if (u && !u.legs && typeof u.tick === 'function') { u.tick(t); return; } // cast critters (build3D) idle through their own tick
   if (!u || !u.legs) return;
-  const swing = Math.sin(phase) * 0.7 * moving;
-  // diagonal pairs move together, as a real cat walks
-  u.legs[0].rotation.x = swing; u.legs[3].rotation.x = swing;
-  u.legs[1].rotation.x = -swing; u.legs[2].rotation.x = -swing;
-  u.head.rotation.z = Math.sin(t * 1.6) * 0.06 * (1 - moving);
-  u.head.rotation.x = Math.sin(phase * 2) * 0.05 * moving;
-  u.tail.rotation.z = Math.sin(t * (moving ? 7 : 2.5)) * (moving ? 0.25 : 0.15);
-  u.tail.rotation.x = -0.15 * moving;
+  animateCat(g, t, phase, moving);
 }

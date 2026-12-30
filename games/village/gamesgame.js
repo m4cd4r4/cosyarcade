@@ -4,7 +4,7 @@
 //   Action at a station (the pairs table, the sorting stand, the pebble path) opens its board; leaving it (the cross, Esc, the pad's B) costs nothing. A finished round
 //   is the World's level end with a star; the first round of the day a heart (flying from the table), the first round
 //   ever its sticker; the table sparkles. The save changes when the round ends; everything else is the show.
-import { roundDone, pairsSize, pairsPreview, Pairs, SortGame, patternLen, patternColours, Pattern } from './gamessim.js';
+import { roundDone, sizeOf, pairsPreview, Pairs, SortGame, patternColours, Pattern } from './gamessim.js';
 import { makePairsUI } from './pairsui.js';
 import { makeSortUI } from './sortui.js';
 import { makePatternUI } from './patternui.js';
@@ -19,6 +19,7 @@ const P = GAMES_PLAY;
 export function makeGames(ctx) {
   const S = () => ctx.state, T = () => ctx.isl.T, { sfx, voice } = ctx;
   let station = null, burstT = -1;
+  const size = (game) => sizeOf(S(), game, ctx.level(), T());                // how far this game has grown with this child
   const burst = ctx.sparkleGroup(8); burst.visible = false; ctx.scene.add(burst);
   const here = () => ctx.isl?.id === 'games';
 
@@ -45,7 +46,7 @@ export function makeGames(ctx) {
   const boards = [pairs, sorting, pattern];
   // fishing (slice 4): in 3D on the pier, not a board; game.js asks it for the cat's place, the camera and the hand
   const fishing = makeFishing({
-    scene: ctx.scene, sfx, voice, rng: ctx.rng, groundY: ctx.groundY, toScreen: ctx.toScreen, halt: ctx.halt, level: ctx.level, T: () => T(),
+    scene: ctx.scene, sfx, voice, rng: ctx.rng, groundY: ctx.groundY, toScreen: ctx.toScreen, halt: ctx.halt, size: () => size('fish'), T: () => T(),
     get cat() { return ctx.cat; }, get walker() { return ctx.walker; },
     landed: (k) => ctx.landed && ctx.landed(k),   // a fish landed: into the picture book (phase 8)
   }, (game, at) => finish(game, at));
@@ -58,29 +59,29 @@ export function makeGames(ctx) {
     ctx.halt(); ctx.faceThing(t);
     station = t;
     const lv = ctx.level();
-    pairs.open(new Pairs(pairsSize(lv, T()), ctx.rng, T()), pairsPreview(lv, T()), T().GAMES.PAIRS.MISS_MS);
+    pairs.open(new Pairs(size('pairs'), ctx.rng, T()), pairsPreview(lv, T()), T().GAMES.PAIRS.MISS_MS);
     sfx.pop();
     voice.say('v.games.pairs');
   }
   function openSort(t) {
     ctx.halt(); ctx.faceThing(t);
     station = t;
-    sorting.open(new SortGame(ctx.level(), ctx.rng, T()));
+    sorting.open(new SortGame(size('sort'), ctx.rng, T()));
     sfx.pop();
     voice.say('v.games.sort');
   }
   function openPattern(t) {
     ctx.halt(); ctx.faceThing(t);
     station = t;
-    const lv = ctx.level();
-    pattern.open(new Pattern(patternLen(lv, T()), patternColours(lv, T()), ctx.rng));
+    const z = size('pattern');
+    pattern.open(new Pattern(z.len, patternColours(z, T()), ctx.rng));
     sfx.pop();
     voice.say('v.games.pattern');
   }
   // A round finished: the save first, then the show (hearts flying from the station, or from `at` (fishing: over the cat
   // on the pier), its sparkle, the fanfare, the star).
   function finish(game, at = null) {
-    const r = roundDone(S(), game, T());
+    const r = roundDone(S(), game, T(), ctx.level());
     ctx.persist();
     const p = at || (station && station.q ? { x: station.q.p.x, y: ctx.groundY(station.q.p.x, station.q.p.z) + P.burstY, z: station.q.p.z } : null);
     if (p) {

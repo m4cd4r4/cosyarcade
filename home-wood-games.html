@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; form-action 'none'">
+<title>Cosy Arcade</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="home-wood-games.css">
+<script type="module" src="home-wood-games.js"></script>
+</head>
+<body>
+
+<!-- The wooden Games page (docs/home/PROJECT-PLAN.md, G1): the 3D picture (home-wood-games.js) with a real link laid over
+     each drawn card. The links show as plain cards until the picture is up, or if it cannot be drawn. -->
+<canvas id="world" aria-hidden="true"></canvas>
+
+<section id="menu" class="screen">
+  <a id="home" class="home" href="index.html" aria-label="Home"><svg viewBox="0 0 24 24" width="60%" height="60%" aria-hidden="true"><path d="M3 12 12 4l9 8v8a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="#ffd23f" stroke="#5a2d0c" stroke-width="2" stroke-linejoin="round"/></svg></a>
+  <nav class="tiles">
+    <a class="tile" data-game="skyhop" href="games/platformer/index.html" data-pad-primary><span class="name">Sky Hop</span></a>
+    <a class="tile" data-game="kart" href="games/kart/index.html"><span class="name">Block Kart</span></a>
+    <a class="tile" data-game="isle" href="games/village/index.html"><span class="name">Pebble Isle</span></a>
+    <a class="tile" data-game="chess" href="games/chess/index.html"><span class="name">Chess</span></a>
+  </nav>
+  <!-- for a mouse or a finger; keys, pad and screen readers have the links -->
+  <div class="turn" aria-hidden="true"><svg viewBox="0 0 24 24" width="62%" height="62%"><path d="M15.5 4 7 12l8.5 8" fill="none" stroke="#2c3f68" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="turn" aria-hidden="true"><svg viewBox="0 0 24 24" width="62%" height="62%"><path d="M8.5 4 17 12l-8.5 8" fill="none" stroke="#2c3f68" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+</section>
+
+</body>
+</html>

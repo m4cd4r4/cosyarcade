@@ -14,16 +14,24 @@ export const spec = {
   stompable: false, friendly: true, avoidOnly: false,
 };
 
-// q = { x, y, hop, face, smile }: feet at (x, y - hop), facing q.face; smile > 0 grins and blushes.
+// q = { x, y, hop, face, smile, wave, holds }: feet at (x, y - hop), facing q.face; smile > 0 grins and blushes.
+// holds: a forepaw held out in front, for the game to draw what is in it; wave > 0 (s): the other paw up, waving.
 export function draw2D(ctx, q) {
   const P = spec.palette;
-  const x = q.x, y = q.y - q.hop, f = q.face, s = q.smile > 0;
+  const x = q.x, y = q.y - q.hop, f = q.face, s = q.smile > 0 || q.wave > 0;
   ctx.save(); ctx.translate(x, y); ctx.scale(f, 1);
   ctx.lineWidth = 2; ctx.strokeStyle = P.ink;
   ctx.fillStyle = P.tail; ctx.beginPath(); ctx.ellipse(-12, -6, 7, 3, -0.4, 0, 7); ctx.fill(); ctx.stroke();          // tail
   ctx.fillStyle = P.body; ctx.beginPath(); ctx.ellipse(0, -11, 12, 11, 0, 0, 7); ctx.fill(); ctx.stroke();            // body
   ctx.fillStyle = P.tummy; ctx.beginPath(); ctx.ellipse(3, -9, 6, 7, 0, 0, 7); ctx.fill();                             // tummy
   ctx.fillStyle = P.ink; ctx.fillRect(-6, -2, 5, 3); ctx.fillRect(3, -2, 5, 3);                                      // feet
+  const arm = (x0, y0, x1, y1) => {
+    ctx.lineCap = 'round';
+    for (const [w, col] of [[6, P.ink], [3.2, P.body]]) { ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.lineWidth = w; ctx.strokeStyle = col; ctx.stroke(); }
+    ctx.lineWidth = 2; ctx.strokeStyle = P.ink; ctx.lineCap = 'butt';
+  };
+  if (q.holds) arm(5, -13, 12, -12);
+  if (q.wave > 0) { const a = Math.sin(q.wave * 12) * 0.45; arm(-7, -16, -14 - Math.sin(a) * 9, -26 - Math.cos(a) * 3); }
   circ(ctx, 6, -24, 9, P.body, P.ink);                                                                                  // head
   circ(ctx, 1, -32, 3.5, P.body, P.ink); circ(ctx, 10, -32, 3.5, P.body, P.ink);                                     // ears
   circ(ctx, 14, -23, 2.2, P.nose);                                                                                          // nose

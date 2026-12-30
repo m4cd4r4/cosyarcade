@@ -21,15 +21,16 @@ import { newRing, stepRing, newShark, stepShark, sharkTouches, newLeaper, stepLe
 import { newGlow, stepGlow, glowRadius } from './glow.js';
 import { newBoab, stepBoab, runsOf, towerTop } from './park.js';
 import { newMagpie, stepMagpie, magpieHits, bonkMagpie, newHelmet, takeHelmet, blocksSwoop, helmetOff } from './magpie.js';
-import { MAP, NODES, COMING, ISLANDS, ISLAND_SIGNS, isOpen, openCount, stepNode, nodeAt, startNode, loseLife, gainLife, addNut, fitMap, signSpot, badgeAt, BADGE_R } from './map.js';
+import { MAP, NODES, COMING, ISLANDS, ISLAND_SIGNS, isOpen, openCount, stepNode, nodeAt, startNode, loseLife, gainLife, addNut, fitMap, lookX, signSpot, badgeAt, BADGE_R } from './map.js';
 import { drawLevelArt } from './map-art.js';
-import { sfx, unlock, setMuted, setView } from './audio.js';
+import { sfx, unlock, setMuted, setView, islandMusic } from './audio.js';
 import { adopt as adoptMute } from '../../shared/mute.js';
 import { starsFor, bestStars, awardTrophy, TROPHY_NAMES, insertPirateShip } from './reward.js';
 import { normSpeed, simDt } from './speed.js';
 import { newZoom, zoomCat, stepZoom, zoomTarget, tickZoom, zoomOff } from './zoom.js';
-import { laddersOf, ladderAt, climbStep, drainsOf, drainAt, enterDrain, stepDrain, newBather, stepBather, bumpBather, newBasket, landBasket, stepSandwich, takeSandwich, newGull, stepGull, gullHits, throwChips, stepChips, newBallSpawner, stepSpawner, stepBall, hitBall, newUmbrella, stepUmbrella, landUmbrella } from './terraces.js';
+import { laddersOf, ladderAt, climbStep, drainsOf, drainAt, enterDrain, stepDrain, newBather, stepBather, bumpBather, newBasket, landBasket, stepSandwich, takeSandwich, newGull, stepGull, gullHits, throwChips, aimChips, stepChips, newBallSpawner, stepSpawner, stepBall, hitBall, newUmbrella, stepUmbrella, landUmbrella } from './terraces.js';
 import * as TD from './terraces-draw.js';
+import { newGift, stepGift, newTramp, stepRooFriend, gainHeart } from './gift.js';
 import { slidesOf, slideAt, enterSlide, stepSlide, shipsOf, mastsOf, framesOf, newMermaid, stepMermaid } from './pirate.js';
 import * as PD from './pirate-draw.js';
 import { isSculpt, sculptTile, sculpturesOf } from './sculpture.js';
@@ -164,6 +165,7 @@ const keys = new Set();
 const touch = { left: false, right: false, jump: false, down: false };
 let jumpHeld = false;
 let jumpPressed = false;
+let padLast = false; // the last thing pressed was on a game pad: hints show its button, not the key
 let throwPressed = false; // boomerang: X or E, pad X or Y, or the touch button (only while the cat has one)
 
 const LEFT_KEYS = ['ArrowLeft', 'KeyA'];
@@ -197,6 +199,7 @@ window.addEventListener('keydown', (e) => {
   const playing = game.mode === 'play' || game.mode === 'celebrate' || game.mode === 'map' || game.mode === 'intro';
   if (playing && [...LEFT_KEYS, ...RIGHT_KEYS, ...JUMP_KEYS, ...DOWN_KEYS].includes(e.code)) e.preventDefault();
   if (e.repeat) return;
+  padLast = false;
   if (game.mode === 'map' && (e.code === 'Enter' || e.code === 'NumpadEnter')) jumpPressed = true;
   if (THROW_KEYS.includes(e.code) && game.mode !== 'intro') throwPressed = true;
   keys.add(e.code);
@@ -265,7 +268,7 @@ function parseLevel(def, goldBase = 0) {
   const tiles = new Uint8Array(nx * ny);
   const L = {
     def, nx, ny, tiles, items: [], enemies: [], springs: [], checks: [], goal: null,
-    plats: [], golds: [], ups: [], logs: [], tramps: [], zooms: [], ropes: [], roos: [], opals: [], booms: [], mags: [], helmets: [], kookas: [], glows: [], boabs: [], towers: [], quokkas: [], sharks: [], leapers: [], dolphins: [], bathers: [], baskets: [], sandwiches: [], gulls: [], chipsItems: [], spawners: [], balls: [], umbs: [], mermaids: [], look: new Map(), start: { x: 2 * T + 5, y: 10 * T }, total: 0, boss: null, shallows: null,
+    gifts: [], plats: [], golds: [], ups: [], logs: [], tramps: [], zooms: [], ropes: [], roos: [], opals: [], booms: [], mags: [], helmets: [], kookas: [], glows: [], boabs: [], towers: [], quokkas: [], sharks: [], leapers: [], dolphins: [], bathers: [], baskets: [], sandwiches: [], gulls: [], chipsItems: [], spawners: [], balls: [], umbs: [], mermaids: [], look: new Map(), start: { x: 2 * T + 5, y: 10 * T }, total: 0, boss: null, shallows: null,
   };
   const d = Math.max(1, Math.min(5, def.diff || 1)) - 1; // difficulty ramp, TUNING.diff*
   L.critterMul = TUNING.diffCritter[d];
@@ -349,7 +352,7 @@ function parseLevel(def, goldBase = 0) {
         case 'H': L.helmets.push(newHelmet(cx + 16, cy + 16, (x * 0.7 + y) % 6)); break;
         case '@': L.start = { x: cx + 5, y: cy + T - PH }; break;
         case 'S': L.springs.push({ x: cx, y: cy, squash: 0, cool: 0 }); break;
-        case 'T': L.tramps.push({ x: cx, y: cy, w: TUNING.trampTiles * T, squash: 0, cool: 0, ph: x * 0.7 }); break;
+        case 'T': L.tramps.push(newTramp(cx, cy, x * 0.7)); break;
         case 'z': L.zooms.push(newZoom(cx, cy, 1)); break; // zoom pad, pushing right (zoom.js)
         case 'C': L.checks.push({ x: cx, y: cy, active: false, pop: 0 }); break;
         case 'G': L.goal = { x: cx, y: cy - 2 * T, w: T, h: 3 * T }; break;
@@ -390,7 +393,7 @@ function parseLevel(def, goldBase = 0) {
   L.sculptures = sculpturesOf(rows); // Sculpture by the Sea (sculpture.js)
   L.slides = slidesOf(rows, T); L.ships = shipsOf(rows, T); L.masts = mastsOf(rows, T); L.frames = framesOf(rows, T); // Pirate Ship (pirate.js)
   for (const u of L.umbs) u.gy = floorAt(L, u.poleX, u.y + T);
-  L.golds.sort((a, b) => a.x - b.x).forEach((g, k) => { g.bit = 1 << (goldBase + k); }); // coin k = bit k, left to right
+  L.golds.sort((a, b) => a.x - b.x).forEach((g, k) => { g.bit = 1 << (goldBase + (def.goldSlots ? def.goldSlots[k] : k)); }); // coin k = bit k, left to right, unless the level pins its slots
   L.opals.sort((a, b) => a.x - b.x); // Cloud Hop has two (QA fix 5): the first one met is opals[0], not the highest
   L.stumps = stumpsOf(rows, T); // caves (cave.js): each way down, paired with its way out
   for (const r of L.ropes) if (r.kind === 'reel') { // from its tie down to a tile above the floor; reels up to 2 tiles
@@ -432,6 +435,7 @@ function newPlayer(L) {
 // hooks call startLevel(i) without it, straight into play.
 function startLevel(i, intro = false) {
   game.levelIdx = i;
+  islandMusic(LEVELS[i].island);
   game.L = parseLevel(LEVELS[i]);
   game.p = newPlayer(game.L);
   game.buddy = newBuddy(0, 0); snapBuddy(game.buddy, game.p);
@@ -532,6 +536,10 @@ function endIntro() {
 
 function setMode(m) {
   game.mode = m;
+  if (m === 'start') game.eyed = game.hero || 'batman';
+  if (wood.it) wood.late = false; // it came too late for the last screen: from the next one it is used
+  if (m !== 'map' && m !== 'start') showWood(false);
+  if (m === 'map' || m === 'start' || m === 'celebrate') islandMusic(null); // the flag's jingle plays alone
   $('screen-start').classList.toggle('hidden', m !== 'start');
   $('screen-map').classList.toggle('hidden', m !== 'map');
   $('screen-card').classList.toggle('hidden', m !== 'card');
@@ -557,6 +565,63 @@ function showBanner(text) {
   bannerTimer = setTimeout(() => b.classList.add('hidden'), 2500);
 }
 
+// ---------------------------------------------------------------- the painted wood
+// The hero picker and the world map are drawn in the homepage's painted wood (wood.js), which loads after this page.
+// Until it is up they are plain sky; if that takes longer than WOOD_WAIT, or there is no WebGL, they are drawn in 2D.
+//   ?wood=0   always 2D
+const WOOD_WAIT = 4000; // ms
+const STILL = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const HERO_CHEER = 900; // ms the picked cat cheers before the map opens
+const wood = { it: null, on: false, late: false, off: new URLSearchParams(location.search).get('wood') === '0', from: performance.now() };
+function woodFailed(err) { console.warn('Sky Hop: the wooden screens are off,', err && err.message); wood.off = true; showWood(false); freeHeroes(); }
+const freeHeroes = () => document.querySelectorAll('.hero-btn').forEach((b) => b.removeAttribute('style')); // back to their places in the 2D picker
+if (!wood.off) {
+  $('wood').addEventListener('webglcontextlost', () => woodFailed(new Error('the picture was lost')));
+  import('./wood.js').then((m) => { wood.it = m.makeWood($('wood'), { first: game.mode, still: STILL }); }).catch(woodFailed);
+}
+function showWood(on) {
+  document.body.classList.remove('wood-wait');
+  if (wood.on === on) return;
+  wood.on = on;
+  document.body.classList.toggle('wood-on', on);
+  if (!on) freeHeroes();
+}
+// Draws the picker or the map in wood. False: draw it in 2D. took: seconds since the last frame
+function drawWood(took) {
+  if (!wood.it && !wood.off && performance.now() - wood.from > WOOD_WAIT) wood.late = true;
+  if (wood.off || wood.late) { showWood(false); return false; }
+  try {
+    if (wood.it && wood.it.frame(game.mode, took, game.mode === 'start' ? { hero: game.eyed, onPlace: placeHeroes } : woodMap())) { showWood(true); return true; }
+  } catch (err) { woodFailed(err); return false; }
+  document.body.classList.add('wood-wait');
+  ctx.fillStyle = '#7cc9de'; ctx.fillRect(0, 0, viewW, viewH);
+  return true;
+}
+// The picker's two buttons lie over the wooden frames.
+function placeHeroes(boxes) {
+  document.querySelectorAll('.hero-btn').forEach((b, i) => { const r = boxes[i]; b.style.cssText = `left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px`; });
+}
+// The lives chip on the wooden map keeps clear of the bar on the right and of the dots: beside the bar on a wide screen,
+// under it on a phone on its side, and in the middle on an upright one (on a row of its own if the bar leaves no room).
+const isShort = () => innerHeight <= 520 && innerWidth >= 560; // style.css has the same numbers
+function placeLives() {
+  const el = $('map-lives'), bar = document.querySelector('.ltw-bar'), b = bar ? bar.getBoundingClientRect() : { left: innerWidth, bottom: 0 }, w = el.offsetWidth, home = $('home').getBoundingClientRect().right + 8;
+  let left = b.left - 10 - w, top = '';
+  if (isShort()) { left = innerWidth - 12 - w; top = `${b.bottom + 8}px`; }
+  else if (viewH > viewW) { left = Math.min((innerWidth - w) / 2, left + 2); if (left < home) { left = (innerWidth - w) / 2; top = `${b.bottom + 10}px`; } }
+  left = `${Math.round(left)}px`; if (el.style.left !== left) el.style.left = left; if (el.style.top !== top) el.style.top = top;
+}
+// What the wooden map shows this frame.
+function woodMap() {
+  placeLives();
+  const m = game.map, f = mapFit(), px = f.s * scale;
+  if (m.signT > 0 && isOpen(m.node, openTo())) { const z = wood.it.map.signSize(m.node, px, f.pans, cssW); placeSign(f, z.w, z.h, 7); }
+  const lives = '\u00d7' + save.lives, el = $('map-lives'), hero = game.hero || 'batman';
+  if (el.lastElementChild.textContent !== lives) el.lastElementChild.textContent = lives;
+  el.classList.toggle('roxy', hero === 'roxy');
+  return { hero, m, fit: { s: px, ox: f.ox * scale, oy: f.oy * scale, pans: f.pans }, openTo: openTo(), best: save.best, stars: save.stars, gold: save.gold, goldN: GOLD_N, trophies: save.trophies, reveal: game.reveal, revealT: game.revealT };
+}
+
 // ---------------------------------------------------------------- world map
 // The cat stands on a dot; left/right walks it dot by dot along the path, jump (or Enter, or a
 // tap on the dot) starts that level. A tap on another open dot walks there and shows its name; a second tap on it
@@ -568,6 +633,25 @@ function enterMap() {
   m.at = Math.max(0, Math.min(m.at, NODES.length - 1));
   m.x = NODES[m.at].x; m.y = NODES[m.at].y;
   m.go = false; m.prevDir = 0;
+  m.cam = null; m.look = false;
+}
+// Where the map sits on screen. On an upright screen it is bigger than the screen (map.js fitMap) and slides to keep
+// the cat in view. cam: the map point to put in the middle, m.cam unless given.
+const SIGN_STRIP = 46; // css px kept free under the top buttons for the level-name sign, on a map that pans
+const WOOD_STRIP = 62; // the same for the wooden sign, which is taller
+const WOOD_EDGE = { x: 0.022, y: 0.046 }; // the wooden tray's edge, as a share of the screen, each side
+const edgeOf = (e, side) => { const r = e && e.getBoundingClientRect(); return r && r.height ? r[side] / scale : 0; };
+const mapTop = () => Math.max(66, edgeOf($('home'), 'bottom'), edgeOf(document.querySelector('.ltw-bar'), 'bottom'), edgeOf($('map-lives'), 'bottom')) + 4;
+function mapFit(cam = game.map.cam || mapLook()) {
+  const floor = (edgeOf($('change-hero'), 'top') || viewH) - 4;
+  const px = wood.on && viewH <= viewW ? viewW * WOOD_EDGE.x : 0, py = px && viewH * WOOD_EDGE.y; // clear of the wooden tray's edge
+  const f = fitMap(viewW - 2 * px, viewH - 2 * py, { css: scale, cam, top: mapTop() + (wood.on ? WOOD_STRIP : SIGN_STRIP) / scale, floor });
+  return { ...f, ox: f.ox + px, oy: f.oy + py };
+}
+// The point the map slides to by itself: the walking cat, or the dot it stands on with the next one.
+function mapLook() {
+  const m = game.map, there = m.at === m.node && Math.hypot(m.x - NODES[m.at].x, m.y - NODES[m.at].y) < 1;
+  return { x: there ? lookX(m.at, (viewW * scale * MAP.nodeR) / MAP.dotCss) : m.x, y: m.y };
 }
 function mapDir() {
   let d = 0;
@@ -584,7 +668,7 @@ function updateMap(dt) {
   const d = mapDir();
   if (d !== 0 && m.prevDir === 0 && arrived) {
     const n = stepNode(m.node, d, openTo());
-    if (n !== m.node) { m.node = n; sfx.click(); } else if (m.node + d >= 0 && m.node + d < NODES.length) notYet(m.node + d);
+    if (n !== m.node) { m.node = n; sfx.rooJump(); } else if (m.node + d >= 0 && m.node + d < NODES.length) notYet(m.node + d);
   }
   m.prevDir = d;
   if (jumpPressed) { jumpPressed = false; m.go = true; }
@@ -604,19 +688,25 @@ function updateMap(dt) {
     sfx.click();
     startLevel(NODES[m.node].level, true);
   }
+  // the map slides after the cat, unless a finger slid it somewhere else (m.look) and the cat has stood still since
+  if (d !== 0 || m.at !== m.node || !arrived) m.look = false;
+  if (!m.look) {
+    const to = mapFit(mapLook()).cam, from = m.cam || to, k = 1 - Math.exp(-6 * dt);
+    m.cam = { x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k };
+  }
   // the level-name sign: shows while the cat stands on a dot (signT: seconds it has stood there)
   const here = m.at === m.node && Math.hypot(m.x - NODES[m.at].x, m.y - NODES[m.at].y) < 1;
   m.signT = here ? (m.signT || 0) + dt : 0;
 }
 // A tap or click on the map, in css px.
 function mapTap(cx, cy) {
-  const f = fitMap(viewW, viewH);
+  const f = mapFit();
   const i = nodeAt((cx / scale - f.ox) / f.s, (cy / scale - f.oy) / f.s);
   if (i < 0) return;
   if (!isOpen(i, openTo())) { notYet(i); return; }
   const m = game.map;
   if (i === m.node) m.go = true; // the dot the cat is on (or walking to): in
-  else { m.node = i; m.go = false; sfx.click(); } // another dot: walk there, and its name shows on arrival
+  else { m.node = i; m.go = false; sfx.rooJump(); } // another dot: walk there, and its name shows on arrival
 }
 // A locked dot: its padlock wiggles and a soft "nope" plays (no dead tap), with the "Not yet!" line when there is a voice.
 function notYet(i) {
@@ -626,24 +716,60 @@ function notYet(i) {
 }
 // Where dot i is on screen, in css px (the bot taps there).
 function dotCss(i) {
-  const f = fitMap(viewW, viewH);
+  const f = mapFit();
   return { x: (NODES[i].x * f.s + f.ox) * scale, y: (NODES[i].y * f.s + f.oy) * scale };
 }
-$('screen-map').addEventListener('pointerdown', (e) => {
+// A finger that slides moves the map where it pans (an upright screen); one that does not is a tap, on letting go.
+const SLIDE = 14; // css px a finger moves before it is a slide: a child's tap wobbles
+const fingers = new Map(); // every finger on the map, by pointer id: a resting thumb does not block a tap
+let drag = null; // the id of the one finger that moves the map
+const lift = (id) => { fingers.delete(id); if (drag === id) drag = null; };
+const mapLayer = $('screen-map');
+mapLayer.addEventListener('pointerdown', (e) => {
   if (e.target.closest('button')) return;
   unlock();
-  mapTap(e.clientX, e.clientY);
+  fingers.set(e.pointerId, { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, slid: false });
+  mapLayer.setPointerCapture(e.pointerId);
 });
+mapLayer.addEventListener('pointermove', (e) => {
+  const finger = fingers.get(e.pointerId);
+  if (!finger) return;
+  const f = mapFit(), m = game.map;
+  if (!finger.slid && !(f.pans && Math.hypot(e.clientX - finger.x0, e.clientY - finger.y0) > SLIDE)) return;
+  finger.slid = true;
+  if (drag === null) drag = e.pointerId;
+  if (drag === e.pointerId) {
+    m.look = true;
+    m.cam = mapFit({ x: f.cam.x - (e.clientX - finger.x) / scale / f.s, y: f.cam.y - (e.clientY - finger.y) / scale / f.s }).cam;
+  }
+  finger.x = e.clientX; finger.y = e.clientY;
+});
+mapLayer.addEventListener('pointerup', (e) => {
+  const t = fingers.get(e.pointerId);
+  if (!t) return;
+  lift(e.pointerId);
+  unlock();
+  if (!t.slid && game.mode === 'map') mapTap(t.x0, t.y0);
+});
+for (const ev of ['pointercancel', 'lostpointercapture']) mapLayer.addEventListener(ev, (e) => lift(e.pointerId));
 
+let heroGoing = 0; // the wait while the picked cat cheers
 document.querySelectorAll('.hero-btn').forEach((b) => {
   voice.bindFocus(b, 'sh.hero.' + b.dataset.hero);
+  const eye = () => { if (!heroGoing) game.eyed = b.dataset.hero; }; // the frame that lights up
+  b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') eye(); });
+  b.addEventListener('focus', eye);
   b.addEventListener('click', () => {
+    if (heroGoing) return;
+    eye();
     game.hero = b.dataset.hero;
     save.hero = game.hero;
     if (ltw.child) profiles.setCat(game.hero);
     persist();
-    sfx.click();
-    setMode('map');
+    sfx.rooJump();
+    if (!wood.on || STILL) { setMode('map'); return; }
+    wood.it.pick(game.hero); wood.it.cheer(); // the cat cheers, then the map opens
+    heroGoing = setTimeout(() => { heroGoing = 0; if (game.mode === 'start') setMode('map'); }, HERO_CHEER);
   });
 });
 $('change-hero').addEventListener('click', () => { sfx.click(); setMode('start'); });
@@ -1060,11 +1186,26 @@ function step(dt) {
   for (const b of L.boabs) stepBoab(b, p, dt); // the boab's hollow opens up as the cat comes close
   for (const q of L.quokkas) { // quokkas: the first time the cat reaches one, it smiles for a selfie and gives a gumnut
     if (stepQuokka(q, p.x + p.w / 2, p.y + p.h / 2, dt) !== 'selfie') continue;
-    L.items.push({ ...newDrop(q.x, q.y - q.h - 20), got: false, ph: 0, fall: true });
+    L.gifts.push(newGift('nut', q.x + q.face * 14, q.y - q.hop - 15)); // out of its paw
     game.flash = Math.max(game.flash, 0.35); // the camera flash
     sfx.selfie(q.x);
-    burstStars(q.x, q.y - q.h, 6);
   }
+  for (const tr of L.tramps) { // the kangaroo on its trampoline: a heart for the cat, then away over the cliff
+    const r = tr.roo;
+    if (r.state === 'hop' || r.state === 'gave') r.y = rooMatY(tr);
+    if (stepRooFriend(r, p.x + p.w / 2, p.y + p.h / 2, dt, (x, y) => floorAt(L, x, y), game.cam.x + viewW) === 'give') { L.gifts.push(newGift('heart', r.x - 4, r.y - 18)); sfx.boomThrow(); }
+  }
+  for (let i = L.gifts.length - 1; i >= 0; i--) { // presents on their way over: they always arrive
+    const gf = L.gifts[i];
+    if (!stepGift(gf, p.x + p.w / 2, p.y + p.h / 2, dt)) continue;
+    L.gifts.splice(i, 1);
+    if (gf.kind === 'nut') collectNut(gf);
+    else { // with four hearts already there is none to add: the pickup sound and pop all the same
+      if (gainHeart(p)) sfx.oneUp(); else sfx.collect();
+      p.heartPop = 1; burstSparks(gf.x, gf.y, '#ff7a99', 8);
+    }
+  }
+  if (p.heartPop > 0) p.heartPop = Math.max(0, p.heartPop - dt);
   for (const m of L.mermaids) { // the mermaid: the first time the cat reaches her, she smiles, waves and gives a seaweed flower
     if (stepMermaid(m, p.x + p.w / 2, p.y + p.h / 2, dt) !== 'wave') continue;
     L.items.push({ ...newDrop(m.x + 14, m.y - m.h - 16), got: false, ph: 0, fall: true, weed: true });
@@ -1298,7 +1439,8 @@ function step(dt) {
     if (ch.got || p.chips) continue;
     if (pc.x < ch.x + 14 && pc.x + pc.w > ch.x - 14 && pc.y < ch.y + 14 && pc.y + pc.h > ch.y - 14) {
       ch.got = true; p.chips = true;
-      sfx.boomCatch(); burstStars(ch.x, ch.y, 6);
+      p.chipsFrom = { x: ch.x, y: ch.y, t: game.t }; // it flies into the paw: no star burst, or it reads as a coin collected
+      sfx.boomCatch();
       updateTouchVisibility();
     }
   }
@@ -1439,7 +1581,7 @@ function step(dt) {
     // a seagull's swoop is a magpie's (a heart), and the gull flies home
     for (const b of L.bathers) {
       const r = bumpBather(b, p);
-      if (r === 'side') sfx.grumble(b.x + b.w / 2); else if (r === 'top') { p.jumpsUsed = Math.min(p.jumpsUsed, 1); sfx.spring(); }
+      if (r === 'top') { p.jumpsUsed = Math.min(p.jumpsUsed, 1); sfx.spring(); }
     }
     for (const b of L.balls) {
       const r = hitBall(b, p);
@@ -3232,8 +3374,9 @@ function drawJettyGates(L) {
 
 // A quokka: round brown body, little round ears, a short tail, and a big smile while it poses for its selfie.
 function drawQuokka(q) {
-  draw2DQuokka(ctx, q);
-  if (q.smile > 0) drawStar(q.x, q.y - 52 - (1 - q.smile / TUNING.quokkaSmileS) * 10, 6, '#ffd23f', '#8a5a00', game.t * 2);
+  draw2DQuokka(ctx, { ...q, holds: !q.gave });
+  if (!q.gave) drawCollectible(ctx, game.L.def.coin || 'gumnut', q.x + q.face * 14, q.y - q.hop - 15, 0, 7.5); // held out for the cat
+  if (q.wave > 0 || q.smile > 0) drawHeart(q.x - q.face * 2, q.y - q.hop - 54 - Math.sin(game.t * 4) * 2, 13, true); // pleased to see the cat
 }
 
 // A swim ring floating on the water, seen from the side: a fat striped ring with its hole showing, half sunk (the
@@ -3395,9 +3538,12 @@ function drawRope(r) {
 }
 
 // Roo trampoline: a round-ended frame sunk at ground level, a springy mat, and a friendly roo hopping on it.
+const rooHopK = (tr) => Math.abs(Math.sin(game.t * TUNING.rooHopRate + tr.ph));
+const rooSag = (tr, hop) => Math.max(0, tr.squash) * 9 + (hop < 0.25 ? (0.25 - hop) * 16 : 0);
+const rooMatY = (tr) => tr.y + T - 10 + rooSag(tr, rooHopK(tr)) - rooHopK(tr) * TUNING.rooHop; // its feet while it hops on the mat
 function drawTramp(tr) {
-  const base = tr.y + T, hop = Math.abs(Math.sin(game.t * TUNING.rooHopRate + tr.ph));
-  const sag = Math.max(0, tr.squash) * 9 + (hop < 0.25 ? (0.25 - hop) * 16 : 0);
+  const away = tr.roo.state === 'leave' || tr.roo.state === 'gone';
+  const base = tr.y + T, sag = rooSag(tr, away ? 1 : rooHopK(tr));
   const x0 = tr.x + 2, x1 = tr.x + tr.w - 2, mx = (x0 + x1) / 2;
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   // legs and frame
@@ -3410,9 +3556,16 @@ function drawTramp(tr) {
   for (const [ax, c] of [[x0, '#e8452c'], [x1, '#e8452c']]) circ(ax, base - 10, 6, c, '#7a1d10');
   ctx.lineWidth = 2;
   for (let k = 0; k < 6; k++) { const sx = x0 + 10 + k * ((x1 - x0 - 20) / 5); circ(sx, base - 10 + (sag * 2) * (1 - Math.pow((sx - mx) / (mx - x0), 2)) * 0.5, 2.6, k % 2 ? '#ffd23f' : '#e8452c'); }
-  // the roo, facing left (towards the cat), hopping straight up and down
-  const ry = base - 10 + sag - hop * TUNING.rooHop, rx = x0 + 22; // left end: the gumnut arc rises over the right end
-  draw2DKangaroo(ctx, { x: rx, y: ry });
+  if (!away) drawRooFriend(tr.roo); // at the left end: the gumnut arc rises over the right end
+}
+
+// The kangaroo: facing the cat with a heart in its pouch, or bounding away to the right.
+function drawRooFriend(r) {
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.save(); ctx.translate(r.x, r.y); if (r.state === 'leave') ctx.scale(-1, 1);
+  draw2DKangaroo(ctx, { x: 0, y: 0 });
+  if (r.state === 'hop') drawHeart(-4, -25, 14, true);
+  ctx.restore();
 }
 
 function drawSpring(s) {
@@ -3596,10 +3749,10 @@ function drawWorld() {
     else if (ladderAt(L.ladders, p) && p.onGround) TD.drawHintArrow(ctx, p.x + p.w / 2, p.y - 22, -1, game.t);
     else if (ladderTop(L, p)) TD.drawHintArrow(ctx, p.x + p.w / 2, p.y - 22, 1, game.t);
   }
-  if (vis && p.chips) TD.drawChips(ctx, p.x + p.w / 2 + p.facing * 12, p.y + 14, 0.8); // the chips it holds
   if (game.speedK > 0.02 && game.mode === 'play') drawStreak(p, game.speedK, game.speedDir || { x: p.facing, y: 0 });
   if (opalOn(p) && (p.opal > TUNING.opalWarnS || Math.floor(p.opal * 8) % 2 === 0)) drawShimmer(p.x + p.w / 2, p.y + p.h / 2, game.t);
   if (vis && p.boom && !game.fly) drawBoomerang(p.x + p.w / 2 - p.facing * 12, p.y + 4, -p.facing * 0.6, 0.7); // carried on its back
+  for (const tr of L.tramps) if (tr.roo.state === 'leave') drawRooFriend(tr.roo); // in front of the cliff it clears
   if (game.fly) drawBoomerang(game.fly.x, game.fly.y, game.fly.spin, 1);
   if (vis) {
     drawHero(ctx, game.hero || 'batman', {
@@ -3608,9 +3761,24 @@ function drawWorld() {
       dolphin: p.dolphin, flip: p.flip > 0 ? -(p.facing || 1) * 2 * Math.PI * flipK(p) : 0, // a backflip: head back over the tail
     });
   }
+  // the chips it holds, in front of it; near a gull, dots show where a throw lands and the throw button shows itself
+  if (p.chips && !p.drain) {
+    const from = p.chipsFrom, k = from ? Math.min(1, (game.t - from.t) / TUNING.chipsPickS) : 1;
+    TD.drawChipsHeld(ctx, p.x + p.w / 2 + p.facing * 17, p.y + 16, from, k, game.t);
+  }
+  const aim = chipsAim();
+  if (aim) {
+    TD.drawChipsAim(ctx, aim, game.t);
+    if (!touchUi) TD.drawThrowKey(ctx, p.x + p.w / 2, p.y - 34, padLast, game.t);
+  }
+  $('t-throw').classList.toggle('now', !!aim);
   drawJettyGates(L);
   drawWater(L, cam, true);
   drawShallows(L, cam, true);
+  for (const gf of L.gifts) { // a friend's present on its way, a little bigger in mid-air
+    const s = 1 + 0.5 * Math.sin(Math.PI * gf.k);
+    if (gf.kind === 'nut') drawCollectible(ctx, L.def.coin || 'gumnut', gf.x, gf.y, game.t, 10 * s); else drawHeart(gf.x, gf.y - 8 * s, 22 * s, true);
+  }
   drawBreath(p); // over the water's front layer, so it shows under the surface
   // particles
   for (const q of game.parts) {
@@ -3627,6 +3795,13 @@ function drawWorld() {
   }
   ctx.globalAlpha = 1;
   ctx.restore();
+}
+
+// The throw to show: only while one can be made.
+function chipsAim() {
+  const p = game.p, L = game.L;
+  if (game.mode !== 'play' || !p.chips || p.boom || game.chips || p.drain || p.climb || game.iris) return null;
+  return aimChips(p, L.gulls, (x, y) => floorAt(L, x, y));
 }
 
 function drawHeart(x, y, s, full) {
@@ -3652,7 +3827,11 @@ function drawHud() {
   ctx.fillStyle = 'rgba(255,247,214,.9)';
   rr(left - 14, top - 4, 3 * 40 + 28 + 120 + 92, 54, 27);
   ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = '#5a2d0c'; ctx.stroke();
-  for (let i = 0; i < TUNING.hearts; i++) drawHeart(left + 14 + i * 40, top + 4, 34, i < p.hearts);
+  const hn = Math.max(TUNING.hearts, p.hearts), hs = hn > TUNING.hearts ? 28 : 34; // the kangaroo's extra heart: four fit in the same room
+  for (let i = 0; i < hn; i++) {
+    const pop = p.heartPop > 0 && i === p.hearts - 1 ? 1 + 0.35 * Math.sin(Math.PI * p.heartPop) : 1;
+    drawHeart(left + 14 + i * (hn > TUNING.hearts ? 31 : 40), top + 4 + (34 - hs * pop) / 2, hs * pop, i < p.hearts);
+  }
   drawCollectible(ctx, game.L.def.coin || 'gumnut', left + 3 * 40 + 22, top + 23, game.t, 13);
   ctx.font = '900 26px "Trebuchet MS", Verdana, sans-serif';
   ctx.textBaseline = 'middle'; ctx.fillStyle = '#5a2d0c';
@@ -3948,7 +4127,7 @@ function drawMap() {
   const g = ctx.createLinearGradient(0, 0, 0, viewH);
   g.addColorStop(0, '#5cc8f2'); g.addColorStop(1, '#1f8fd0');
   ctx.fillStyle = g; ctx.fillRect(0, 0, viewW, viewH);
-  const f = fitMap(viewW, viewH);
+  const f = mapFit();
   ctx.save();
   ctx.translate(f.ox, f.oy); ctx.scale(f.s, f.s);
   ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
@@ -4087,20 +4266,37 @@ const ISLAND_FONT = '900 22px "Trebuchet MS", Verdana, sans-serif';
 // the island signs with their trophies.
 function mapKeep(f) {
   const toMap = (r) => ({ x0: (r.left / scale - f.ox) / f.s, x1: (r.right / scale - f.ox) / f.s, y0: (r.top / scale - f.oy) / f.s, y1: (r.bottom / scale - f.oy) / f.s });
-  const keep = [...document.querySelectorAll('#home, .ltw-bar, #screen-map button, .tbtn')]
+  const keep = [...document.querySelectorAll('#home, .ltw-bar, #map-lives, #screen-map button, .tbtn')]
     .map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0).map(toMap);
-  keep.push(toMap({ left: (viewW / 2 - 64) * scale, right: (viewW / 2 + 64) * scale, top: 8 * scale, bottom: 66 * scale })); // lives chip
+  if (!wood.on) keep.push(toMap({ left: (viewW / 2 - 64) * scale, right: (viewW / 2 + 64) * scale, top: 8 * scale, bottom: 66 * scale })); // lives chip
   ctx.font = ISLAND_FONT;
   for (const [id, txt, x, y, side] of ISLAND_SIGNS) {
-    const w = ctx.measureText(txt).width + 26;
+    const w = wood.on ? wood.it.map.boardW(id) : ctx.measureText(txt).width + 26;
     keep.push({ x0: x - w / 2 - 2, x1: x + w / 2 + 2, y0: y - 20, y1: y + 20 });
     if (save.trophies[id]) { const tx = x + side * (w / 2 + 26); keep.push({ x0: tx - 26, x1: tx + 26, y0: y - 6, y1: y + 46 }); }
   }
   return keep;
 }
+// Works out where the level-name sign goes (m.sign, map px): w x h map px, with room for tl more on every side.
+function placeSign(f, w, h, tl) {
+  const m = game.map, i = m.node, text = i + 1 + ' ' + LEVELS[NODES[i].level].name;
+  const key = [i, viewW, viewH, Math.round(w), wood.on, $('map-lives').style.left, Object.keys(save.trophies).length].join();
+  if (f.pans) {
+    const x = (viewW / 2 - f.ox) / f.s, y = (mapTop() - f.oy) / f.s + (wood.on ? 9 : 3);
+    m.signKey = '';
+    m.sign = { x0: x - w / 2, x1: x + w / 2, y0: y, y1: y + h, clear: true, text };
+  } else if (m.signKey !== key) {
+    const ex = wood.on ? viewW * WOOD_EDGE.x : 0, ey = wood.on ? viewH * WOOD_EDGE.y * 0.2 : 0; // clear of the rim of the wooden tray
+    const view = { x0: (ex - f.ox) / f.s, y0: (ey - f.oy) / f.s, x1: (viewW - ex - f.ox) / f.s, y1: (viewH - ey - f.oy) / f.s };
+    const s = signSpot(i, w + 2 * tl, h + 2 * tl, view, mapKeep(f));
+    m.signKey = key;
+    m.sign = { x0: s.x0 + tl, x1: s.x1 - tl, y0: s.y0 + tl, y1: s.y1 - tl, clear: s.clear, text };
+  }
+}
 // The level's number and name on a sign while the cat stands on its dot ("15 Pirate Ship"), popping in, with a
 // little point towards the dot. signSpot (map.js) keeps it off every other dot; its text is never under 18 css px,
-// however small the map is drawn. The spot is worked out once per dot and screen size, not every frame.
+// however small the map is drawn. The spot is worked out once per dot and screen size, not every frame. On a map that
+// pans there is seldom a clear spot near the dot, so the sign has a place of its own: under the top buttons, no point.
 function drawLevelSign(f) {
   const m = game.map, i = m.node, n = NODES[i];
   const fs = Math.max(15, 18 / (f.s * scale)); // font size, map px
@@ -4108,13 +4304,7 @@ function drawLevelSign(f) {
   ctx.font = `900 ${fs}px "Trebuchet MS", Verdana, sans-serif`;
   const w = Math.ceil(fs * 0.5 + bw + fs * 0.4 + ctx.measureText(name).width + fs * 0.7), h = Math.ceil(fs * 1.9);
   const tl = Math.min(14, fs * 0.6); // the point's length: the spot has room for it on every side
-  const key = [i, viewW, viewH, w, Object.keys(save.trophies).length].join();
-  if (m.signKey !== key) {
-    const view = { x0: -f.ox / f.s, y0: -f.oy / f.s, x1: (viewW - f.ox) / f.s, y1: (viewH - f.oy) / f.s };
-    const s = signSpot(i, w + 2 * tl, h + 2 * tl, view, mapKeep(f));
-    m.signKey = key;
-    m.sign = { x0: s.x0 + tl, x1: s.x1 - tl, y0: s.y0 + tl, y1: s.y1 - tl, clear: s.clear, text: i + 1 + ' ' + name };
-  }
+  placeSign(f, w, h, tl);
   const b = m.sign, cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
   const u = Math.min(1, m.signT / 0.25), pop = 1 + 2.2 * (u - 1) ** 3 + 1.2 * (u - 1) ** 2; // ease out, a small overshoot
   ctx.save();
@@ -4122,7 +4312,7 @@ function drawLevelSign(f) {
   ctx.fillStyle = '#fff7d6'; ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.lineJoin = 'round';
   // the point: from the side of the sign that faces the dot
   ctx.beginPath();
-  if (n.y > b.y1 || n.y < b.y0) {
+  if (f.pans) { /* no point */ } else if (n.y > b.y1 || n.y < b.y0) {
     const px = Math.max(b.x0 + tl * 1.5, Math.min(b.x1 - tl * 1.5, n.x)), ey = n.y > b.y1 ? b.y1 : b.y0, d = n.y > b.y1 ? 1 : -1;
     ctx.moveTo(px - tl, ey); ctx.lineTo(px, ey + d * tl); ctx.lineTo(px + tl, ey);
   } else {
@@ -4171,21 +4361,22 @@ let last = performance.now();
 let acc = 0;
 function frame(now) {
   pad.poll();
+  if (Object.keys(BUTTONS).some((b) => pad.pressed(b))) padLast = true;
   refreshJumpFromSources();
   if (game.mode === 'play' && (pad.pressed('x') || pad.pressed('y'))) throwPressed = true;
   let dt = (now - last) / 1000;
+  const took = dt;
   last = now;
   if (dt > 0.1) dt = 0.1;
   ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
   try {
     if (game.mode === 'start') {
       ltw.frame(false);
-      drawMenuBackdrop(dt);
-      drawPortraits();
+      if (!drawWood(took)) { drawMenuBackdrop(dt); drawPortraits(); }
     } else if (game.mode === 'map') {
       ltw.frame(false);
       updateMap(dt);
-      drawMap();
+      if (game.mode === 'map' && !drawWood(took)) drawMap();
     } else if (game.mode === 'intro') {
       ltw.frame(true);
       if (Object.keys(BUTTONS).some((b) => pad.pressed(b))) { Object.keys(BUTTONS).forEach((b) => pad.held(b) && pad.use(b)); endIntro(); } // a pad button skips
@@ -4227,4 +4418,4 @@ setMode(ltw.child ? 'map' : 'start');
 requestAnimationFrame(frame);
 
 // test hook: only with ?test=1 (bot runner tests/platformer.mjs)
-if (new URLSearchParams(location.search).has('test')) window.__skyhop = { game, LEVELS, CAVES, TUNING, NODES, save, startLevel, step, setMode, updateMap, mapTap, dotCss, setSpeed: (s) => { save.speed = normSpeed(s); }, stepIntro, endIntro, simDt, get keys() { return keys; }, get openAll() { return OPEN_ALL; }, set openAll(v) { OPEN_ALL = !!v; } };
+if (new URLSearchParams(location.search).has('test')) window.__skyhop = { game, wood, LEVELS, CAVES, TUNING, NODES, save, startLevel, step, setMode, updateMap, mapTap, dotCss, setSpeed: (s) => { save.speed = normSpeed(s); }, stepIntro, endIntro, simDt, get keys() { return keys; }, get openAll() { return OPEN_ALL; }, set openAll(v) { OPEN_ALL = !!v; } };

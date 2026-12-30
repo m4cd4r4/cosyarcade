@@ -62,6 +62,9 @@ export const sfx = {
   flip() { play('isle.flip'); },                                 // a card turned over
   swish() { play('isle.swish'); },                               // the bug net swung
   hop() { play('isle.hop'); },                                   // a missed bug hopping to another perch
+  note(n = 0, first = true) { play('isle.run', { rate: Math.pow(2, [0, 2, 4, 7, 9, 12][n % 6] / 12), gain: first ? 1 : 0.75 }); },   // a coral played: one of six notes that sound well together; its neighbours answer softer
+  drum(n = 1) { play('isle.thud'); play('isle.run', { rate: 0.5 * Math.pow(2, [0, 0, 4, 7, 12, 16, 19][Math.min(6, n)] / 12), gain: 0.7 }); },   // the whale's belly: a thud, and a note that climbs with each higher bounce
+  pixel(n = 0) { play('isle.run', { rate: 1.5 * Math.pow(2, [0, 4, 7, 12, 16, 19, 24, 28, 31][Math.min(8, n)] / 12), gain: 0.55 }); },   // through the arcade machine's screen: up on the way in, down on the way out
   neigh() { play('isle.neigh', at('horse')); },                  // a soft whinny (synthesised: no CC0 file exists)
 };
 

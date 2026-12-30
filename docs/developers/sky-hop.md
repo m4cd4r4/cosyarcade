@@ -28,6 +28,7 @@ Back to [the developer docs](README.md).
 | `buddy.js` | The buddy's follow logic (pure functions) |
 | `boss.js` | Boss tuning (`BOSS`), the three boss behaviours and their drawing |
 | `map.js`, `map-art.js` | The map: islands, dots, signs, badges, lives rules; the small picture on each dot |
+| `wood.js`, `wood-pick.js`, `wood-map.js`, `wood-parts.js` | The cat picker and the map drawn in 3D as painted wood: the entry point, each screen, and the parts they share (trees, stars, padlock, signs) |
 | `reward.js` | Stars, trophies and an old-save migration |
 | `speed.js` | Slow and Fast |
 | `audio.js`, `sounds.js` | The sound facade (`sfx.<name>()`) and the cue bank |
@@ -89,17 +90,17 @@ platform, log, rope, magpie and crumble speeds through the `TUNING.diff*` arrays
 
 ![Red Dirt Run: gumnuts over the ground, the buddy just behind](../games/img/sky-hop/outback.jpg)
 
-Outback, diff 1, 11 segments. The ground game: a cane toad (`flatBlob`), 3-tile pits (`gap3`), hills, a spring
-flower (`spring`) and the first kangaroo coin (`rooHop`, then a cloud 5 tiles up that only a kangaroo jump
-reaches). Gumnut arcs trace the jump over each pit and critter; a staircase of gumnuts shows a climb.
+Outback, diff 1, 11 segments. The ground game: a cane toad (`flatBlob`), 3-tile pits (`gap3`) and hills, then after
+the checkpoint the first kangaroo coin (`rooHop`, then a cloud 5 tiles up that only a kangaroo jump reaches) and a
+spring flower (`spring`). Gumnut arcs trace the jump over each pit and critter; a staircase of gumnuts shows a climb.
 
 ### 2. Gum Tree Gully
 
 ![Gum Tree Gully: the roo trampoline below a cliff too high for a plain jump](../games/img/sky-hop/gum-tree-gully.jpg)
 
-Outback, diff 2, 13 segments. Introduces the roo trampoline (`rooCliff`: a 3-tile pad below a 6-tile cliff; the
-kangaroo on the pad is scenery, the bounce is `trampV`). Then drifting bees (`bees`), and after the checkpoint the
-kookaburra (`kooka`, run by `kooka.js`) and rolling pinecones (`pine`). Stepping clouds (`stones`) and toads on a
+Outback, diff 2, 13 segments. Opens with the kookaburra (`kooka`, run by `kooka.js`), then drifting bees (`bees`).
+After the checkpoint come rolling pinecones (`pine`) and the first roo trampoline (`rooCliff`: a 3-tile pad below a
+6-tile cliff; the bounce is `trampV`, and the kangaroo on the pad gives the cat a heart). Stepping clouds (`stones`) and toads on a
 block hill (`blobsHill`) close the level.
 
 ### 3. Spinifex Hills
@@ -192,7 +193,7 @@ after the grab and grow back after a fall, and the reeling root pulls the cat up
 ![Rottnest Island: the pink salt lake](../games/img/sky-hop/rottnest.jpg)
 
 Perth, diff 4, theme `rottnest`, 16 segments, 3 checkpoints. Three new pieces, run by `rottnest.js`: hopping
-quokkas that stand for a selfie and give a gumnut (`quokkas`), a ferry that waits at each jetty and holds the cat on
+quokkas that stand for a selfie and hand over the gumnut they hold (`quokkas`), a ferry that waits at each jetty and holds the cat on
 deck while it sails (`ferry`), and a salt lake where the cat floats and a jump press jumps out (`saltLake`). The
 rest mixes the ferry with magpies, the kookaburra and combined pits.
 
@@ -304,7 +305,8 @@ cat comes near, `kooka.js` plays its laugh pose and it lets fall 3 gumnuts that 
 ### Quokka (`quokka`)
 
 `shared/cast/quokka.js`: a round brown body with a pale tummy and pink cheeks. `rottnest.js` hops it around its spot;
-the first time the cat reaches it, it stands and smiles for a camera flash and gives a gumnut.
+it holds a gumnut and waves as the cat comes near. The first time the cat reaches it, it stands and smiles for a
+camera flash, and the gumnut flies to the cat in an arc (`gift.js`) and counts when it arrives.
 
 ### Mermaid
 
@@ -326,8 +328,10 @@ middle.
 
 ### Kangaroo (`kangaroo`)
 
-`shared/cast/kangaroo.js`. In Sky Hop it appears only on the trampoline, hopping on the pad and facing left; it never
-touches the cat. The kangaroo suit the cats wear after a kangaroo coin is a separate drawing (`drawRooSuit` in
+`shared/cast/kangaroo.js`. In Sky Hop it appears only on the trampoline, hopping on the pad with a heart in its
+pouch. When the cat first comes near, the heart flies over (`gift.js`), adding one even to a full cat; then the
+kangaroo bounces away over the cliff (`stepRooFriend`) and stays gone until the level is played again. It never blocks
+or hurts. The kangaroo suit the cats wear after a kangaroo coin is a separate drawing (`drawRooSuit` in
 `hero.js`).
 
 ### Dolphin (`dolphin`)
@@ -379,6 +383,22 @@ lowest star count; a better trophy replaces a worse one. Finishing a level repor
 "not yet" sound. The grown-ups' "Open every level" setting (`levels.openAll`) opens every dot without touching the
 saved progress. `map-art.js` draws the small picture on each dot.
 
+`fitMap` fits the whole map to the screen. On an upright screen, where that would draw the dots under `MAP.dotCss` css
+px wide, it draws the map bigger and shows part of it: the map slides to the cat, leaning towards the next dot
+(`lookX`), and a finger can slide it. A tap acts when the finger lifts, so a slide never starts a level.
+
+### The painted wood
+
+The cat picker and the map are drawn on their own canvas (`#wood`) with three.js, from the home page's wood modules
+(`home-wood-stuff.js`, `home-wood-cats.js`, `home-wood-letters.js`, `home-wood-parts.js`). The rules, taps
+and saves all stay in `game.js`, which tells `wood.js` what to show each frame. The picker's two buttons are real
+page buttons laid over the wooden frames, so focus and the gamepad work as before.
+
+`game.js` loads `wood.js` after the page. The older 2D drawing (`drawMenuBackdrop`, `drawMap`) is used when there is no
+WebGL, when a file does not load, and for the first screen when loading takes more than `WOOD_WAIT` (4 seconds).
+`?wood=0` always uses it. With reduced motion, nothing on the two screens moves by itself. The page lowers its own
+picture quality when frames are missed (`home-wood-quality.js`). The bot for both screens is `tests/skyhop-wood.mjs`.
+
 ### Bosses
 
 `boss.js` gives every boss 3 hits, a dazed spell after each stomp (harmless), and an arena on the last 15 tiles of
@@ -416,9 +436,10 @@ so jumps keep their shape.
 
 ### Sounds and voice
 
-`sounds.js` is the cue bank (CC0); `audio.js` plays a random take of each cue with small pitch and volume changes,
-gap protection, and left/right panning from the thing's position on screen. The magpie, kookaburra, swan and
-sunbather calls are synthesised. There is no music. Voice-line calls (`voice.say`) are in place and play nothing
+`sounds.js` is the cue bank (CC0 recordings, and a few AI-made takes in `ai-sounds/`); `audio.js` plays a random take of each cue with small pitch and volume changes,
+gap protection, and left/right panning from the thing's position on screen. The magpie and
+swan are real recordings (`freesound-cc0/`); the sunbather is silent. Each island has one music track (`bank.music`): `islandMusic()` starts it with a level and
+stops it at the flag and on the map. Voice-line calls (`voice.say`) are in place and play nothing
 until clips exist. Detail: [sounds](../games/sky-hop.md#sounds).
 
 ### Save data

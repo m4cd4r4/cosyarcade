@@ -1,4 +1,4 @@
-// The poster home screen (index.html): a console-style home screen in the
+// The poster home screen, the old homepage (home-old.html): a console-style home screen in the
 // spirit of a movie poster, the cats more 3D, one Start that opens the Games page. Composition only
 // from a reference; every character and backdrop is our own, drawn in code.
 // home.js (loaded beside this) owns everything about the children: first-run setup, who's playing, the lock

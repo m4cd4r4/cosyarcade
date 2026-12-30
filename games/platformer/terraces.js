@@ -180,8 +180,29 @@ export const gullHits = (m, b, tu = TUNING) => magpieHits(m, b, tu);
 export function throwChips(p, tu = TUNING) {
   if (!p.chips) return null;
   p.chips = false;
+  return bagFrom(p, tu);
+}
+function bagFrom(p, tu) {
   const f = p.facing < 0 ? -1 : 1, w = 14, h = 10;
   return { x: p.x + p.w / 2 - w / 2, y: p.y + 6, w, h, vx: f * tu.chipsThrowV, vy: tu.chipsThrowVy, state: 'fly', t: 0 };
+}
+
+// Where a throw from here would go: flown with the throw's own steps, so the dots never lie. Null unless the cat holds
+// chips, a gull is within gullDecoyRange of the cat and the landing spot would bring a gull down.
+// floorAt(x, y): the top of the ground at or below y. Returns { pts: middles of the bag on its way, x, y: where it lands }.
+export function aimChips(p, gulls, floorAt, tu = TUNING) {
+  if (!p.chips) return null;
+  const mid = p.x + p.w / 2;
+  if (!gulls.some((m) => Math.abs(m.px - mid) < tu.gullDecoyRange)) return null;
+  const c = bagFrom(p, tu), pts = [], at = (x) => floorAt(x, c.y);
+  for (let i = 0; i < 120; i++) {
+    const r = stepChips(c, 1 / 60, at, tu);
+    if (i % 4 === 3) pts.push({ x: c.x + c.w / 2, y: c.y + c.h / 2 });
+    if (r !== 'land') continue;
+    const x = c.x + c.w / 2;
+    return gulls.some((m) => Math.abs(x - m.px) < tu.gullDecoyRange) ? { pts, x, y: c.y + c.h } : null;
+  }
+  return null; // over a pit
 }
 
 // floorAt(x): the top of the ground under x (px). Returns 'land' on the step they land, 'gone' when eaten.

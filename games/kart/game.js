@@ -413,6 +413,7 @@ function disposeKarts() {
 
 // ------------------------------------------------------------ state ---------
 const audio = new GameAudio();
+audio.music(true);   // the racing playlist, from the menu on (it starts on the first tap)
 // The speed and Auto go are set per child in the grown-ups' panel (shared/settings.js); no game screen shows them.
 const kartData = () => profiles.gameData('kart') || {};
 const me = profiles.current();
@@ -719,6 +720,7 @@ function drawConfetti(dt) {
 // version (the Trophy race). "Again!" goes straight to the countdown.
 function startRace(opts = {}) {
   audio.unlock();
+  audio.music(true);   // back on after a finish; a no-op while it plays
   for (const id of ['start', 'results', 'standings', 'trophy']) $(id).classList.add('hidden');
   hud.lap = hud.place = ''; hud.coins = -1; hud.hold = undefined; hud.bar = -1; hud.barOn = null; fireQueued = false; dbl.reset();
   race.reset();
@@ -750,6 +752,7 @@ function beginCountdown() {
 }
 function showMenu() {
   phase = 'menu'; cup = null;
+  audio.music(true);
   for (const id of ['standings', 'trophy', 'intro']) $(id).classList.add('hidden');
   showBestTrophy();
   $('results').classList.add('hidden');
@@ -892,7 +895,7 @@ function handleEvents() {
       case 'respawn': if (mine) camSnap = true; break;
       case 'finish':
         if (mine) {
-          phase = 'done'; audio.fanfare(); burst(220); starBurst(e.k);
+          phase = 'done'; audio.music(false); audio.fanfare(); burst(220); starBurst(e.k);
           toast(race.order.indexOf(e.k) === 0 ? 'You won!' : 'Finished!', 1600);
           { const place = race.order.indexOf(e.k) + 1;
             voice.say('k.place.' + place);

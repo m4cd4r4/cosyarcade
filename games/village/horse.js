@@ -3,6 +3,8 @@
 // Its visual numbers live here (HORSE_VIS), not in game.js VIS: game.js is long enough.
 // The coat ids are sim.js COATS (the save keeps the id); the colours for each id are here.
 import * as THREE from '../../vendor/three.module.js';
+import { modelHorse } from './horse-model.js';
+import { shutEyes, blinkAt } from '../../shared/eyes.js';
 
 export const HORSE_VIS = {
   scale: 1.4,                   // a pony beside the cat: its back is above the cat's ears
@@ -25,11 +27,12 @@ export const HORSE_VIS = {
     purple: { seat: 0x9b5de5, trim: 0x6a35a8 },
     plain: { seat: 0xb9803f, trim: 0x8a5a32 },
   },
-  saddle: { strap: 0x5a3a28, iron: 0xc8cdd6, z: 0.08 },   // stirrup straps and irons; how far forward of the barrel's middle it sits
+  saddle: { strap: 0x5a3a28, iron: 0xc8cdd6, z: 0.08, over: [0.05, 0.085, 0.03] },   // stirrup straps and irons; how far forward of the barrel's middle it sits; how far over the horse's back lie the cloth, the seat and the rest
   stride: 1.1,                  // world units walked per leg swing
   blend: 6,                     // how fast it eases between standing and walking
   nuzzleMs: 1400,               // a nuzzle: the head reaches out, rubs and comes back
   swing: 0.55,                  // how far the legs swing in a walk, radians
+  fold: { knee: 0.85, hock: 0.7 },   // how far a leg folds as it comes forward: a knee back, a hock forward
   breathe: 0.022,               // idle body swell
   neck: { rest: 0.5, eat: 1.3, nuzzle: 0.45, sway: 0.03 },   // the neck's lean forward at rest, and how much further it drops to eat or reaches to nuzzle
   head: { eat: 0.55, chew: 0.07, chewSpeed: 9, rub: 0.2, rubSpeed: 5 },
@@ -55,66 +58,8 @@ export function coatIcon(coatId) {
   </svg>`;
 }
 
-// One horse of the given coat (unknown id = the first coat). userData holds the parts animateHorseRound moves.
-export function buildHorseRound(coatId) {
-  const V = HORSE_VIS, C = V.coats[coatId] || Object.values(V.coats)[0];
-  const mats = {};
-  const mat = (hex) => mats[hex] || (mats[hex] = new THREE.MeshLambertMaterial({ color: hex }));
-  const ball = new THREE.SphereGeometry(0.5, 20, 14);
-  const g = new THREE.Group();
-  g.name = 'horse-round';
-  const body = new THREE.Group(); g.add(body);
-  const put = (parent, geo, hex, x, y, z, sx = 1, sy = 1, sz = 1, tag) => {
-    const m = new THREE.Mesh(geo, mat(hex));
-    m.position.set(x, y, z); m.scale.set(sx, sy, sz); m.castShadow = true;
-    if (tag) m.userData[tag] = true;
-    parent.add(m); return m;
-  };
-
-  // legs: a pivot at each hip, a sock above a dark hoof
-  const legGeo = new THREE.CapsuleGeometry(0.17, 0.55, 4, 10), legs = [];
-  for (const [x, z] of [[-0.36, 0.62], [0.36, 0.62], [-0.36, -0.66], [0.36, -0.66]]) {
-    const hip = new THREE.Group(); hip.position.set(x, 1.1, z); body.add(hip);
-    put(hip, legGeo, C.main, 0, -0.45, 0);
-    put(hip, ball, C.sock, 0, -0.74, 0, 0.4, 0.34, 0.4, 'noOutline');
-    put(hip, ball, C.hoof, 0, -0.97, 0.03, 0.44, 0.3, 0.5);
-    legs.push(hip);
-  }
-  // barrel
-  put(body, ball, C.main, 0, 1.5, 0, 1.3, 1.12, 2.0);
-  if (C.patch) {
-    put(body, ball, C.patch, -0.2, 1.72, -0.3, 0.9, 0.62, 0.9, 'noOutline');
-    put(body, ball, C.patch, 0.3, 1.6, 0.42, 0.62, 0.6, 0.6, 'noOutline');
-  }
-  // tail: hangs from the rump, swishing from its base
-  const tail = new THREE.Group(); tail.position.set(0, 1.78, -0.92); body.add(tail);
-  const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0.05, -0.3), new THREE.Vector3(0, -0.45, -0.5), new THREE.Vector3(0, -0.95, -0.42)]);
-  put(tail, new THREE.TubeGeometry(curve, 16, 0.13, 8, false), C.mane, 0, 0, 0);
-  put(tail, ball, C.mane, 0, -0.95, -0.42, 0.3, 0.42, 0.3);
-
-  // neck and head on one pivot at the shoulders, so the head can drop to eat and reach to nuzzle
-  const neck = new THREE.Group(); neck.position.set(0, 1.72, 0.66); body.add(neck);
-  put(neck, ball, C.main, 0, 0.42, 0, 0.66, 1.25, 0.72);
-  for (let i = 0; i < 4; i++) put(neck, ball, C.mane, 0, 0.2 + i * 0.24, -0.3, 0.3, 0.42, 0.34);   // the mane down the back of the neck
-  const head = new THREE.Group(); head.position.set(0, 1.0, 0.1); head.rotation.x = 0.35; neck.add(head);
-  put(head, ball, C.main, 0, 0, 0, 0.86, 0.84, 0.92);
-  put(head, ball, C.muzzle, 0, -0.16, 0.42, 0.66, 0.6, 0.72);                                      // the long soft nose
-  put(head, ball, V.blaze, 0, 0.1, 0.36, 0.2, 0.5, 0.3, 'noOutline');
-  put(head, ball, C.mane, 0, 0.36, 0.2, 0.42, 0.3, 0.42);                                          // forelock
-  const earGeo = new THREE.ConeGeometry(0.14, 0.36, 5), ears = [];
-  for (const s of [-1, 1]) {
-    const ear = new THREE.Group(); ear.position.set(s * 0.24, 0.4, -0.06); ear.rotation.z = -s * 0.25; head.add(ear);
-    put(ear, earGeo, C.main, 0, 0.16, 0);
-    ears.push(ear);
-    put(head, ball, V.eye, s * 0.36, 0.06, 0.2, 0.14, 0.26, 0.24, 'noOutline');                    // big dark eyes on the sides of the face
-    put(head, ball, 0xffffff, s * 0.41, 0.12, 0.25, 0.04, 0.07, 0.07, 'noOutline');
-    put(head, ball, V.eye, s * 0.13, -0.14, 0.76, 0.08, 0.06, 0.05, 'noOutline');                  // nostrils
-  }
-
-  g.scale.setScalar(V.scale);
-  g.userData = { body, neck, head, tail, legs, ears, headRest: head.rotation.x };
-  return g;
-}
+// One horse of the given coat (unknown id = the first coat), sculpted in horse-model.js. userData holds the parts animateHorseRound moves.
+export function buildHorseRound(coatId) { return modelHorse(HORSE_VIS.coats[coatId] ? coatId : Object.keys(HORSE_VIS.coats)[0], HORSE_VIS); }
 
 // Walk, idle, eat and nuzzle. t: seconds; phase: stride angle (radians); moving, eat, nuzzle: 0..1.
 export function animateHorseRound(g, t, phase = 0, moving = 0, eat = 0, nuzzle = 0) {
@@ -123,6 +68,10 @@ export function animateHorseRound(g, t, phase = 0, moving = 0, eat = 0, nuzzle =
   const swing = Math.sin(phase) * V.swing * moving;
   u.legs[0].rotation.x = swing; u.legs[3].rotation.x = swing;                // diagonal pairs move together
   u.legs[1].rotation.x = -swing; u.legs[2].rotation.x = -swing;
+  if (u.knees) {                                                             // folded while the hoof is in the air
+    const a = Math.max(0, Math.cos(phase + Math.PI)) * moving, b = Math.max(0, Math.cos(phase)) * moving;
+    u.knees[0].rotation.x = a * V.fold.knee; u.knees[1].rotation.x = b * V.fold.knee; u.knees[3].rotation.x = a * V.fold.hock; u.knees[2].rotation.x = b * V.fold.hock;
+  }
   const sy = 1 + Math.sin(t * 2.2) * V.breathe * (1 - moving);
   u.body.scale.set(1 / Math.sqrt(sy), sy, 1 / Math.sqrt(sy));
   u.neck.rotation.x = V.neck.rest + eat * V.neck.eat + nuzzle * V.neck.nuzzle + Math.sin(t * 1.3) * V.neck.sway * (1 - eat) + Math.sin(phase * 2) * 0.05 * moving;
@@ -130,6 +79,7 @@ export function animateHorseRound(g, t, phase = 0, moving = 0, eat = 0, nuzzle =
   u.head.rotation.z = Math.sin(t * V.head.rubSpeed) * V.head.rub * nuzzle;
   u.tail.rotation.z = Math.sin(t * V.tail.speed * (moving ? 2 : 1)) * V.tail.swish;
   const flick = Math.max(0, Math.sin(t * V.ear.speed)) ** 8 * V.ear.flick;   // a quick flick now and then
+  if (u.lids) shutEyes(u.lids, blinkAt(t + 1.7, Math.max(u.sleep || 0, nuzzle * 0.8)));   // it half closes its eyes to be petted
   u.ears[0].rotation.x = -flick; u.ears[1].rotation.x = -flick * 0.6;
 }
 
@@ -153,8 +103,39 @@ export function buildSaddle(id) {
   lump(C.seat, 0, 2.13, -0.38, 0.6, 0.32, 0.2);            // the raised back
   lump(C.trim, 0, 2.17, 0.47, 0.2, 0.16, 0.16);            // a knob on the front
   for (const sd of [-1, 1]) {
-    const strap = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.5, 0.1), lam(S.strap)); strap.position.set(sd * 0.66, 1.62, S.z + 0.08); strap.rotation.z = sd * 0.12; g.add(strap);
-    const iron = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.035, 6, 12), lam(S.iron)); iron.position.set(sd * 0.69, 1.32, S.z + 0.08); iron.rotation.y = Math.PI / 2; g.add(iron);
+    const band = new THREE.BoxGeometry(0.05, 0.5, 0.1, 1, 8, 1), p = band.attributes.position;   // the strap bends down the flank, from under the seat
+    for (let i = 0; i < p.count; i++) { const a = 1.3 - p.getY(i) * 1.8, out = p.getX(i); p.setXY(i, Math.sin(a) * (0.7 + out), 1.5 + Math.cos(a) * (0.61 + out)); }
+    if (sd < 0) band.rotateY(Math.PI); band.translate(0, 0, S.z + 0.08); band.computeVertexNormals(); g.add(new THREE.Mesh(band, lam(S.strap)));
+    const iron = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.035, 6, 12), lam(S.iron)); iron.position.set(sd * 0.7, 1.29, S.z + 0.08); iron.rotation.y = Math.PI / 2; g.add(iron);
+  }
+  return g;
+}
+// How far the horse's back and flanks reach from the barrel's middle line (y 1.5): (angle from the top, z) => metres. Kept for each shape.
+const FLANK = { na: 28, nz: 24, z0: -1, z1: 1 }, flanks = new WeakMap();
+function flankOf(geo) {
+  if (flanks.has(geo)) return flanks.get(geo);
+  const F = FLANK, p = geo.attributes.position, far = Array.from({ length: F.nz + 1 }, () => new Float32Array(F.na + 1)), turn = Math.PI / F.na, long = (F.z1 - F.z0) / F.nz;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i) - 1.5, r = Math.hypot(x, y), u = Math.abs(Math.atan2(x, y)) / turn, w = (p.getZ(i) - F.z0) / long;
+    for (const j of [Math.floor(w), Math.ceil(w)]) for (const k of [Math.floor(u), Math.ceil(u)]) if (j >= 0 && j <= F.nz && k <= F.na) far[j][k] = Math.max(far[j][k], r);
+  }
+  const get = (j, k) => far[Math.max(0, Math.min(F.nz, j))][Math.max(0, Math.min(F.na, k))];
+  const at = (a, z) => { const u = Math.abs(a) / turn, w = (z - F.z0) / long, k = Math.floor(u), j = Math.floor(w), fu = u - k, fw = w - j; return (get(j, k) * (1 - fu) + get(j, k + 1) * fu) * (1 - fw) + (get(j + 1, k) * (1 - fu) + get(j + 1, k + 1) * fu) * fw; };
+  flanks.set(geo, at); return at;
+}
+// A saddle put on this horse: wherever it would sink into the back, or into a paper blanket, it is pushed out to lie on top.
+export function seatSaddle(g, body) {
+  const barrel = body.children.find((o) => o.isMesh && !o.userData.outline && o.name !== 'blanket'); if (!barrel) return g;
+  const at = flankOf(barrel.geometry), over = HORSE_VIS.saddle.over; let part = 0;
+  for (const m of g.children) {
+    m.updateMatrix(); const geo = m.geometry.clone().applyMatrix4(m.matrix), p = geo.attributes.position, lift = over[Math.min(part++, over.length - 1)]; m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); m.scale.set(1, 1, 1); m.geometry = geo;
+    if (part <= 2) { // the cloth and the seat lie on it all over
+      for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i) - 1.5, r = Math.hypot(x, y), a = Math.atan2(x, y), k = Math.max(r, at(a, p.getZ(i)) + lift) / r; p.setXY(i, x * k, 1.5 + y * k); }
+    } else { // the rest moves out as it is
+      const c = geo.boundingBox || (geo.computeBoundingBox(), geo.boundingBox), z = (c.min.z + c.max.z) / 2, side = Math.sign(Math.round((c.min.x + c.max.x) * 10));
+      if (side) { let need = 0; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i) - 1.5; need = Math.max(need, at(Math.atan2(x, y), z) + lift - Math.hypot(x, y)); } geo.translate(side * Math.min(0.12, need), 0, 0); }
+    }
+    geo.computeVertexNormals();
   }
   return g;
 }

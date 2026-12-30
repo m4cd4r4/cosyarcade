@@ -8,8 +8,13 @@ import { HOME } from './islands/home.js';
 import { STABLE } from './islands/stable.js';
 import { HOUSE } from './islands/house.js';
 import { UPSTAIRS } from './islands/upstairs.js';
+import { CAFE } from './islands/cafe.js';
+import { WHALE } from './islands/whale.js';
+import { PRESS } from './islands/press.js';
+import { REEF } from './islands/reef.js';
 import { VILLAGE } from './islands/village.js';
 import { GAMES_ISLE } from './islands/games.js';
+import { CHAPTERS } from './story/index.js';
 
 export const TUNING = {
   ...HOME.shape,         // ISLAND_R, WOBBLE, BEACH, START: Home Isle's outline (islands/home.js)
@@ -25,6 +30,10 @@ export const TUNING = {
   REACH: 3.4,            // how far the action button reaches, from the cat's centre
   REACH_CONE: 0.9,       // half-angle (radians, about 52 degrees) in front of the cat where REACH applies in full
   REACH_NEAR: 0.6,       // outside the cone, only things within REACH * this are in reach
+  REACH_ROUND: ['boat', 'queen', 'nap', 'coral', 'bubbles'], // things to stand beside, not to face: the whole REACH counts whichever way the cat faces, once nothing else is the target
+  REACH_LEAN: -0.35,    // leaning on a solid thing takes the button from a thing further off, unless it is behind the cat (the cosine of the angle off its heading)
+  REACH_AHEAD: 0.17,     // a thing the cat looks at this squarely (radians, about 10 degrees) keeps the button from one leaned on outside the cone
+  TAP_SIDE: 1.22,        // a tapped solid thing: the cat stops at most this far round it from the camera's side (radians, 70 degrees), so it is never hidden behind
   REACH_TOUCH: 0.3,      // a solid thing the cat is leaning on (within this of touching it) is in reach whichever way the cat faces
   FRUIT_MIN: 1,          // a shaken tree drops this many fruit at least ...
   FRUIT_MAX: 3,          // ... and at most
@@ -35,7 +44,7 @@ export const TUNING = {
   POCKET_SLOTS_BY_LEVEL: { kindy: 6, 'pre-primary': 6, 'year-1': 12, 'year-2': 12 }, // the child's profile level -> slots
   POCKET_SLOTS_DEFAULT: 6, // no level known (a game opened with no child picked)
   STACK: 10,             // the same kind stacks in one slot up to this many
-  HEARTS_PER_ITEM: 1,    // emptying the pocket into the basket: hearts for each item
+  HEARTS_PER_KIND: 1,    // emptying the pocket into the basket: hearts for each kind of thing, once a day (so growing something new beats shaking one tree)
   SAVE_MS: 4000,         // while walking, the cat's place is saved this often
   GROUND_MAX: 200,       // most fruit kept on the ground in a save
   GROW_STAGES: 4,        // a crop's stages: seed, sprout, bud, grown; each watered sleep moves it up one
@@ -43,7 +52,7 @@ export const TUNING = {
   SPOT_GAP: 5,           // spacious rule: open ground, edge to edge, between activity spots of different groups
   SPOT_CLEAR: 3,         // spacious rule: solid scenery stays this far, edge to edge, from every activity spot
   WALK_MAX_S: 5,         // spacious rule: the longest straight walk from the start point to an activity spot, in seconds at WALK_SPEED
-  ISLAND_HEARTS: { stable: 5, village: 15, games: 25 }, // the boat sails to an island once the child has this many hearts (a threshold, never spent); home is always open. Critter Village (phase 5) sits between the bathroom (10) and the laundry (20), Games Isle (phase 6) between the laundry and the living room (30)
+  ISLAND_HEARTS: { stable: 5, village: 40, games: 90 }, // the boat sails to an island once the child has this many hearts (a threshold, never spent); home is always open. Critter Village (phase 5) sits between the bathroom (20) and the laundry (65), Games Isle (phase 6) between the laundry and the living room (30)
   SAIL_MS: 3000,         // the crossing takes about this long; any press skips it
   HORSE: {               // the horse in the paddock (horsesim.js)
     SPEED: 1.6,          // units per second: an amble, so a 4-year-old can walk up to it
@@ -108,7 +117,7 @@ export const TUNING = {
     SCRUB_GLIDE_S: 0.8,  // held on over a clean spot this long, the sponge moves to the next dirty one
     BATH_SPOTS: 4,       // bubble patches to scrub off the cat in the bath (the washing-up's SCRUB_S and SCRUB_GLIDE_S)
     TEETH_SPOTS: 3,      // spots to brush off the smile in the mirror
-    ROOM_HEARTS: { bath: 10, laundry: 20, living: 30 },   // upstairs rooms open at these hearts (thresholds, never spent); the stairs open with the first
+    ROOM_HEARTS: { bath: 20, laundry: 65, living: 120 },   // upstairs rooms open at these hearts (thresholds, never spent); the stairs open with the first
     PRINT_GAP: 2.0,      // muddy paws (after gardening, once the bathroom is open) leave a print on the floor every this far walked indoors
     PRINTS_MAX: 8,       // and never more than this many prints in the whole house, both floors
     SWEEP_PASSES: 3,     // presses of the broom to sweep one print away
@@ -120,19 +129,61 @@ export const TUNING = {
     JIGSAW_DEFAULT: 4,
     SNAP: 0.45,          // a jigsaw piece dropped within this many slot widths of its own slot snaps in; anywhere else it slides back
   },
+  CAFE: {                // the café on Critter Village (cafesim.js; the room is islands/cafe.js)
+    MIN: 2, MAX: 3,      // things in the pot: enough to stir, and full
+    SEATS: 3,            // tables for the critters who live there
+    BURPS: 12,           // bubbles under the ceiling (islands/cafe.js slots); one more and the oldest pops
+    HEARTS: 1,           // for the first dish eaten each day
+  },
+  WHALE: {               // the wooden whale on Games Isle (whalesim.js; the room is islands/whale.js)
+    THINGS: ['water', 'apple', 'ball'],   // what stands by its door to carry in
+    BOUNCE: [0.7, 1.2, 1.8, 2.4, 3.0, 3.6],   // how high the drum throws the cat, a press each time for the next
+    GRAVITY: 17,
+    POP: 3,              // out of the blowhole the cat lands on the drum and bounces this high (a level of BOUNCE)
+    HEARTS: 1,           // for the first ride of each day
+  },
+  PRESS: {               // the press house on Stable Isle (presssim.js; the room is islands/press.js)
+    THINGS: ['tulip', 'daisy', 'fern', 'gumleaf', 'feather', 'horseshoe', 'apple', 'shell'],   // on its shelf, never used up
+    BED: 2,              // things in the press at once
+    JUMPS: 3,            // presses until the paper is done
+    PLACES: ['sail', 'blanket', 'walls'],   // where a sheet can go
+    HEARTS: 1,           // for the first sheet hung each day
+  },
+  VISIT: {               // a friend sails home with the cat (visitsim.js)
+    FRIEND: 1,           // errands done for a critter before it would come
+    BOND: 6,             // and the horse's bond points
+    HEARTS: 1,           // for joining in, once a visit
+    SCENES: ['tower', 'bath', 'drums', 'ghost', 'bed', 'sofa', 'window'],   // what it gets up to ('window' is the horse's)
+  },
   VILLAGE: {             // Critter Village (phase 5, critsim.js; the island is islands/village.js)
-    RESIDENTS: ['quokka', 'kookaburra', 'emu'],   // shared/cast ids, in the order they move in (the first on the first visit)
+    RESIDENTS: ['quokka', 'kookaburra', 'emu', 'kangaroo', 'magpie', 'goanna', 'swan'],   // shared/cast ids, in the order they move in (the first on the first visit)
     WISHES: {            // what each asks for, in turn: fruit (the trees always give) and crops (only while the child has or grows that crop)
       quokka: ['apple', 'carrot', 'pear', 'tulip', 'orange', 'lettuce'],
       kookaburra: ['orange', 'tomato', 'apple', 'sunflower', 'pear', 'pumpkin'],
       emu: ['pear', 'lettuce', 'orange', 'carrot', 'apple', 'tulip'],
+      kangaroo: ['apple', 'lettuce', 'pear', 'carrot', 'orange', 'sunflower'],
+      magpie: ['orange', 'tulip', 'apple', 'tomato', 'pear', 'carrot'],
+      goanna: ['pear', 'tomato', 'orange', 'pumpkin', 'apple', 'lettuce'],
+      swan: ['apple', 'lettuce', 'orange', 'tulip', 'pear', 'sunflower'],
     },
+    // Odd wishes: every other request is for "something red" or "something round". Anything on its list is right, and the child picks
+    // what to bring. The critter then keeps the things and does something with them (villagegame.js KEEPS).
+    ODD: {
+      'is-red': ['apple', 'tomato', 'tulip'], 'is-orange': ['orange', 'carrot', 'pumpkin'], 'is-green': ['pear', 'lettuce'],
+      'is-round': ['orange', 'apple', 'tomato', 'pumpkin'], 'is-flower': ['tulip', 'sunflower'],
+    },
+    ODD_WISHES: {
+      quokka: ['is-round', 'is-red', 'is-flower', 'is-green'], kookaburra: ['is-orange', 'is-flower', 'is-round', 'is-red'], emu: ['is-green', 'is-round', 'is-flower', 'is-orange'],
+      kangaroo: ['is-round', 'is-green', 'is-orange', 'is-red'], magpie: ['is-red', 'is-flower', 'is-orange', 'is-round'], goanna: ['is-green', 'is-red', 'is-orange', 'is-flower'], swan: ['is-orange', 'is-round', 'is-flower', 'is-green'],
+    },
+    KEEP: 6,             // how many of those things a critter keeps; the oldest goes when a new one comes
     REQ_BY_LEVEL: { kindy: [1, 2], 'pre-primary': [1, 2], 'year-1': [2, 3], 'year-2': [2, 3] },   // how many things a request asks for (min, max), by the child's level; it steps up one each errand and back round
     REQ_DEFAULT: [1, 2],
-    TWO_KINDS: ['year-1', 'year-2'],   // these levels' every other request (an odd friendship count) also asks for 1 of a second thing (slice 4)
+    TWO_KINDS: ['year-1', 'year-2'],   // these levels' every second plain request also asks for 1 of a second thing (slice 4)
     HEARTS: 1,           // hearts for each errand done
     FRIEND_MAX: 5,       // friendship points (one per errand) that fill a resident's meter
-    STICKERS: { quokka: 'village-quokka', kookaburra: 'village-kooka', emu: 'village-emu' },   // the sticker each gives when its meter fills (shared/stickers.js); the next critter moves in then
+    MOVE_IN: 2,          // friendship points with one critter before the next moves in
+    STICKERS: { quokka: 'village-quokka', kookaburra: 'village-kooka', emu: 'village-emu', kangaroo: 'village-roo', magpie: 'village-magpie', goanna: 'village-goanna', swan: 'village-swan' },   // the sticker each gives when its meter fills (shared/stickers.js)
     // The swap stall (slice 2, critsim.js buy): furniture for things, never hearts. Each piece once; it goes into the bag.
     FURNITURE: ['chair', 'table', 'rug', 'lamp', 'plant', 'shelf', 'beanbag', 'frame'],
     PRICE_BAND: { kindy: 'young', 'pre-primary': 'young', 'year-1': 'old', 'year-2': 'old' },   // which price list a level pays
@@ -160,32 +211,37 @@ export const TUNING = {
     BAND_DEFAULT: 'young',
     HEARTS: 1,           // the first round of each game each day: a heart (every round is a star, the World's level end)
     STICKERS: { pairs: 'games-pairs', sort: 'games-sort', pattern: 'games-pattern', fish: 'games-fish' },   // the first round ever of each game: its sticker (shared/stickers.js)
+    GROW_EVERY: 3,       // rounds finished before a game deals its next size up (never back down, and it never says so)
+    RUNGS: {             // which of a game's SIZES a child starts at, and the biggest it grows to
+      pairs: { young: [0, 3], old: [3, 5] }, sort: { young: [0, 2], old: [2, 3] }, pattern: { young: [0, 3], old: [3, 5] }, fish: { young: [0, 2], old: [3, 5] },
+    },
     PAIRS: {
-      CARDS: { young: 6, old: 12 },      // cards on the table: 3 pairs (2 x 3) or 6 pairs (3 x 4)
+      SIZES: [6, 8, 10, 12, 16, 18],     // cards on the table
       PREVIEW_MS: { young: 2000, old: 0 },   // every card shows its face this long at the start (a helping hand for a 4-year-old)
       MISS_MS: 1000,     // two that differ stay up this long, then turn back
       KINDS: ['apple', 'carrot', 'pear', 'tulip', 'pumpkin', 'sunflower', 'orange', 'tomato', 'lettuce'],   // the pictures: the game's own things
     },
     SORT: {
-      ROUNDS: { young: ['colour'], old: ['colour', 'shape', 'count'] },   // the rounds on one board, in this order; together they are one round for the rewards
-      THINGS: 6,         // things in a colour or a shape round: the same number for each basket (2 each)
+      // the rounds on one board, in this order (together they are one round for the rewards), and how many baskets stand under them
+      SIZES: [{ rounds: ['colour'], baskets: 3 }, { rounds: ['colour', 'shape'], baskets: 3 }, { rounds: ['colour', 'shape', 'count'], baskets: 3 }, { rounds: ['colour', 'shape', 'count'], baskets: 4 }],
+      EACH: 2,           // things for each basket in a colour or a shape round
       // colour round: the baskets' colours and the things of each colour (the game's own fruit and crops first; a few more
       // that are plainly that colour, so no picture is in two minds: no pear, it is green or yellow)
-      COLOURS: { red: ['apple', 'tomato', 'strawberry'], yellow: ['sunflower', 'lemon', 'banana'], green: ['lettuce', 'greenApple', 'broccoli'] },
-      SHAPES: ['round', 'long', 'star'],   // shape round: the baskets' shapes; each thing is one of them, every thing a different colour so colour is no help
-      COUNTS: [1, 2, 3], // counting round: the baskets' dots; each takes that many, 6 things in all
+      COLOURS: { red: ['apple', 'tomato', 'strawberry'], yellow: ['sunflower', 'lemon', 'banana'], green: ['lettuce', 'greenApple', 'broccoli'], purple: ['grapes', 'aubergine'] },
+      SHAPES: ['round', 'long', 'star', 'triangle'],   // shape round: the baskets' shapes; each thing is one of them, every thing a different colour so colour is no help
+      COUNTS: [1, 2, 3, 4], // counting round: the baskets' dots; each takes that many
       COUNT_KINDS: ['apple', 'carrot', 'orange', 'tomato', 'pumpkin'],   // counting round: one picture for every thing, picked each round
     },
     PATTERN: {
-      LEN: { young: 3, old: 5 },         // pebbles in the row to copy
-      COLOURS: { young: 3, old: 4 },     // how many pebble colours, the first of KINDS (the tray holds one of each)
+      // pebbles in the row to copy, and how many pebble colours, the first of KINDS (the tray holds one of each)
+      SIZES: [{ len: 3, colours: 3 }, { len: 4, colours: 3 }, { len: 4, colours: 4 }, { len: 5, colours: 4 }, { len: 6, colours: 4 }, { len: 7, colours: 4 }],
       KINDS: ['red', 'blue', 'yellow', 'green'],   // the pebble colours, each with its own white mark (patternui.js) so colour-weak eyes tell them apart too
     },
     FISH: {
-      WINDOW_MS: { young: 1500, old: 1000 },   // after the float dips, a pull this soon lands the fish (VILLAGE-PLAN's generous window)
+      // win: after the float dips, a pull this soon lands the fish (VILLAGE-PLAN's generous window); round: fish to a round
+      SIZES: [{ win: 1500, round: 3 }, { win: 1500, round: 4 }, { win: 1400, round: 5 }, { win: 1000, round: 3 }, { win: 1000, round: 4 }, { win: 900, round: 5 }],
       WAIT_MS: [2000, 5000],   // after a cast, the fish's shadow takes this long (picked each time) to swim to the float
       AGAIN_MS: 1400,          // a fish missed swims off; the next one sets out after this
-      ROUND: 3,                // fish to a round
       KINDS: ['blue', 'orange', 'pink'],   // the fish, drawn in code (fishgame.js), picked at random for each catch
     },
   },
@@ -203,6 +259,21 @@ export const TUNING = {
     TINTS: 4,            // once every gift is owned, each present gives the next one in turn a new colour (of this many), for ever
     BIG_EVERY: 5,        // every this many presents opened (boards finished on any days, never in a row) a big present is built
     BIG: ['playground'], // the big presents in order: a swing and a slide by Home Isle's garden; the second (a Critter Village playground) is a later phase's
+  },
+  REEF: {                // the reef under the boat that becomes an island (reefsim.js; its spots: islands/reef.js)
+    RISE: 25,            // this many pieces down and it is an island (one piece a finished board, on any days)
+    MAX: 90,             // the most pieces it ever holds, planted and in the shallows
+    COLOURS: 6,          // colours a coral can have; each is a note too
+    LEAST: 2,            // at least this many corals to pick from
+    PLAIN: ['plant', 'bed'],   // stand-ins for a board nobody wrote down, by a child who has no counts yet
+    // what each job leaves behind: a shape by what was done, a material by where
+    SHAPE: {
+      plant: 'buds', water: 'buds', crop: 'buds', fruit: 'buds', bed: 'cups', toys: 'cups', cook: 'cups', dishes: 'cups', place: 'cups',
+      bath: 'bubbles', laundry: 'bubbles', wash: 'bubbles', feed: 'arch', drink: 'arch', brush: 'arch', muck: 'arch', ride: 'arch',
+      help: 'pair', swap: 'pair', play: 'tower', 'bug-home': 'wings', 'bug-stable': 'wings',
+    },
+    MATERIAL: { home: 'clay', stable: 'paper', village: 'felt', games: 'wood' },
+    TUNE: { NOTES: 8, REACH: 14, GAP_MS: 230 },   // a pressed coral and its neighbours: how many, how far away, ms between them
   },
   BOOK: {                // the picture book (phase 8, booksim.js): bugs caught with the net, recorded with the fish, the garden and friends
     // the bugs, by id (a save key): the island each lives on and the props it sits on (each island file lists its `perches`)
@@ -225,7 +296,7 @@ export const TUNING = {
 };
 
 // The Home Isle data (outline, props) lives in islands/home.js; other islands are more files like it.
-export const ISLANDS = { home: HOME, stable: STABLE, village: VILLAGE, games: GAMES_ISLE, house: HOUSE, upstairs: UPSTAIRS };   // house: the scene through Home Isle's door, upstairs: up its stairs (indoor: never a boat's destination)
+export const ISLANDS = { home: HOME, stable: STABLE, village: VILLAGE, games: GAMES_ISLE, house: HOUSE, upstairs: UPSTAIRS, cafe: CAFE, whale: WHALE, press: PRESS, reef: REEF };   // house: the scene through Home Isle's door, upstairs: up its stairs (indoor: never a boat's destination)
 export const LAYOUT = HOME.layout;
 // Every floor square furniture can stand on (phase 5, decorating), with the floor (scene) it is on.
 export const DECOR_SQUARES = [...HOUSE.decor.map((q) => ({ ...q, f: 'house' })), ...UPSTAIRS.decor.map((q) => ({ ...q, f: 'upstairs' }))];
@@ -354,9 +425,10 @@ export class Walker {
       if (moved < T.WALK_SPEED * dt * 0.2) this.stuckMs += dt * 1000; else this.stuckMs = 0;
       if (this.stuckMs > T.STUCK_MS) this.target = null;
     }
-    // turn to face the way it walks (atan2(x, z): 0 = facing +z, towards the viewer)
-    if (moved > 1e-4) {
-      const goal = Math.atan2(this.x - ox, this.z - oz);
+    // turn to face the way it is sent (atan2(x, z): 0 = facing +z, towards the viewer): pushed into a round prop it slides
+    // along it still facing it, so the button stays on what the child walked up to. Gliding to a stop: the way it moves.
+    if (want > 0 || moved > 1e-4) {
+      const goal = want > 0 ? Math.atan2(dx, dz) : Math.atan2(this.x - ox, this.z - oz);
       let d = goal - this.heading;
       while (d > Math.PI) d -= Math.PI * 2;
       while (d < -Math.PI) d += Math.PI * 2;
@@ -372,23 +444,34 @@ export class Walker {
 // One button does the right thing for what is in front of the cat. Things are { id, x, z, ... }.
 // The target is the nearest thing within REACH inside the cone round the cat's heading; when none
 // is in the cone, the nearest within REACH * REACH_NEAR in any direction; else nothing.
-// A solid thing ({ r, solid }) the cat is leaning on counts as near however big it is: pushing into a round
-// prop slides the cat along it and turns it sideways, so a wide one (the hay store) would never be in the cone.
+// A solid thing ({ r, solid }) the cat is leaning on counts as near however big it is, and wins over a thing in the cone
+// that is further from the cat, edge to edge: a cat against the bookshelf, turned a little to the lamp, reads the story.
+// A thing in the cone that it leans on too, or stands on (a garden square), keeps the button; so does one with the
+// leaned-on thing behind the cat (REACH_LEAN), and so does one it looks at squarely (REACH_AHEAD) with the leaned-on thing
+// outside the cone: beside the bookshelf but facing the lamp, it is the lamp.
 // heading: radians, 0 = facing +z (towards the viewer), as Walker.heading.
+// A dock, the Queen, a bed to curl up in, a coral and the bubbles (REACH_ROUND) are in reach from any side, but only when nothing else is.
 // A thing may name its own reach (t.reach, in place of REACH). A `low` thing (a bug, phase 8) is taken only when no other
 // thing is in reach: a bug on a flower never takes a press meant for a tree, a dock or a trough.
 export function pickTarget(cat, things, T = TUNING) {
   const fx = Math.sin(cat.heading || 0), fz = Math.cos(cat.heading || 0);
   const best = [{ cone: null, coneD: Infinity, near: null, nearD: Infinity }, { cone: null, coneD: Infinity, near: null, nearD: Infinity }];
+  let lean = null, leanD = Infinity, leanCos = 1, coneCos = 0, round = null, roundD = Infinity;
+  const edge = (t, d) => d - (t.r || 0), leansOn = (t, d) => !!t.solid && !t.low && edge(t, d) <= T.CAT_R + T.REACH_TOUCH;
   for (const t of things) {
     const dx = t.x - cat.x, dz = t.z - cat.z, d = Math.hypot(dx, dz), R = t.reach ?? T.REACH, b = best[t.low ? 1 : 0];
     if (d > R) continue;
     const cos = d < 1e-6 ? 1 : (dx * fx + dz * fz) / d;
-    if (Math.acos(Math.max(-1, Math.min(1, cos))) <= T.REACH_CONE) { if (d < b.coneD) { b.cone = t; b.coneD = d; } }
+    if (Math.acos(Math.max(-1, Math.min(1, cos))) <= T.REACH_CONE) { if (d < b.coneD) { b.cone = t; b.coneD = d; if (!t.low) coneCos = cos; } }
+    if (leansOn(t, d) && cos >= T.REACH_LEAN && edge(t, d) < leanD) { lean = t; leanD = edge(t, d); leanCos = cos; }
     const nearR = Math.max(R * T.REACH_NEAR, t.solid ? (t.r || 0) + T.CAT_R + T.REACH_TOUCH : 0);
     if (d <= nearR && d < b.nearD) { b.near = t; b.nearD = d; }
+    if (d < roundD && T.REACH_ROUND.includes(t.act)) { round = t; roundD = d; }
   }
-  return best[0].cone || best[0].near || best[1].cone || best[1].near;
+  const c = best[0].cone, cD = best[0].coneD;
+  const squarely = coneCos >= Math.cos(T.REACH_AHEAD) && leanCos < Math.cos(T.REACH_CONE);
+  if (lean && !(c && (squarely || leansOn(c, cD) || edge(c, cD) < leanD))) return lean;
+  return c || best[0].near || best[1].cone || best[1].near || round;
 }
 
 // A tap picks the thing nearest the finger on screen, within maxPx (hits: [{ t, d }], d in pixels). As pickTarget, a `low` thing
@@ -399,6 +482,34 @@ export function pickTap(hits, maxPx) {
     if (t.low) { if (d < lowD) { low = t; lowD = d; } } else if (d < bestD) { best = t; bestD = d; }
   }
   return best || low;
+}
+// The shapes under the finger (hits: [{ d, t }] a thing or [{ d, wall }] solid scenery, d along the ray) and the thing pickTap found
+// near it: the nearest shape wins when it is a thing, except over a bug by the finger; else the near thing; else the scenery.
+export function pickTouch(hits, near = null) {
+  const first = hits.reduce((a, h) => (!a || h.d < a.d ? h : a), null);
+  if (first && first.t && !(near && near.low)) return { t: first.t };
+  return near ? { t: near } : first && first.wall ? { wall: first.wall } : null;
+}
+// How far along a ray (from o, direction v) an upright post { x, z, r, y0, y1 } is met, on its side or its top; Infinity: missed.
+export function hitPost(o, v, p) {
+  const ox = o.x - p.x, oz = o.z - p.z, a = v.x * v.x + v.z * v.z, b = ox * v.x + oz * v.z, c = ox * ox + oz * oz - p.r * p.r, D = b * b - a * c;
+  let best = Infinity;
+  if (a > 1e-9 && D >= 0) { const s = (-b - Math.sqrt(D)) / a, y = o.y + v.y * s; if (s > 0 && y >= p.y0 && y <= p.y1) best = s; }
+  if (v.y < 0 && o.y > p.y1) { const s = (p.y1 - o.y) / v.y; if (Math.hypot(ox + v.x * s, oz + v.z * s) <= p.r) best = Math.min(best, s); }
+  return best;
+}
+// Where the cat stops for a tapped thing at { x, z }, `far` from its middle: on the side it comes from, but never behind it, out of
+// the child's sight (turn: which way round the camera is; null: any side will do). No room there (put moves the spot): the other
+// side, else the side it comes from.
+export function stopBeside(cat, at, far, turn = null, put = (x, z) => ({ x, z }), T = TUNING) {
+  const spot = (a) => ({ x: at.x + Math.sin(a) * far, z: at.z + Math.cos(a) * far });
+  const a = Math.atan2(cat.x - at.x, cat.z - at.z);
+  if (turn === null || !far) return spot(a);
+  const off = Math.atan2(Math.sin(a - turn), Math.cos(a - turn));
+  if (Math.abs(off) <= T.TAP_SIDE) return spot(a);
+  const side = off < 0 ? -1 : 1;
+  for (const s of [side, -side]) { const p = spot(turn + s * T.TAP_SIDE), q = put(p.x, p.z); if (Math.hypot(q.x - p.x, q.z - p.z) <= 0.3) return p; }
+  return spot(a);
 }
 
 // ------------------------------------------------------------------ game state, fruit and the pocket --
@@ -416,7 +527,7 @@ export function newState(layout = LAYOUT) {
   for (const t of fruitTrees(layout)) trees[t.id] = 'full';
   const garden = {};
   for (const s of gardenSquares(layout)) garden[s.id] = 'empty';
-  return { v: SAVE_VERSION, day: 1, hearts: 0, trees, ground: [], pocket: [], basket: {}, island: 'home', cat: null, garden, reached: {}, horse: { coat: null, bond: 0, care: {}, stall: { dirty: false, piles: [] }, saddle: null, rosettes: 0, rosetteDay: 0, bunting: null }, house: newHouse(), village: newVillage(), games: newGames(), today: newToday(), tally: {}, book: newBook(), bookOpened: false, bookPaid: [] };
+  return { v: SAVE_VERSION, day: 1, hearts: 0, trees, ground: [], pocket: [], basket: {}, paid: { day: 0, kinds: [] }, opened: [], rooms: [], island: 'home', cat: null, garden, reached: {}, horse: { coat: null, bond: 0, care: {}, stall: { dirty: false, piles: [] }, saddle: null, rosettes: 0, rosetteDay: 0, bunting: null }, house: newHouse(), village: newVillage(), cafe: newCafe(), whale: newWhale(), press: newPress(), visit: newVisit(), reef: newReef(), story: newStory(), games: newGames(), today: newToday(), tally: {}, book: newBook(), bookOpened: false, bookPaid: [] };
 }
 // The picture book (phase 8; the rules are booksim.js, the shape is here because the save reads it): each page, { id: times
 // found }. bookOpened: the book has been opened once; bookPaid: the pages whose star and sticker have been given.
@@ -427,7 +538,7 @@ export const bookIds = (page, T = TUNING) => (page === 'bugs' ? Object.keys(T.BO
 // Games Isle (phase 6): the mini-games, by id (the rules are gamessim.js; the list is here because the save reads it).
 export const GAMES = ['pairs', 'sort', 'pattern', 'fish'];
 // day: { game: the last day its first-round heart was paid }; done: { game: rounds finished }. Nothing played yet.
-export const newGames = () => ({ day: {}, done: {} });
+export const newGames = () => ({ day: {}, done: {}, size: {} });   // size: how far each game has grown with the child (gamessim.js sizeOf)
 // Today's jobs (phase 7; the rules are todaysim.js, the list is here because the save reads it): each kind of job, the
 // island it counts as (the board's drawing rules), the scene the cat does it in, its place in the day's loose shape the board
 // is listed in (0 the cares: the garden, the horse; 1 errands and games; 2 the house) and its words (words.js LABELS). The one
@@ -458,6 +569,67 @@ export function bump(state, k, n = 1) {
   if (!n) return;
   if (!state.tally || typeof state.tally !== 'object') state.tally = {};
   state.tally[k] = (state.tally[k] || 0) + n;
+}
+// The café (cafesim.js): an empty pot, nobody wearing anything, a clear ceiling.
+export const newCafe = () => ({ pot: [], dish: null, day: 0, wears: {}, burps: [], paid: 0 });
+// The whale (whalesim.js): an empty paw, nothing carried in.
+export const newWhale = () => ({ paw: null, in: {}, paid: 0 });
+// The press house (presssim.js): an empty press, no paper anywhere.
+export const newPress = () => ({ bed: [], jumps: 0, sheet: null, on: {}, paid: 0 });
+// A friend's visit (visitsim.js): nobody has come yet.
+export const newVisit = () => ({ n: 0, day: 0, who: null, scene: null, here: false, inside: false, joined: false });
+function readVisit(v, day, T) {                        // a friend and a scene the game knows, or none; the count alone is kept
+  const out = newVisit();
+  if (!isObj(v)) return out;
+  out.n = whole(v.n, 0) ?? 0;
+  const known = v.who === 'horse' ? v.scene === 'window' : T.VILLAGE.RESIDENTS.includes(v.who) && v.scene !== 'window' && T.VISIT.SCENES.includes(v.scene);
+  if (!known || !Number.isInteger(v.day) || v.day < 1 || v.day > day) return out;
+  return { ...out, day: v.day, who: v.who, scene: v.scene, here: v.here === true, inside: v.inside === true, joined: v.joined === true };
+}
+// The reef (reefsim.js): nothing down yet.
+export const newReef = () => ({ wait: [], boat: [], pieces: [] });
+// Known shapes, materials and colours only, one piece to a spot. A save from before the reef (no `reef` at all) gets a piece for each
+// present opened so far, by what that child has done most, so nothing they did is left out. today and tally are read before this.
+function readReef(v, out, T) {
+  const D = T.REEF, R = newReef(), waiting = out.today.boards - out.today.opened, kinds = Object.keys(D.SHAPE);
+  const pairs = new Set(kinds.map((k) => D.SHAPE[k] + D.MATERIAL[TODAY_JOBS[k].island]));
+  if (!isObj(v)) {
+    const done = kinds.filter((k) => out.tally[k]).sort((a, b) => out.tally[b] - out.tally[a]), from = done.length ? done.slice(0, 8) : D.PLAIN;
+    for (let i = 0; i < Math.min(out.today.opened, D.RISE); i++) { const k = from[i % from.length]; R.pieces.push({ s: D.SHAPE[k], m: D.MATERIAL[TODAY_JOBS[k].island], c: (i * 5 + Math.floor(i / 6) + out.hearts) % D.COLOURS, at: REEF.spots[i].id }); }
+    R.wait = Array.from({ length: Math.min(waiting, D.MAX - R.pieces.length) }, () => []);
+    return R;
+  }
+  const piece = (p) => (isObj(p) && pairs.has(p.s + p.m) && Number.isInteger(p.c) && p.c >= 0 && p.c < D.COLOURS ? { s: p.s, m: p.m, c: p.c, at: null } : null);
+  const spots = new Set(REEF.spots.map((q) => q.id));
+  if (Array.isArray(v.pieces)) for (const p of v.pieces.slice(0, D.MAX)) { const q = piece(p); if (!q) continue; if (p.at === 'sea') q.at = 'sea'; else if (spots.delete(p.at)) q.at = p.at; R.pieces.push(q); }   // a second piece on one spot lies on the beach
+  if (Array.isArray(v.boat)) R.boat = v.boat.map(piece).filter(Boolean).slice(0, D.MAX - R.pieces.length);
+  if (Array.isArray(v.wait)) R.wait = v.wait.filter(Array.isArray).map((ks) => [...new Set(ks)].filter((k) => Object.hasOwn(D.SHAPE, k)).slice(0, 3));
+  const room = D.MAX - R.pieces.length - R.boat.length;
+  while (R.wait.length < Math.min(waiting, room)) R.wait.push([]);   // a present still to open always has its coral
+  R.wait.length = Math.min(R.wait.length, Math.max(0, room));
+  return R;
+}
+// The story (storysim.js): no letter opened yet.
+export const newStory = () => ({ ch: null, beat: 0, got: [], picks: {}, ate: null, done: [], turned: 0, by: null, read: null });
+function readStory(v, day, T) {                        // known chapters only; one under way keeps its place
+  const out = newStory();
+  if (!isObj(v)) return out;
+  if (['listen', 'sound', 'read', 'story'].includes(v.read)) out.read = v.read;
+  if (Array.isArray(v.done)) out.done = CHAPTERS.filter((c) => v.done.includes(c.id)).map((c) => c.id);
+  if (out.done.includes(v.by) && Number.isInteger(v.turned) && v.turned >= 1 && v.turned <= day) { out.turned = v.turned; out.by = v.by; }
+  const c = CHAPTERS.find((x) => x.id === v.ch && !out.done.includes(x.id)), beat = c && Number.isInteger(v.beat) ? c.beats[v.beat] : null;
+  if (beat) {
+    out.ch = c.id; out.beat = v.beat;
+    const ids = beat.jobs.map((j) => j.id), has = (id) => Array.isArray(v.got) && v.got.includes(id);
+    out.got = beat.any ? ids.filter(has) : ids.slice(0, ids.filter((id, i) => ids.slice(0, i + 1).every(has)).length);   // one after another: no gaps
+    if (out.got.length === ids.length) out.got.pop();   // all done would have moved on: the last one is to do again, never stuck
+    if (Array.isArray(v.ate) && v.ate.length >= T.CAFE.MIN && v.ate.length <= T.CAFE.MAX && v.ate.every((k) => ITEMS.includes(k))) out.ate = [...v.ate];
+  }
+  for (const x of CHAPTERS) for (const j of x.beats.flatMap((b) => b.jobs)) {
+    const k = isObj(v.picks) && isObj(v.picks[x.id]) ? v.picks[x.id][j.id] : null;
+    if (j.pick && j.pick.includes(k)) out.picks[x.id] = { ...out.picks[x.id], [j.id]: k };
+  }
+  return out;
 }
 // Critter Village (phase 5): nobody has moved in yet (the first resident does on the first visit, critsim.js arrive).
 export const newVillage = () => ({ residents: {}, bag: [], placed: [], placedOnce: [] });   // bag: the furniture bought at the swap stall (slice 2);
@@ -495,10 +667,14 @@ export const newHouse = () => ({ bed: 0, toys: {}, dishes: 0, meal: null, pj: fa
 // airer = [{ k, dry }] hung up (a sleep dries them). Each kind of TUNING.HOUSE.LAUNDRY is in at most one of these at a time.
 export const newLaundry = () => ({ basket: [], washer: null, airer: [] });
 const inLaundry = (L, k) => L.basket.includes(k) || (L.washer && L.washer.items.includes(k)) || L.airer.some((a) => a.k === k);
+// An upstairs room is open at its hearts (a threshold, never spent), and for good if it was open before the numbers went up:
+// state.rooms, filled once by migrate() from a save of the first public version (v10 or older).
+const ROOMS_V10 = { bath: 10, laundry: 20, living: 30 };
+export const roomOpen = (state, room, T = TUNING) => state.hearts >= T.HOUSE.ROOM_HEARTS[room] || !!state.rooms?.includes(room);
 // A thing used in play goes in the laundry basket: only once the laundry room is open (before that the house simply has
 // enough), and never a kind already somewhere in the basket, the washer or on the airer. Returns true when it went in.
 export function soil(state, k, T = TUNING) {
-  if (!state.house || state.hearts < T.HOUSE.ROOM_HEARTS.laundry || !T.HOUSE.LAUNDRY.includes(k)) return false;
+  if (!state.house || !roomOpen(state, 'laundry', T) || !T.HOUSE.LAUNDRY.includes(k)) return false;
   const L = state.house.laundry;
   if (inLaundry(L, k)) return false;
   L.basket.push(k);
@@ -613,14 +789,26 @@ export function pickUp(state, x, z, slots, T = TUNING, can = () => true) {
   return { got, full };
 }
 
+// The places that open by hearts, and the ones open now whose opening the child has not been shown yet (opengame.js shows each
+// once), nearest number first.
+// The reef opens by its corals, never by hearts: risen() is the one place that says whether it is an island.
+export const OPENINGS = ['stable', 'village', 'games', 'bath', 'laundry', 'living', 'reef'];
+export const risen = (state, T = TUNING) => (state.reef ? state.reef.pieces.length : 0) >= T.REEF.RISE;
+export const openAt = (id, T = TUNING) => T.ISLAND_HEARTS[id] ?? T.HOUSE.ROOM_HEARTS[id] ?? Infinity;
+export const openingsDue = (state, T = TUNING) => OPENINGS.filter((id) => !state.opened.includes(id) && (id === 'reef' ? risen(state, T) : state.hearts >= openAt(id, T))).sort((a, b) => openAt(a, T) - openAt(b, T));
+export function noteOpened(state, id) { if (OPENINGS.includes(id) && !state.opened.includes(id)) state.opened.push(id); return state; }
+
 // The house basket: the action at it empties the whole pocket in. Every item is kept in the basket
-// (it feeds the horses and the requests in later phases) and gives HEARTS_PER_ITEM hearts, the one currency.
-// Returns { items, hearts } for what moved.
+// (it feeds the horses and the requests in later phases). The first of each kind that day gives HEARTS_PER_KIND hearts, the one
+// currency; more of the same kind are welcome and give none until after a sleep. Returns { items, hearts } for what moved.
 export function emptyPocket(state, T = TUNING) {
   let items = 0;
+  if (state.paid.day !== state.day) state.paid = { day: state.day, kinds: [] };
+  const fresh = [...new Set(state.pocket.map((s) => s.k))].filter((k) => !state.paid.kinds.includes(k));
+  state.paid.kinds.push(...fresh);
   for (const s of state.pocket) { state.basket[s.k] = (state.basket[s.k] || 0) + s.n; items += s.n; }
   state.pocket = [];
-  const hearts = items * T.HEARTS_PER_ITEM;
+  const hearts = fresh.length * T.HEARTS_PER_KIND;
   state.hearts += hearts;
   return { items, hearts };
 }
@@ -636,6 +824,8 @@ export const nextVariant = (prev, count) => (prev % count) + 1;
 // hearts stay exactly as they were.
 export function sleep(state, T = TUNING) {
   state.day++;
+  if (state.visit) state.visit.here = false;   // a friend who came to stay has gone home by the morning
+  state.paid = { day: 0, kinds: [] };   // a new day: the basket pays for every kind again
   for (const id of Object.keys(state.trees)) state.trees[id] = 'full';
   for (const sq of Object.values(state.garden || {})) {
     if (sq === 'empty' || !sq.watered) continue;
@@ -656,7 +846,7 @@ export function sleep(state, T = TUNING) {
 // for this child (shared/settings.js): every island sails, and still no heart is spent.
 export function canSail(state, to, T = TUNING, open = false) {
   if (!ISLANDS[to] || ISLANDS[to].indoor) return false;
-  return to === 'home' || open || !!state.reached?.[to] || state.hearts >= (T.ISLAND_HEARTS[to] ?? Infinity);
+  return to === 'home' || open || !!state.reached?.[to] || (to === 'reef' ? risen(state, T) : state.hearts >= (T.ISLAND_HEARTS[to] ?? Infinity));
 }
 
 // The action at a dock: sail to island `to`. Refused (false, nothing changed) while it is closed. Otherwise
@@ -665,6 +855,7 @@ export function sailTo(state, to, T = TUNING, open = false) {
   if (!canSail(state, to, T, open)) return false;
   if (to !== 'home') state.reached[to] = true;
   state.island = to;
+  if (to !== 'home' && state.visit) state.visit.here = false;   // and goes home when the cat sails off
   state.cat = null;
   return true;
 }
@@ -697,7 +888,10 @@ export function sailTo(state, to, T = TUNING, open = false) {
 // bookPaid: [page], and the tally's bug-home and bug-stable. A blob with no `book` (v1 to v9) is back-filled once: the Garden page from the
 // crop and fruit kinds in the basket and the pocket now, the Friends page from the residents moved in and the horse once its coat is
 // chosen, each at 1 and paying nothing; Bugs and Fish start empty. A blob with a `book` is read as it is (never back-filled again).
-export const SAVE_VERSION = 10;
+// v11 adds paid: { day, kinds: [thing] }, the kinds the basket has paid a heart for that day; a v1 to v10 blob has none paid. And
+// opened: [placeId], the islands and rooms whose opening has been shown; a v1 to v10 blob has seen every place its hearts already open.
+// And rooms: [roomId], the rooms upstairs a v1 to v10 blob had open at the lower numbers of its day: they stay open (roomOpen).
+export const SAVE_VERSION = 11;
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const whole = (v, min, max = Infinity) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, Math.floor(v))) : null);
 const count = (v) => (typeof v === 'number' && Number.isFinite(v) && v >= 1 ? Math.floor(v) : null);   // a quantity: 1 or more, else not an item
@@ -723,6 +917,10 @@ export function migrate(data, layout = LAYOUT, T = TUNING) {
   if (isObj(data.basket)) {
     for (const k of ITEMS) { const n = count(data.basket[k]); if (n !== null) out.basket[k] = n; }
   }
+  const older = Number.isInteger(data.v) && data.v < 11, rooms = Array.isArray(data.rooms) ? data.rooms : [];
+  out.rooms = Object.keys(ROOMS_V10).filter((id) => (older ? out.hearts >= ROOMS_V10[id] : rooms.includes(id)));
+  out.opened = OPENINGS.filter((id) => (Array.isArray(data.opened) ? data.opened : openingsDue(out, T)).includes(id) || out.rooms.includes(id));
+  if (isObj(data.paid) && data.paid.day === out.day && Array.isArray(data.paid.kinds)) out.paid = { day: out.day, kinds: ITEMS.filter((k) => data.paid.kinds.includes(k)) };
   if (isObj(data.garden)) for (const id of Object.keys(out.garden)) out.garden[id] = squareOf(data.garden[id], T);   // a v1 blob has none: empty beds
   if (isObj(data.trees)) for (const id of Object.keys(out.trees)) if (data.trees[id] === 'bare') out.trees[id] = 'bare';
   if (Array.isArray(data.ground)) {
@@ -796,9 +994,12 @@ export function migrate(data, layout = LAYOUT, T = TUNING) {
       if (!isObj(r)) continue;
       const res = { friend: whole(r.friend, 0, VT.FRIEND_MAX) ?? 0, req: null, doneDay: 0, wish: whole(r.wish, 0, (VT.WISHES[id] || []).length - 1) ?? 0 };
       const q = r.req;                                  // an open request: a known thing, how many, how many handed in so far (fewer than all)
-      if (isObj(q) && ITEMS.includes(q.k) && count(q.n) !== null) {
+      if (Number.isInteger(r.asked) && r.asked > 0) res.asked = Math.min(r.asked, 9999);
+      const kept = Array.isArray(r.kept) ? r.kept.filter((k) => ITEMS.includes(k)).slice(-VT.KEEP) : [];
+      if (kept.length) res.kept = kept;
+      if (isObj(q) && (ITEMS.includes(q.k) || VT.ODD[q.k]) && count(q.n) !== null) {
         const n = Math.min(count(q.n), 9), a = q.and;   // a.: a second thing (year 1-2), another kind; the two are never both full
-        if (isObj(a) && ITEMS.includes(a.k) && a.k !== q.k && count(a.n) !== null) {
+        if (isObj(a) && ITEMS.includes(q.k) && ITEMS.includes(a.k) && a.k !== q.k && count(a.n) !== null) {
           const n2 = Math.min(count(a.n), 9), got = whole(q.got, 0, n) ?? 0;
           res.req = { k: q.k, n, got, and: { k: a.k, n: n2, got: whole(a.got, 0, got >= n ? n2 - 1 : n2) ?? 0 } };
         } else res.req = { k: q.k, n, got: whole(q.got, 0, n - 1) ?? 0 };
@@ -821,12 +1022,39 @@ export function migrate(data, layout = LAYOUT, T = TUNING) {
     for (const id of data.village.placedOnce) if (out.village.bag.includes(id) && !out.village.placedOnce.includes(id)) out.village.placedOnce.push(id);
   }
   for (const p of out.village.placed) if (!out.village.placedOnce.includes(p.id)) out.village.placedOnce.push(p.id);   // standing in a room = placed once
+  if (isObj(data.cafe)) {                              // the café: known things only, each field on its own
+    const c = data.cafe, O = out.cafe, CT = T.CAFE, known = (d) => Array.isArray(d) && d.length >= CT.MIN && d.length <= CT.MAX && d.every((k) => ITEMS.includes(k));
+    if (Array.isArray(c.pot)) O.pot = c.pot.filter((k) => ITEMS.includes(k)).slice(0, CT.MAX);
+    if (known(c.dish)) { O.dish = [...c.dish]; O.pot = []; }
+    const past = (d) => (Number.isInteger(d) && d >= 1 && d <= out.day ? d : 0);   // never after today
+    O.day = past(c.day);
+    if (O.day && isObj(c.wears)) for (const id of ['cat', ...T.VILLAGE.RESIDENTS]) if (known(c.wears[id])) O.wears[id] = [...c.wears[id]];
+    if (Array.isArray(c.burps)) O.burps = c.burps.filter(known).slice(-CT.BURPS).map((d) => [...d]);
+    O.paid = past(c.paid);
+  }
+  if (isObj(data.whale)) {                             // the whale: known things, never after today
+    const past = (d) => Number.isInteger(d) && d >= 1 && d <= out.day;
+    if (T.WHALE.THINGS.includes(data.whale.paw)) out.whale.paw = data.whale.paw;
+    if (isObj(data.whale.in)) for (const k of T.WHALE.THINGS) if (past(data.whale.in[k])) out.whale.in[k] = data.whale.in[k];
+    if (past(data.whale.paid)) out.whale.paid = data.whale.paid;
+  }
+  if (isObj(data.press)) {                             // the press house: known things only, each field on its own
+    const d = data.press, O = out.press, PT = T.PRESS, pair = (s) => Array.isArray(s) && s.length === PT.BED && s.every((k) => PT.THINGS.includes(k));
+    if (pair(d.sheet)) O.sheet = [...d.sheet];
+    else if (Array.isArray(d.bed)) { O.bed = d.bed.filter((k) => PT.THINGS.includes(k)).slice(0, PT.BED); if (O.bed.length === PT.BED && Number.isInteger(d.jumps) && d.jumps > 0 && d.jumps < PT.JUMPS) O.jumps = d.jumps; }
+    if (isObj(d.on)) for (const k of PT.PLACES) if (pair(d.on[k])) O.on[k] = [...d.on[k]];
+    if (Number.isInteger(d.paid) && d.paid >= 1 && d.paid <= out.day) O.paid = d.paid;
+  }
+  out.visit = readVisit(data.visit, out.day, T);
+  out.story = readStory(data.story, out.day, T);
   if (isObj(data.games)) {                             // Games Isle (v8; v1 to v7: nothing played): known games only, each field on its own
     const g = data.games;
     for (const id of GAMES) {
       if (isObj(g.day) && Number.isInteger(g.day[id]) && g.day[id] >= 1 && g.day[id] <= out.day) out.games.day[id] = g.day[id];   // never after today
       const n = isObj(g.done) ? whole(g.done[id], 0) : null;
       if (n) out.games.done[id] = n;
+      const z = isObj(g.size) ? whole(g.size[id], 0) : null;
+      if (z) out.games.size[id] = Math.min(z, T.GAMES[id.toUpperCase()].SIZES.length - 1);   // how far the game has grown with the child
     }
     for (const id of Object.keys(out.games.day)) if (!out.games.done[id]) out.games.done[id] = 1;   // a heart paid = a round finished
   }
@@ -849,6 +1077,7 @@ export function migrate(data, layout = LAYOUT, T = TUNING) {
     if (isObj(d.tint)) for (const g of O.gifts) { const n = whole(d.tint[g], 0); if (n && n < T.TODAY.TINTS) O.tint[g] = n; }
     if (isObj(d.seen)) for (const k of Object.keys(TODAY_JOBS)) if (typeof d.seen[k] === 'string' && DAY_RE.test(d.seen[k])) O.seen[k] = d.seen[k];
   }
+  out.reef = readReef(data.reef, out, T);              // after the board and the tally: an older save's reef is made from them
   if (isObj(data.book)) {                              // v10: each page's known ids, found at least once; a friend is met once
     for (const page of T.BOOK.PAGES) {
       const pg = data.book[page];

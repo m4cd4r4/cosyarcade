@@ -18,18 +18,19 @@ export const SORT_UI = {
   roundMs: 900,                 // a finished round glows this long before the next is dealt
   doneMs: 1100,                 // the last round glows this long before the board closes
   ink: '#1b2a49', wicker: '#d9a05b', wickerDark: '#b9803f',
-  colours: { red: '#ff4d4d', yellow: '#ffd43b', green: '#51cf66' },
-  tints: ['#ff6b6b', '#4dabf7', '#ffd43b', '#69db7c', '#b197fc', '#ff922b'],   // the shape round's things: every one a different colour
-  pics: { strawberry: '🍓', lemon: '🍋', banana: '🍌', greenApple: '🍏', broccoli: '🥦' },   // colour things the pocket has no picture for
+  colours: { red: '#ff4d4d', yellow: '#ffd43b', green: '#51cf66', purple: '#9775fa' },
+  tints: ['#ff6b6b', '#4dabf7', '#ffd43b', '#69db7c', '#b197fc', '#ff922b', '#f783ac', '#a9714b'],   // the shape round's things: every one a different colour
+  pics: { strawberry: '🍓', lemon: '🍋', banana: '🍌', greenApple: '🍏', broccoli: '🥦', grapes: '🍇', aubergine: '🍆' },   // colour things the pocket has no picture for
 };
 const U = SORT_UI;
 
-// A shape drawn in code: 'round', 'long' or 'star', filled `fill`, outlined in ink (a badge's shape is ink on white).
+// A shape drawn in code: 'round', 'long', 'star' or 'triangle', filled `fill`, outlined in ink (a badge's shape is ink on white).
 export function shapeSvg(kind, fill, px) {
   const s = `fill="${fill}" stroke="${U.ink}" stroke-width="5" stroke-linejoin="round"`;
   let d;
   if (kind === 'round') d = `<circle cx="50" cy="50" r="34" ${s}/>`;
   else if (kind === 'long') d = `<rect x="8" y="34" width="84" height="32" rx="16" ${s}/>`;
+  else if (kind === 'triangle') d = `<path d="M50 14 L88 82 H12 Z" ${s}/>`;
   else {
     const pts = [];
     for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, r = i % 2 ? 17 : 40; pts.push(`${(50 + Math.cos(a) * r).toFixed(1)},${(53 + Math.sin(a) * r).toFixed(1)}`); }
@@ -44,8 +45,8 @@ function basketSvg(sort, b) {
   let badge = '';
   if (sort.kind === 'shape') badge = `<circle cx="60" cy="58" r="25" fill="#fff" stroke="${U.ink}" stroke-width="4"/><g transform="translate(38 36) scale(0.44)">${shapeSvg(k.key, U.ink, 100).replace(/<\/?svg[^>]*>/g, '')}</g>`;
   else if (sort.kind === 'count') {
-    const n = k.key, xs = n === 1 ? [60] : n === 2 ? [50, 70] : [44, 60, 76];
-    badge = `<rect x="30" y="42" width="60" height="32" rx="16" fill="#fff" stroke="${U.ink}" stroke-width="4"/>${xs.map((x) => `<circle cx="${x}" cy="58" r="7" fill="${U.ink}"/>`).join('')}`;
+    const n = k.key, xs = n === 1 ? [60] : n === 2 ? [50, 70] : n === 3 ? [44, 60, 76] : [40, 53, 67, 80];
+    badge = `<rect x="30" y="42" width="60" height="32" rx="16" fill="#fff" stroke="${U.ink}" stroke-width="4"/>${xs.map((x) => `<circle cx="${x}" cy="58" r="${n > 3 ? 5.5 : 7}" fill="${U.ink}"/>`).join('')}`;
   }
   const weave = colour ? '' : [40, 52, 64, 76].map((y) => `<path d="M${14 + (y - 30) * 0.12} ${y} H${106 - (y - 30) * 0.12}" stroke="${U.wickerDark}" stroke-width="3"/>`).join('');
   return `<svg viewBox="0 0 120 100" preserveAspectRatio="none" aria-hidden="true">
@@ -64,9 +65,9 @@ export function makeSortUI(hooks, icons) {
     const w = window.innerWidth, h = window.innerHeight, tall = w < h, shape = tall ? 'tall' : 'wide';
     el.classList.toggle('tall', tall);
     cols = U.cols[shape];
-    const rows = Math.ceil(sort().things.length / cols), bw = U.basketW[shape], dots = game.kinds.length > 1 ? U.dots : 0;
+    const rows = Math.ceil(sort().things.length / cols), bw = U.basketW[shape], dots = game.kinds.length > 1 ? U.dots : 0, k = sort().baskets.length;
     const availW = (tall ? w - 2 * U.edge : w * 0.8) - U.frame, availH = (tall ? h - U.top - 2 * U.edge : h - 2 * U.bars) - U.frame;
-    tw = Math.floor(Math.min(U.maxT, (availW - U.gap * (cols - 1)) / cols, (availW - U.gap * 2) / (3 * bw),
+    tw = Math.floor(Math.min(U.maxT, (availW - U.gap * (cols - 1)) / cols, (availW - U.gap * (k - 1)) / (k * bw),
       (availH - dots - U.rowGap - U.gap * (rows - 1)) / (rows + bw * U.basketH + U.peek)));
     board.style.setProperty('--tw', tw + 'px');
     board.style.setProperty('--cols', cols);
@@ -178,7 +179,7 @@ export function makeSortUI(hooks, icons) {
       if (row) {
         const to = d < 0 ? 0 : 1;
         if (to !== cur.row) cur = to ? { row: 1, i: 1 } : { row: 0, i: Math.max(0, nextThing(sort().held >= 0 ? sort().held : 0)) };
-      } else if (cur.row === 1) cur.i = (cur.i + d + 3) % sort().baskets.length;
+      } else if (cur.row === 1) cur.i = (cur.i + d + sort().baskets.length) % sort().baskets.length;
       else { const j = nextThing(cur.i + d, d); if (j >= 0) cur.i = j; }
       render();
     },

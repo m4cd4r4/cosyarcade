@@ -100,7 +100,8 @@ function armSwallow(types, keep, ms = 1500) {
     for (const t of types) window.removeEventListener(t, fn, true);
     if (swallowOff === off) swallowOff = null;
   }
-  for (const t of types) window.addEventListener(t, fn, true);
+  // passive: false, or the browser ignores preventDefault() on a finger's touchstart and logs an error
+  for (const t of types) window.addEventListener(t, fn, { capture: true, passive: false });
   swallowOff = off;
 }
 

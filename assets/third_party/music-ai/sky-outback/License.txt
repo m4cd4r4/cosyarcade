@@ -1,0 +1,7 @@
+Sky Hop: Outback
+Author: Stable Audio 3 (AI-made)
+Source: https://fal.ai/models/fal-ai/stable-audio-3/medium/text-to-audio
+Licence: Stability AI Community License (https://stability.ai/community-license-agreement), which leaves the output ours to pass on.
+Made: 2026-12-29 with Stable Audio 3 (Stability AI) through fal.ai. AI-made, not a recording. Seed 201. Prompt: Relaxed instrumental, fingerpicked acoustic guitar with soft hand percussion, wide open land, friendly, 90 bpm
+Original file: outback-2-20261229-143555.flac, 7275247 bytes, sha256 ba0dd191610d442a6ba001bf5687d0f300765a3d20108781cdfd64cc06cfd549 (not kept in this repo).
+Changed here by scripts/music-ship.mjs: re-encoded to sky-outback.ogg (Vorbis, about 96 kbps) and sky-outback.m4a (AAC 96k), 44.1 kHz stereo, tags removed; level -2.2 dB.

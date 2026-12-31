@@ -88,7 +88,22 @@ function hsl2rgb(h, s, l) {
 
 // The karts share one palette texture. A painted copy moves every coloured swatch to the kart's own colour and leaves
 // greys, black and white alone.
-const paintCache = new Map();
+const paintCache = new Map(), paletteCache = new WeakMap();
+// A picture's own colours, each once, and which of them every dot is: read once, then painted for each kart.
+function paletteOf(img) {
+  let p = paletteCache.get(img);
+  if (p) return p;
+  const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
+  const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(img, 0, 0);
+  const all = new Uint32Array(cx.getImageData(0, 0, cv.width, cv.height).data.buffer), nth = new Map(), dots = new Uint32Array(all.length);
+  for (let i = 0, was = -1, n = 0; i < all.length; i++) {
+    if (all[i] !== was) { was = all[i]; n = nth.get(was); if (n === undefined) nth.set(was, n = nth.size); }
+    dots[i] = n;
+  }
+  p = { colours: Uint32Array.from(nth.keys()), dots };
+  paletteCache.set(img, p);
+  return p;
+}
 function paintedMaterial(base, hex) {
   const key = base.uuid + hex;
   let m = paintCache.get(key);
@@ -96,11 +111,7 @@ function paintedMaterial(base, hex) {
   m = base.clone();
   const img = base.map && base.map.image;
   if (img && img.width) {
-    const cv = document.createElement('canvas');
-    cv.width = img.width; cv.height = img.height;
-    const cx = cv.getContext('2d', { willReadFrequently: true });
-    cx.drawImage(img, 0, 0);
-    const d = cx.getImageData(0, 0, cv.width, cv.height), px = d.data;
+    const { colours, dots } = paletteOf(img), painted = colours.slice(), px = new Uint8ClampedArray(painted.buffer);
     const c = new THREE.Color(hex);
     const [th, ts, tl] = rgb2hsl(...c.clone().convertLinearToSRGB().toArray().map((v) => v * 255));
     for (let i = 0; i < px.length; i += 4) {
@@ -109,6 +120,10 @@ function paintedMaterial(base, hex) {
       const [r, g, b] = hsl2rgb(th, ts * (0.55 + 0.45 * s), l * 0.5 + tl * 0.5);
       px[i] = r; px[i + 1] = g; px[i + 2] = b;
     }
+    const cv = document.createElement('canvas');
+    cv.width = img.width; cv.height = img.height;
+    const cx = cv.getContext('2d', { willReadFrequently: true }), d = cx.createImageData(cv.width, cv.height), all = new Uint32Array(d.data.buffer);
+    for (let i = 0; i < all.length; i++) all[i] = painted[dots[i]];
     cx.putImageData(d, 0, 0);
     const tex = base.map.clone();
     tex.source = new THREE.Source(cv);

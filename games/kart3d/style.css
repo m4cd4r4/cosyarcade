@@ -14,6 +14,15 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #dff3ff; fon
 .mute-btn { position: fixed; top: calc(12px + env(safe-area-inset-top)); left: calc(104px + env(safe-area-inset-left)); z-index: 50; font-size: 30px; padding: 6px; }
 .msg { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 48px; font-weight: 800; color: #1b2a49; text-align: center; padding: 16px; pointer-events: none; }
 .msg:empty { display: none; }
+/* while the game opens (main.js, game.js): the level's own picture and three hopping dots, drawn before any script runs.
+   Only transform moves, so the dots keep going while the track is built. */
+.opening { position: fixed; inset: 0; z-index: 49; display: flex; gap: 22px; align-items: flex-end; justify-content: center; box-sizing: border-box; padding-bottom: 12vh; background: #dff3ff center / cover no-repeat; }
+.opening i { width: 34px; height: 34px; border-radius: 50%; background: #ffd23f; border: 4px solid #1b2a49; animation: opening-hop 0.9s ease-in-out infinite; }
+.opening i:nth-child(2) { animation-delay: 0.15s; }
+.opening i:nth-child(3) { animation-delay: 0.3s; }
+.opening ~ .msg { visibility: hidden; }
+@keyframes opening-hop { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-26px); } }
+@media (prefers-reduced-motion: reduce) { .opening i { animation: none; } }
 /* K3b: the start screen before every race (start.js), one container per player, under Home and mute so both still work */
 .start-root { position: fixed; inset: 0; z-index: 48; }
 .start-screen {

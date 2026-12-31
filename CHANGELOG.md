@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.2.1
+
+- **Kart 3D** opens faster: a first visit takes 40 to 50% less time. The level's picture shows while it loads.
+
 ## v1.2.0
 
 - **Kart 3D**: a new game, for a keyboard or a game controller. Race eleven computer drivers on two levels: three laps of

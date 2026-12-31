@@ -27,7 +27,8 @@ Every shipped file in `games/kart3d/`:
 | `levels.html`, `levels.js`, `levels.css` | The level chooser |
 | `level-list.js` | `LEVELS`, the two levels on the chooser, and `levelHref` |
 | `levels/meadow.jpg`, `levels/perth.jpg` | The chooser's two pictures |
-| `index.html`, `main.js`, `style.css` | The game page, its one-line entry and its styles |
+| `index.html`, `main.js`, `style.css` | The game page, its entry and its styles |
+| `ahead.js`, `files.js` | Early loading, and the list of files each level needs |
 | `game.js` | Renderer, keys and pad, game flow, camera placing, kart drawing, the test hook |
 | `sim.js` | The race: `TUNING`, `createRace`, driving, falls, leaps, Bonk, bumps, slipstream, places |
 | `brain.js` | The computer drivers |
@@ -56,6 +57,12 @@ Every shipped file in `games/kart3d/`:
 The kart, scenery and ball models, two photo textures and three music tracks come from `assets/third_party/` ([THIRD-PARTY.md](../../THIRD-PARTY.md)).
 
 Some code ships that the chooser does not offer. `index.html` with no `?track=` opens Block Loop, an older practice track, and `?track=strip` opens a plain open road used to prove start and finish lines. `?track=sky` opens Sky Islands, which Meadow Isle is built from.
+
+### Loading
+
+`files.js` lists every script, model and texture the game page needs: a shared set, then one set for each level on the chooser. `fetchAhead` in `ahead.js` downloads all of them while the chooser is open. On the game page, `askFor` requests the shared set and the chosen level's set together, before `game.js` runs.
+
+The game page starts with `#opening`: the chooser's picture of the level and three hopping dots. `load` in `game.js` builds the track, calls `warmFrame` (three.js `compileAsync`) so the graphics card prepares its programs side by side, draws one frame and then removes `#opening`.
 
 ### The game loop
 

@@ -88,6 +88,16 @@ export function drawFrame(renderer, scene, camera) {
   else renderer.render(scene, camera);
 }
 
+// Before the first frame: every material's program made side by side and waited for off the main thread, not one by one
+// inside the first draw. A bloom look draws into its composer, whose programs differ, so it is left to its first draw. The
+// wait has a limit, and a failure here is left for the draw to report.
+const WARM_LIMIT = 5000;
+export async function warmFrame(renderer, scene, camera) {
+  const st = FRAME.get(renderer);
+  if (st && st.draw) return;
+  try { await Promise.race([renderer.compileAsync(scene, camera), new Promise((ok) => setTimeout(ok, WARM_LIMIT))]); } catch (_) { /* the draw says so */ }
+}
+
 export function createLook(renderer, scene, tex) {
   if (!FRAME.has(renderer)) FRAME.set(renderer, {});
   const st = FRAME.get(renderer);

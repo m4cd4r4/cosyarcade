@@ -3,10 +3,10 @@
 Five small games for young children, played in a web browser. It is free, with no adverts or sign-up, and it
 runs offline. It was first made for a six-year-old.
 
-**[Play now](https://m4cd4r4.github.io/cosyarcade/)** in your browser, or
+**[Play now](https://cosyarcade.com/)** in your browser, or
 **[download it](https://github.com/m4cd4r4/cosyarcade/releases/latest)** to play offline.
 
-Grown-ups: **[the guide](https://m4cd4r4.github.io/cosyarcade/guide/)** shows how each game plays and what the
+Grown-ups: **[the guide](https://cosyarcade.com/guide/)** shows how each game plays and what the
 settings do, with pictures.
 
 ## Contents
@@ -64,7 +64,7 @@ How it plays, its settings and what it saves: [the Kart 3D guide](docs/games/kar
 
 ## Play now
 
-Open **[m4cd4r4.github.io/cosyarcade](https://m4cd4r4.github.io/cosyarcade/)**. It works in any up-to-date
+Open **[cosyarcade.com](https://cosyarcade.com/)**. It works in any up-to-date
 browser on a computer or tablet. A keyboard, a mouse, a touch screen or a game controller will do; Kart 3D needs a keyboard or a game controller.
 
 The first time, tap the big green play button to go straight to the games as Player 1, an Age 6 player a grown-up can

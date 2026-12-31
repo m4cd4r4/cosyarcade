@@ -52,7 +52,7 @@ import { gameLook, GAME_LOOKS, GAME_LOOK, isGameLook } from './look.js';
 import { AUTO, AUTO_KEY, autoNext, keptLook, CeilingTimer, LookTimer, parseFake } from './auto-look.js';
 import { recall, keep, TUNING as QUALITY } from '../../shared/quality.js';
 import { watchRace, refreshOf } from './race-quality.js';
-import { createLook, loadLookTextures, drawFrame } from './look-apply.js';
+import { createLook, loadLookTextures, drawFrame, warmFrame } from './look-apply.js';
 import { loadModel } from './loader.js';
 import { KART, castOf, buildKart, buildRival, buildFar, animateDriver, cheerDriver, onboardDriver } from './kart-model.js';
 import { crowd, levelAt, nextLevel, CROWD } from './crowd.js';
@@ -105,6 +105,7 @@ const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const canvas = document.getElementById('scene');
 const msg = el('div', { class: 'msg', id: 'msg', 'aria-live': 'polite', text: '⏳' });
 const home = el('a', { class: 'big-btn home-btn', id: 'home', href: '../../index.html', 'aria-label': 'Home', text: '🏠' });
+const opened = () => { const o = document.getElementById('opening'); if (o) o.remove(); }; // the picture shown while it loads (main.js)
 const countEl = el('div', { class: 'count hidden', id: 'count', 'aria-live': 'polite' });
 const muteBtn = el('button', { type: 'button', class: 'big-btn mute-btn', id: 'mute', 'aria-label': 'Sound on or off', text: '🔊' });
 // one of each per kart on screen (two players later): the HUD and results card, and the start screen's switches
@@ -196,6 +197,7 @@ addEventListener('keydown', (e) => {
   const k = KEYMAP[e.code];
   if (!k) return;
   e.preventDefault();
+  if (document.getElementById('opening')) return; // nothing drawn yet: Enter would start a race nobody can see
   const fresh = !e.repeat && !keys.has(k);
   // on the results card and the start screen only a fresh Enter counts: not a key repeat, nor an Enter held down over
   // the line or from the results card (held, it is kept in `keys` until let go)
@@ -606,7 +608,7 @@ async function load() {
     if (track.hazards) dodge = (await import('./hazard-vis.js')).createHazardVis(look, scene, track);
     if (track.folk) folk = (await import('./folk-vis.js')).createFolkVis(look, scene, track);
   } catch (err) {
-    timing = false;
+    timing = false; opened();
     msg.textContent = err && err.file ? `Could not load ${err.file}` : 'Needs 3D graphics';
     throw err;
   }
@@ -624,6 +626,8 @@ async function load() {
   resize();
   if (auto) { phase = 'auto'; newRace(); } else showStart(); // the auto pick keeps the ⏳ until the start screen opens
   place(1, 0, true);
+  await warmFrame(renderer, scene, camera);
+  try { render(); } finally { opened(); }
   if (!auto) msg.textContent = '';
   requestAnimationFrame(frame);
 }
@@ -655,7 +659,7 @@ if (TEST) {
       pu: pu || null, coins, r, caught, falling: !!k.fall, routeLog: k.routeLog.map((l) => [...l]) }; // L1b: its ribbon, the cloud catch, its route record
   };
   window.__kart3d = {
-    get ready() { return !!kart; },
+    get ready() { return !!kart && !document.getElementById('opening'); }, // the track is drawn, so keys count
     get look() { return { id: row.id, ...look.applied() }; },
     // P4a: why the last look could not be drawn (null when it was); the start screen's look buttons as drawn.
     get lookError() { return lookError; },

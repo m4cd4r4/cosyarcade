@@ -9,7 +9,7 @@ URL="http://127.0.0.1:$PORT/index.html"
 
 if ! command -v python3 >/dev/null 2>&1; then
   echo "Cosy Arcade needs python3 to run offline, and it is not installed."
-  echo "You can play it online instead: https://m4cd4r4.github.io/cosyarcade/"
+  echo "You can play it online instead: https://cosyarcade.com/"
   exit 1
 fi
 

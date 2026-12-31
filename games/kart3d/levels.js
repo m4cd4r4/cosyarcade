@@ -3,6 +3,7 @@
 // index.html stays the game itself, with ?track= for the level, so every bot and laptop check loads what it did.
 import { Input } from '../../shared/input.js';
 import { LEVELS, levelHref } from './level-list.js';
+import { fetchAhead } from './ahead.js';
 
 const root = document.getElementById('levels');
 LEVELS.forEach((l, n) => {
@@ -12,6 +13,8 @@ LEVELS.forEach((l, n) => {
   img.src = l.picture; img.alt = ''; img.draggable = false;
   a.append(img); root.append(a);
 });
+// once the pictures are up, the game's files, so a press opens it sooner
+addEventListener('load', () => fetchAhead(LEVELS.map((l) => l.track)));
 const pad = new Input({ home: document.getElementById('home') });
 const tick = () => { pad.poll(); requestAnimationFrame(tick); };
 requestAnimationFrame(tick);

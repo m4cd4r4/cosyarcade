@@ -16,7 +16,7 @@ body { font-family: "Trebuchet MS", Arial, sans-serif; -webkit-user-select: none
 
 .tile { --c: #d8593f; position: absolute; pointer-events: auto; cursor: pointer; text-decoration: none; outline: none; border-radius: 18px; display: grid; place-items: center; -webkit-tap-highlight-color: transparent;
   background: #fff0d2; border: 10px solid var(--c); box-shadow: 0 0 0 4px #2c3f68; color: #2c3f68; }
-.tile[data-game="kart"] { --c: #f0b02e; } .tile[data-game="isle"] { --c: #2f8f8b; } .tile[data-game="chess"] { --c: #3d5a94; }
+.tile[data-game="kart"] { --c: #f0b02e; } .tile[data-game="kart3d"] { --c: #7d5ba6; } .tile[data-game="isle"] { --c: #2f8f8b; } .tile[data-game="chess"] { --c: #3d5a94; }
 .tile .name { font-size: clamp(20px, 2.6vmax, 40px); font-weight: bold; text-align: center; line-height: 1.15; }
 .tile:not(.on) .name { font-size: clamp(14px, 1.7vmax, 24px); }
 .tile.on { box-shadow: 0 0 0 4px #2c3f68, 0 0 0 12px #ffd15c; z-index: 1; }

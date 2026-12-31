@@ -1,22 +1,23 @@
-// The wooden Games page's picture (home-wood-games.html, plan docs/home/PROJECT-PLAN.md, G1): four cards on ropes, the picked
+// The wooden Games page's picture (home-wood-games.html, plan docs/home/PROJECT-PLAN.md, G1): the cards on ropes, the picked
 // game's scenery behind them, the ground in front, and the two cats. It draws and moves things; what a press does and the
 // sounds are home-wood-games.js's, places home-wood-games-plan.js's.
 import { THREE, P, TAU, THICK, Spring, clamp, lerp, back, hash, put, group, piece, paint, glow, bake, ball, disc, colourPicture, carved, shapeOf, withHole } from './home-wood-stuff.js';
 import { stage, woodSky, pictureBox, MAT, QUIET, CHEER } from './home-wood-parts.js';
 import { PIC } from './home-wood-plan.js';
-import { GAMES, NAMES, BOARD, RIM, T, upright, ringAt, away } from './home-wood-games-plan.js';
+import { NAMES, BOARD, RIM, T, upright, ringAt, away } from './home-wood-games-plan.js';
 import { cat } from './home-wood-cats.js';
 import { nameOf } from './home-wood-letters.js';
-import { scenes } from './home-wood-scenes.js';
-import { sets } from './home-wood-games-sets.js';
+import { sceneOf } from './home-wood-scenes.js';
+import { setOf } from './home-wood-games-sets.js';
 
-const TILT = [0.035, -0.035, 0.03, -0.04];
+const TILT = [0.035, -0.035, 0.03, -0.04, 0.03];
+const WOOD = { skyhop: 0, kart: 1, isle: 2, chess: 3, kart3d: 4 }; // which painted back board (home-wood-parts.js MAT)
 const DIM = new THREE.Color('#a8722e'), LIT = new THREE.Color('#ffd15c').multiplyScalar(1.5);
 
-export function gamesScene(canvas) {
+export function gamesScene(canvas, GAMES) { // GAMES: the ids on the ring, in order
   const view = stage(canvas), { world, renderer } = view, { sky, clouds } = woodSky(world, true), ground = groundInFront(world), dusk = spotlight(world);
-  const hung = view.apart(), cards = scenes().map((sc, i) => card(hung, sc, i)) /* so the cards leave no dark patches on the scenery */, cats = ['batman', 'roxy'].map((id, who) => { const c = cat(id); world.add(c.g); return { ...c, id, who, hop: new Spring(150, 9), up: 0, glad: -99, at: 0 }; });
-  const shows = sets().map((s) => { world.add(s.g); return s; });
+  const hung = view.apart(), cards = GAMES.map((id) => card(hung, sceneOf(id), WOOD[id], id)) /* so the cards leave no dark patches on the scenery */, cats = ['batman', 'roxy'].map((id, who) => { const c = cat(id); world.add(c.g); return { ...c, id, who, hop: new Spring(150, 9), up: 0, glad: -99, at: 0 }; });
+  const shows = GAMES.map((id) => { const s = setOf(id); world.add(s.g); return s; });
   const aim = new THREE.Vector3(), tone = new THREE.Color();
   let L = null, now = 0, picked = 0, first = 0, shown = 0, low = 0, since = 0, cheer = -99; const ring = new Spring(62, 11.5); // how far round the ring has turned, in cards
   const cheering = () => now - cheer < CHEER, wide = () => !upright(L.kind);
@@ -42,11 +43,11 @@ export function gamesScene(canvas) {
   function moveCards(dt, t) {
     const ch = cheering(), run = (now - since) % T.every, turned = ring.step(dt);
     cards.forEach((q, i) => {
-      const [x, y, k, near] = ringAt(L, i - turned), on = i === picked; if (t >= away(i, first) * T.drop + T.drop) q.in.goal = 1;
+      const [x, y, k, near] = ringAt(L, i - turned), on = i === picked; if (t >= away(i, first, GAMES.length) * T.drop + T.drop) q.in.goal = 1;
       const u = q.in.step(dt), o = q.on.step(dt), p = q.pop.step(dt); q.on.goal = on ? 1 : 0; q.t += dt; q.g.visible = u > 0.01; if (!q.g.visible) return;
       const sway = Math.sin(t * 0.7 + i * 1.7), size = k * (1 + p * 0.06);
       q.g.position.set(x + sway * 0.03, y + (BOARD / 2) * k + (1 - u) * (L.hh + 3 - y) + Math.sin(t * 0.9 + i * 1.3) * 0.02, 0.4 + near * 0.35); q.g.scale.setScalar(size);
-      for (const r of q.ropes) { r.visible = wide() || near < 0.2; r.scale.y = 9 / size; }
+      q.ropes.forEach((r) => { r.visible = wide() || near < 0.2; r.scale.y = 9 / size; });
       q.g.rotation.z = TILT[i] * (1 - o) + sway * 0.008 + p * 0.09 * (i % 2 ? 1 : -1); q.halo.scale.setScalar(lerp(0.9, 1, clamp(o, 0, 1.2))); q.halo.visible = o > 0.03;
       q.go.visible = o > 0.05; q.go.scale.setScalar(Math.max(0.01, o * (1 + (on && !ch ? Math.max(0, Math.sin(t * 2.4)) ** 6 * 0.1 : 0))));
       q.bulbs(o, t); q.sc.step(dt, q.t, !dt ? 0 : on && run < T.moment ? clamp(run / T.moment, 0.0001, 1) : 0);
@@ -71,7 +72,7 @@ export function gamesScene(canvas) {
     layout, under, draw: view.draw, quality: view.quality, info: renderer.info,
     step(dt, t, ptr = QUIET) { now = t; view.step(dt, t, ptr); clouds(t); moveSets(dt, t); moveCards(dt, t); moveCats(dt, t, ptr); },
     // by: the way round, when the child asked for one; else the short way
-    pick(id, by) { const to = GAMES.indexOf(id), d = away(to, picked); ring.goal += by && Math.abs(d) === 2 ? 2 * by : d; picked = to; since = now + 0.35; if (!now) { ring.set(ring.goal); first = to; } cats.forEach((c, i) => { c.at = now + 0.03 + i * 0.08; }); },
+    pick(id, by) { const to = GAMES.indexOf(id), d = away(to, picked, GAMES.length); ring.goal += by && Math.abs(d) * 2 === GAMES.length ? 2 * by : d; picked = to; since = now + 0.35; if (!now) { ring.set(ring.goal); first = to; } cats.forEach((c, i) => { c.at = now + 0.03 + i * 0.08; }); },
     nudge(id) { cards[GAMES.indexOf(id)].pop.kick(1.6); }, // the mouse has come over a card that is not in front
     settle() { ring.set(ring.goal); shown = picked; low = 0; cards.forEach((q, i) => { q.in.set(1); q.on.set(i === picked ? 1 : 0); q.pop.set(0); }); cats.forEach((c) => { c.hop.set(0); c.at = 0; }); }, // all in place at once: a still picture
     cheer() { cheer = now; },
@@ -110,11 +111,11 @@ function spotlight(world) {
 }
 
 // ---------------------------------------------------------------- a card: the homepage's picture box, a name board under it, ropes, bulbs, and a gold rim that comes out when it is picked
-function card(world, sc, i) {
+function card(world, sc, i, id) {
   const { g } = pictureBox(world, sc, i), y = -PIC.h / 2 - BOARD / 2 + 0.04, signs = group(g);
   for (const s of [-1, 1]) piece(signs, [[-0.05, 0], [0.05, 0], [0.05, 0.4], [-0.05, 0.4]], P.brown2, s * 1.5, y + 0.32, -0.12, 0.8);
   piece(signs, carved(4.3, 0.98, i + 40), MAT[i], 0, y, -0.2); piece(signs, carved(4.06, 0.76, i + 50, { wave: 0.04 }), P.white, 0, y, -0.06); bake(signs);
-  const { geo, w } = nameOf(NAMES[GAMES[i]]), h = Math.min(0.56, 3.6 / w); put(g, geo, P.ink, 0, y + (/[py]/.test(NAMES[GAMES[i]]) ? 0.05 : 0), -0.06 + THICK, [h, h, 1]);
+  const { geo, w } = nameOf(NAMES[id]), h = Math.min(0.56, 3.6 / w); put(g, geo, P.ink, 0, y + (/[py]/.test(NAMES[id]) ? 0.05 : 0), -0.06 + THICK, [h, h, 1]);
   const ropes = [-1, 1].map((s) => put(g, new THREE.CylinderGeometry(0.045, 0.045, 1, 8).translate(0, 0.5, 0), '#d9a860', s * 1.35, PIC.h / 2 - 0.12, -0.3));
   const halo = group(g, 0, 0, -0.34); glow(piece(halo, withHole(carved(RIM.w, RIM.h, i + 60), carved(4.1, 3.5, 1, { wave: 0 })), P.yellow), 0.35);
   piece(halo, withHole(carved(4.8, 4.16, i * 7 + 4), carved(4.1, 3.5, 1, { wave: 0 })), P.ink, 0, 0, 0.05); // a dark line, so the gold stands apart from Block Kart's yellow frame

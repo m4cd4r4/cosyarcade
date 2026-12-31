@@ -144,4 +144,20 @@ function chess() {
   } };
 }
 
-export const sets = () => [beach(), track(), isle(), chess()]; // in GAMES order
+// ---------------------------------------------------------------- Kart 3D: the city across the river, purple hills, felt trees, and a magpie over them
+function river() {
+  const g = new THREE.Group(), felt = ['#e07b39', '#c23a5e', '#8f6cc9', '#e5b325', '#4aa58c'], tones = ['#d9b98a', '#4f9e96', '#f3e3c3', '#c98f5a', '#5f86c9', '#e8d2a6'];
+  piece(g, land([[-FAR, 1.6], [-9, 2.4], [-4, 1.5], [1, 2.1], [6, 1.4], [10, 2.3], [FAR, 1.7]]), '#b99bd8', 0, 0, -3.85, 0.7); piece(g, land([[-FAR, 0.9], [-8, 1.5], [-3, 0.8], [3, 1.2], [8, 0.8], [FAR, 1.3]]), '#9a7cc4', 0, 0, -3.7, 0.7);
+  for (let i = 0; i < 17; i++) { // towers right across, tallest in the middle of each side, where the cards leave them in sight
+    const x = -8.6 + i * 1.08, h = 1.2 + hash(i, 31) * 1.3 + (Math.abs(Math.abs(x) - 4.6) < 1.7 ? 1.1 : 0), w = 0.78 + hash(i, 32) * 0.26, z = -3.5 + (i % 2) * 0.1;
+    piece(g, rect(w, h), tones[i % 6], x, 0.2, z, 0.7);
+    for (let j = 0; j < Math.floor(h / 0.36) - 1; j++) for (const s of [-1, 0, 1]) piece(g, rect(w * 0.17, 0.17), GLASS, x + s * w * 0.28, 0.48 + j * 0.36, z + 0.09, 0.3);
+  }
+  piece(g, strip([[-FAR, 0.34], [FAR, 0.34]]), '#4aa58c', 0, 0, -3.2, 0.7);
+  for (const [x, r, c] of [[-7.4, 0.5, 0], [-6.3, 0.4, 1], [-5.1, 0.46, 3], [-3.6, 0.36, 2], [-1.9, 0.4, 4], [0.4, 0.34, 1], [2.3, 0.42, 3], [3.8, 0.38, 0], [5.0, 0.48, 2], [6.4, 0.42, 1], [7.6, 0.52, 3], [-9.4, 0.5, 2], [9.6, 0.5, 0]]) toyTree(g, x, 0.2, -3.0, r, felt[c], 0);
+  const water = seas(g, [['#8f8fe0', -0.1, -2.75], ['#6f73cf', -0.45, -2.5], ['#5a5fbd', -0.85, -2.25]]), bird = magpie(); g.add(bird.g); bird.g.userData.live = true; bake(g);
+  return { g, sky: '#f0b4c6', ground: ['#3d9480', '#4aa58c', '#a9dcc4'], step(dt, t) { swell(water, t); bird.step(t); bird.g.position.y += 1.1; } };
+}
+
+const MAKE = { skyhop: beach, kart: track, kart3d: river, isle, chess };
+export const setOf = (id) => MAKE[id]();

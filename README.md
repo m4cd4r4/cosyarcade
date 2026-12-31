@@ -1,6 +1,6 @@
 # Cosy Arcade
 
-Four small games for young children, played in a web browser. It is free, with no adverts or sign-up, and it
+Five small games for young children, played in a web browser. It is free, with no adverts or sign-up, and it
 runs offline. It was first made for a six-year-old.
 
 **[Play now](https://m4cd4r4.github.io/cosyarcade/)** in your browser, or
@@ -53,10 +53,19 @@ the cat.
 
 How it plays, its settings and what it saves: [the Chess guide](docs/games/chess.md).
 
+### Kart 3D
+
+A faster 3D kart race against eleven computer drivers, on Meadow Isle or through a cardboard Perth, with drifting and
+things to dodge. It needs a keyboard or a game controller, so its card does not show on tablets and phones.
+
+![Kart 3D: a cat racing through the felt wood on Meadow Isle, with rivals ahead](docs/img/kart-3d.jpg)
+
+How it plays, its settings and what it saves: [the Kart 3D guide](docs/games/kart-3d.md).
+
 ## Play now
 
 Open **[m4cd4r4.github.io/cosyarcade](https://m4cd4r4.github.io/cosyarcade/)**. It works in any up-to-date
-browser on a computer or tablet. A keyboard, a mouse, a touch screen or a game controller will do.
+browser on a computer or tablet. A keyboard, a mouse, a touch screen or a game controller will do; Kart 3D needs a keyboard or a game controller.
 
 The first time, tap the big green play button to go straight to the games as Player 1, an Age 6 player a grown-up can
 change later. Or tap "Grown-ups' settings", then "Set up players", to pick how many players there are and set each one
@@ -101,7 +110,7 @@ have. Press **Ctrl+C** in the terminal to stop it.
 - Mute and the Sound Effects and Music volumes are kept for the whole device, for every game and the home page, not
   for each child.
 - Each child's game settings (Sky Hop speed, Block Kart speed and Auto go, and Chess Two players) are kept for that
-  child.
+  child. So are the choices on Kart 3D's own start screen.
 - Each place you play keeps its own saves: Play now, the Windows launcher and the Mac or Linux launcher each start
   fresh. Clearing the browser's site data clears the saves.
 - Each child has a play clock, which is off until a grown-up turns it on for that child. While it is off, there is
@@ -133,6 +142,6 @@ How each game is built, level by level: [the developer docs](docs/developers/REA
 
 ## Licence
 
-Cosy Arcade is free to use, copy and change under the [MIT licence](LICENSE). The 3D models and the three.js
-library it uses keep their own licences: see [THIRD-PARTY.md](THIRD-PARTY.md). What changed in each release:
+Cosy Arcade is free to use, copy and change under the [MIT licence](LICENSE). The 3D models, the map of Perth and the
+three.js library it uses keep their own licences: see [THIRD-PARTY.md](THIRD-PARTY.md). What changed in each release:
 [CHANGELOG.md](CHANGELOG.md).

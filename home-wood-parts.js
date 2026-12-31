@@ -5,7 +5,7 @@ import { studs } from './home-wood-page.js';
 import { FULL } from './home-wood-quality.js';
 
 const FOV = 22;
-export const MAT = [P.red, P.yellow, P.teal, P.navy]; // each picture's back board
+export const MAT = [P.red, P.yellow, P.teal, P.navy, '#7d5ba6']; // each picture's back board
 export const QUIET = { x: 0, y: 0, on: false, moved: -99, down: false }; // no pointer
 export const CHEER = 2.6; // how long the cats cheer after a press
 

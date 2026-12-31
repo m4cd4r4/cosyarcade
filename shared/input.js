@@ -46,7 +46,7 @@ export function readPad(gp, dz = TUNING.DEADZONE) {
 // Pure: pick the next rect in a direction from `from`. Rects are { x, y, w, h }; returns an index or -1.
 export function pickNeighbour(from, rects, dir) {
   const cx = from.x + from.w / 2, cy = from.y + from.h / 2;
-  let best = -1, bestScore = Infinity;
+  const found = []; // [index, score, how far it is along the move]
   const across = dir === 'left' || dir === 'right';
   rects.forEach((r, i) => {
     const rx = r.x + r.w / 2, ry = r.y + r.h / 2;
@@ -61,9 +61,13 @@ export function pickNeighbour(from, rects, dir) {
     const sideGap = Math.max(0, b0 - a1, a0 - b1); // 0 when the two overlap across the move
     const side = across ? Math.abs(dy) : Math.abs(dx);
     const score = gap + sideGap * 2 + side * 0.25;
-    if (score < bestScore) { bestScore = score; best = i; }
+    found.push([i, score, main]);
   });
-  return best;
+  if (!found.length) return -1;
+  // level scores go to the nearer one: two small cards in a row over a big one (the Games page on a tall window) are both
+  // no gap away from it, and the further one must not be picked over the nearer. Level means within half a pixel of the best.
+  const top = Math.min(...found.map((f) => f[1])) + 0.5;
+  return found.filter((f) => f[1] <= top).reduce((a, b) => (b[2] < a[2] ? b : a))[0];
 }
 
 const FOCUSABLE = 'button, a[href], input, select, [tabindex]:not([tabindex="-1"])';

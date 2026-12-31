@@ -238,8 +238,7 @@ while the play clock is on for that child, and a tap on it shows the time left u
 button and the clock show only when a child has been picked on the home page; the Sound button always shows. A tap on
 the Sound button opens three round buttons under it: Mute, Sound Effects and Music. Sound Effects and Music each open
 a volume slider. Mute silences everything, the music too; Music at 0 turns off only the music. Moving a slider while
-that sound is off turns it back on. All three are remembered on the device, for every game and the home page. Block
-Kart has no music, so the Music slider has nothing to play here.
+that sound is off turns it back on. All three are remembered on the device, for every game and the home page.
 
 **Speeds** are Slow, Fast and Super fast. Fast is the default. A grown-up sets the speed, and Auto go, for each
 child in the grown-ups' panel on the home page; no game screen shows them. The speed changes every kart's top speed
@@ -392,7 +391,7 @@ No voice plays in this release; the game uses sound effects only.
 
 The sounds are recorded sound files, all CC0 (public domain), shipped with the game; each pack is credited in
 [THIRD-PARTY.md](../../THIRD-PARTY.md#sounds). The engine hum and the play clock's chime are made by the browser as
-they play (Web Audio). There is no music. The sound starts after the first key press or tap.
+they play (Web Audio). Three music tracks, all CC0, play in turn from the menu on and stop at the finish. The sound starts after the first key press or tap.
 
 | Sound | When |
 |---|---|
@@ -415,7 +414,7 @@ each play shifts its pitch and volume a little. A sound that can repeat fast (co
 before it can play again, so a run of them never stacks up.
 
 The Sound button, top right, opens Mute, Sound Effects and Music. Mute turns every sound off or on; Sound Effects has
-a volume slider. Block Kart has no music. The choices are remembered on the device, for every game and the home page.
+a volume slider, and so does Music. The choices are remembered on the device, for every game and the home page.
 
 ## Save data
 

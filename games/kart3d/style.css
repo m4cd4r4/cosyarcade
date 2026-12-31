@@ -1,0 +1,188 @@
+/* kart3d: the game page, and the base the look check (?check=1, check.css) builds on. */
+html, body { margin: 0; height: 100%; overflow: hidden; background: #dff3ff; font-family: system-ui, sans-serif; }
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.hidden { display: none !important; }
+.big-btn {
+  font: inherit; font-weight: 800; font-size: 34px; color: #1b2a49; text-decoration: none;
+  background: #fff; border: 4px solid #1b2a49; border-radius: 18px; padding: 6px 16px;
+  box-shadow: 0 5px 0 #1b2a49; cursor: pointer; min-height: 64px; min-width: 64px;
+  display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
+}
+.big-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #1b2a49; }
+.home-btn { position: fixed; top: calc(12px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left)); z-index: 50; }
+/* sound on or off, beside Home (not saved) */
+.mute-btn { position: fixed; top: calc(12px + env(safe-area-inset-top)); left: calc(104px + env(safe-area-inset-left)); z-index: 50; font-size: 30px; padding: 6px; }
+.msg { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 48px; font-weight: 800; color: #1b2a49; text-align: center; padding: 16px; pointer-events: none; }
+.msg:empty { display: none; }
+/* K3b: the start screen before every race (start.js), one container per player, under Home and mute so both still work */
+.start-root { position: fixed; inset: 0; z-index: 48; }
+.start-screen {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; box-sizing: border-box;
+  padding: calc(92px + env(safe-area-inset-top)) 16px 16px; background: rgba(15, 25, 50, 0.32);
+}
+.start-panel {
+  background: #fff; color: #1b2a49; border: 4px solid #1b2a49; border-radius: 28px; box-shadow: 0 8px 0 #1b2a49;
+  padding: 22px 26px 26px; display: flex; flex-direction: column; align-items: center; gap: 20px; max-width: 100%; box-sizing: border-box;
+}
+.switch-row, .speed-row { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+.switch {
+  font: inherit; color: #1b2a49; cursor: pointer; width: 172px; padding: 10px 10px 14px; box-sizing: border-box;
+  border: 4px solid #1b2a49; border-radius: 22px; background: #eef3fb; box-shadow: 0 5px 0 #1b2a49;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+}
+.switch .pic svg { width: 112px; height: 75px; display: block; }
+.switch-name { font-weight: 800; font-size: 22px; line-height: 1; }
+.switch-knob { width: 76px; height: 38px; border-radius: 20px; background: #c9d2e3; border: 3px solid #1b2a49; position: relative; box-sizing: border-box; }
+.switch-knob i { position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 3px solid #1b2a49; box-sizing: border-box; transition: left 0.15s; }
+.switch[aria-pressed="true"] { background: #e2f7e5; }
+.switch[aria-pressed="true"] .switch-knob { background: #2fbf4a; }
+.switch[aria-pressed="true"] .switch-knob i { left: 41px; }
+.speed {
+  font: inherit; color: #1b2a49; cursor: pointer; min-width: 118px; min-height: 72px; padding: 6px 12px; box-sizing: border-box;
+  border: 4px solid #1b2a49; border-radius: 18px; background: #fff; box-shadow: 0 5px 0 #1b2a49;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+}
+.speed .chev { font-size: 22px; line-height: 1; letter-spacing: -3px; color: #ff4a3d; }
+.speed b { font-size: 20px; }
+.speed[aria-pressed="true"] { background: #ffd23f; }
+/* P4a: the picture looks (Normal, Sharp, Glow, Glow + sky), a row of the speed buttons, smaller */
+.look-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.look {
+  font: inherit; font-weight: 800; font-size: 16px; color: #1b2a49; cursor: pointer; min-width: 88px; min-height: 44px; padding: 4px 10px;
+  box-sizing: border-box; border: 3px solid #1b2a49; border-radius: 14px; background: #fff; box-shadow: 0 4px 0 #1b2a49;
+}
+.look[aria-pressed="true"] { background: #ffd23f; }
+.look:active { transform: translateY(3px); box-shadow: 0 1px 0 #1b2a49; }
+.go-btn {
+  font: inherit; font-weight: 900; font-size: 48px; color: #fff; cursor: pointer; min-width: 220px; min-height: 84px;
+  background: #2fbf4a; border: 4px solid #1b2a49; border-radius: 24px; box-shadow: 0 6px 0 #1b2a49;
+  -webkit-text-stroke: 2px #1b2a49; paint-order: stroke fill;
+}
+.switch:active, .speed:active, .go-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #1b2a49; }
+/* the countdown: 3, 2, 1, Go, big, over the road ahead (clear of the player's driver and the play clock) */
+.count {
+  position: fixed; left: 50%; top: 23%; transform: translate(-50%, -50%); z-index: 46; pointer-events: none;
+  font-size: 124px; line-height: 1; font-weight: 900; color: #fff; letter-spacing: -2px;
+  -webkit-text-stroke: 6px #1b2a49; paint-order: stroke fill; text-shadow: 0 8px 0 #1b2a49;
+}
+.count.pop { animation: kart-pop 0.9s ease-out; }
+@keyframes kart-pop { 0% { transform: translate(-50%, -50%) scale(1.6); opacity: 0; } 18% { transform: translate(-50%, -50%) scale(1); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(0.92); } }
+/* facing the wrong way for 2 s: a big turn-round sign, top centre (arrow.js) */
+.wrong-way {
+  position: fixed; top: calc(92px + env(safe-area-inset-top)); left: 50%; z-index: 45; width: 140px; height: 140px;
+  box-sizing: border-box; border-radius: 50%; background: #ffd23f; border: 6px solid #1b2a49; box-shadow: 0 6px 0 #1b2a49;
+  pointer-events: none; transform: translateX(-50%); animation: kart-turn 0.9s ease-in-out infinite;
+}
+.wrong-way svg { width: 100%; height: 100%; display: block; }
+@keyframes kart-turn { 50% { transform: translateX(-50%) scale(1.1); } }
+/* ?fps=1: the frames-a-second readout, small, bottom left (the top right holds the place) */
+.fps { position: fixed; bottom: calc(10px + env(safe-area-inset-bottom)); left: calc(10px + env(safe-area-inset-left)); z-index: 50; font: 700 15px/1 ui-monospace, Consolas, monospace; color: #fff; background: rgba(20, 28, 48, 0.78); border-radius: 8px; padding: 7px 10px; pointer-events: none; }
+/* K3a: the race on screen (hud.js), one container per kart */
+.hud { position: fixed; inset: 0; z-index: 55; pointer-events: none; }
+.hud-box {
+  position: absolute; top: calc(12px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right));
+  display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
+}
+.hud-place {
+  font-size: 64px; line-height: 1; font-weight: 900; color: var(--num, #fff); letter-spacing: -1px;
+  -webkit-text-stroke: 3px var(--num-line, #1b2a49); paint-order: stroke fill; text-shadow: 0 4px 0 var(--num-line, #1b2a49);
+}
+.hud-faces { display: flex; gap: 4px; padding: 4px 6px; border-radius: 30px; background: rgba(255, 255, 255, 0.82); border: 3px solid #1b2a49; }
+.hud-faces .face { display: block; border-radius: 50%; }
+.hud-faces .face.me { box-shadow: 0 0 0 3px #ffd23f, 0 0 0 6px #1b2a49; }
+.hud-laps { display: flex; align-items: center; gap: 2px; padding: 3px 10px 3px 6px; border-radius: 20px; background: rgba(255, 255, 255, 0.82); border: 3px solid #1b2a49; }
+.hud-flag { width: 26px; height: 30px; display: block; }
+.hud-flag svg { width: 100%; height: 100%; display: block; }
+.hud-flag .pole { fill: #1b2a49; }
+.hud-flag.done .cloth { fill: #2fbf4a; stroke: #1b2a49; stroke-width: 2; }
+.hud-flag.now .cloth { fill: #ffd23f; stroke: #1b2a49; stroke-width: 2; }
+.hud-flag.now { transform: scale(1.18); }
+.hud-flag.todo .cloth { fill: #fff; stroke: #9aa6bd; stroke-width: 2; }
+.hud-flag.todo .pole { fill: #9aa6bd; }
+.hud-lap { margin-left: 6px; font-size: 16px; font-weight: 800; color: #1b2a49; }
+/* the held item, bottom centre: an empty ring, or the Bonk ball in it */
+.hud-slot {
+  position: absolute; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  width: 84px; height: 84px; box-sizing: border-box; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55); border: 5px solid #1b2a49; box-shadow: 0 5px 0 #1b2a49;
+  display: grid; place-items: center;
+}
+.hud-ball { width: 52px; height: 52px; border-radius: 50%; display: none; background: radial-gradient(circle at 35% 32%, #ffb3a8 0 12%, #ff4a3d 30%, #c4161c 78%, #8e0f14 100%); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.18); }
+.hud-slot.full { background: #fff; animation: kart-held 1.2s ease-in-out infinite; }
+.hud-slot[data-item="bonk"] .hud-ball { display: block; }
+.hud-ball, .hud-icon { grid-area: 1 / 1; }
+.hud-icon { width: 72px; height: 72px; }
+/* the coins counted towards the seventh, on an arc over the slot (a track with a fill) */
+.hud-coins { position: absolute; left: 50%; bottom: calc(58px + env(safe-area-inset-bottom)); width: 0; height: 0; }
+.hud-coins i { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; box-sizing: border-box; border-radius: 50%; border: 3px solid #1b2a49; background: #6d7690; transform: rotate(var(--at)) translateY(-62px); }
+.hud-coins i.on { background: #ffc400; }
+.hud-coins.full i { background: #fff3a8; animation: kart-coin 0.3s ease-out; }
+@keyframes kart-coin { 40% { transform: rotate(var(--at)) translateY(-74px) scale(1.35); } }
+/* the coin score (coin-score.js): the total beside the slot, "+10" over it, and the count on the results card */
+.hud-score { position: absolute; left: calc(50% + 82px); bottom: calc(32px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 6px; padding: 4px 14px 4px 6px; border-radius: 30px; background: rgba(255, 255, 255, 0.88); border: 3px solid #1b2a49; color: #1b2a49; font-size: 30px; line-height: 1; font-weight: 900; font-variant-numeric: tabular-nums; }
+.hud-score.bump { animation: kart-bump 0.22s ease-out; }
+/* the chain (chain-badge.js): the other side of the slot. Its links, and a ring that runs down, or fills in a drift */
+.hud-chain { position: absolute; right: calc(50% + 80px); bottom: calc(20px + env(safe-area-inset-bottom)); width: 76px; height: 76px; box-sizing: border-box; border-radius: 50%; background: rgba(255, 255, 255, 0.92); box-shadow: 0 0 0 4px #1b2a49, 0 5px 0 4px #1b2a49; display: grid; place-items: center; color: #1b2a49; --tint: #c9a53a; }
+.hud-chain[data-tint="blue"] { --tint: #1e9bff; }
+.hud-chain[data-tint="orange"] { --tint: #ff7300; }
+.hud-chain[data-tint="purple"] { --tint: #b14dff; }
+.hud-chain svg, .hud-chain b { grid-area: 1 / 1; }
+.hud-chain svg { width: 76px; height: 76px; display: block; }
+.hud-chain circle { fill: none; stroke-width: 11; }
+.hud-chain .track { stroke: rgba(27, 42, 73, 0.16); }
+.hud-chain .run { stroke: var(--tint); }
+.hud-chain .spark { fill: var(--tint); display: none; }
+.hud-chain.bare .spark { display: block; }
+.hud-chain b { font-size: 34px; line-height: 1; font-weight: 900; font-variant-numeric: tabular-nums; }
+.hud-chain.bump { animation: kart-link 0.3s ease-out; }
+.hud-chain.gone { opacity: 0; transform: translateY(14px) scale(0.8); transition: opacity 0.5s ease-in, transform 0.5s ease-in; }
+/* a Bonk rolling up behind (ball-warn.js): over the slot, growing as it nears */
+.hud-warn { position: absolute; left: 50%; bottom: calc(136px + env(safe-area-inset-bottom)); width: 64px; height: 84px; transform-origin: 50% 100%; filter: drop-shadow(0 3px 0 rgba(27, 42, 73, 0.45)); }
+.hud-warn svg { width: 100%; height: 100%; display: block; }
+@keyframes kart-link { 35% { transform: scale(1.32); } }
+.coin-pic { display: block; width: 36px; height: 36px; flex: none; }
+.coin-pic svg { width: 100%; height: 100%; display: block; }
+.hud-pop { position: absolute; left: 50%; bottom: calc(172px + env(safe-area-inset-bottom)); transform: translateX(-50%); font-size: 76px; line-height: 1; font-weight: 900; color: #ffd23f; -webkit-text-stroke: 5px #1b2a49; paint-order: stroke fill; text-shadow: 0 5px 0 #1b2a49; }
+.hud-pop.lost { color: #ff6b5e; font-size: 56px; }
+.hud-pop.go { animation: kart-plus 0.9s ease-out both; }
+@keyframes kart-bump { 40% { transform: scale(1.16); } }
+@keyframes kart-plus { 0% { transform: translateX(-50%) scale(0.4); } 18% { transform: translateX(-50%) scale(1.25); } 32% { transform: translateX(-50%) scale(1); opacity: 1; } 100% { transform: translate(-50%, -70px); opacity: 0; } }
+.results-coins { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 16px; padding: 8px 16px; border-radius: 16px; background: #eef3fb; font-weight: 900; font-variant-numeric: tabular-nums; }
+.results-coins span { display: flex; align-items: center; gap: 8px; }
+.results-coins .r-coins { font-size: 44px; line-height: 1; }
+.results-coins .r-coins .coin-pic { width: 46px; height: 46px; }
+.results-coins .r-best { font-size: 28px; line-height: 1; }
+.results-coins.beaten { background: #ffe07a; box-shadow: inset 0 0 0 3px #1b2a49; animation: kart-bump 0.3s ease-out 2; }
+@media (prefers-reduced-motion: reduce) { .hud-score.bump, .hud-pop.go, .results-coins.beaten, .hud-chain.bump { animation: none; } .hud-chain.gone { transform: none; transition: none; } }
+/* the speed lines (speed-lines.js): over the scene, under everything else */
+.speed-lines { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 40; pointer-events: none; }
+@keyframes kart-held { 50% { transform: translateX(-50%) scale(1.07); } }
+/* the finish (finish.js): confetti over the scene, under the HUD; the card beside the driver, or under it on a narrow screen */
+.confetti { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 47; pointer-events: none; }
+/* the results card, after lap 3 */
+.results { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: flex-end; box-sizing: border-box; padding: 16px 5vw 16px 16px; background: rgba(15, 25, 50, 0.22); pointer-events: auto; animation: kart-card 0.35s ease-out; }
+@media (max-width: 899px) { .results { align-items: flex-end; justify-content: center; padding: 16px; } }
+@media (prefers-reduced-motion: reduce) { .results { animation: none; } }
+@keyframes kart-card { 0% { opacity: 0; } }
+.results-card { background: #fff; color: #1b2a49; border: 4px solid #1b2a49; border-radius: 24px; box-shadow: 0 8px 0 #1b2a49; padding: 18px 30px 22px; text-align: center; width: min(460px, 100%); box-sizing: border-box; }
+.results-place { font-size: 76px; line-height: 1; font-weight: 900; color: #ffd23f; -webkit-text-stroke: 3px #1b2a49; paint-order: stroke fill; text-shadow: 0 5px 0 #1b2a49; margin: 0 0 12px; }
+.results-rows { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 6px; }
+.results-row { display: grid; grid-template-columns: 64px 56px 1fr; align-items: center; gap: 12px; padding: 4px 14px; border-radius: 16px; background: #eef3fb; font-weight: 800; }
+.results-row.me { background: #fff3c4; box-shadow: inset 0 0 0 3px #1b2a49; }
+.results-row .r-place { font-size: 28px; text-align: left; }
+.results-row .face { display: block; }
+.results-row .r-time { font-size: 28px; text-align: right; font-variant-numeric: tabular-nums; }
+.results-row .r-time.racing { font-size: 22px; color: #6a7894; }
+/* a crowd: two columns, the first half down the left */
+.results-rows.many { grid-auto-flow: column; grid-template-rows: repeat(var(--rows), auto); grid-template-columns: 1fr 1fr; gap: 5px 8px; }
+.many .results-row { grid-template-columns: 44px 34px 1fr; gap: 6px; padding: 3px 8px; border-radius: 12px; }
+.many .results-row .r-place, .many .results-row .r-time { font-size: 20px; }
+.many .results-row .r-time.racing { font-size: 15px; }
+@media (max-width: 520px) {
+  .results-card:has(.many) { padding: 14px 12px 16px; }
+  .many .results-row { grid-template-columns: 38px 34px 1fr; gap: 4px; padding: 3px 5px; }
+  .many .results-row .r-place, .many .results-row .r-time { font-size: 17px; }
+  .many .results-row .r-time.racing { font-size: 13px; }
+}
+.results-buttons { display: flex; gap: 20px; justify-content: center; }
+.results-buttons .big-btn { font-size: 40px; min-width: 104px; min-height: 80px; }

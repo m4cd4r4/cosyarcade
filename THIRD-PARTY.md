@@ -1,19 +1,31 @@
 # Third-party files
 
-Cosy Arcade uses three 3D model packs, five OpenMoji icons, the three.js library, sounds from CC0 packs and a few AI-made ones (see [Sounds](#sounds)) and, in the guide, two fonts. Each keeps its own licence, shipped next to it.
+Cosy Arcade uses five 3D model packs, two photo textures, a map of Perth, five OpenMoji icons, the three.js library, sounds from CC0 packs and a few AI-made ones (see [Sounds](#sounds)) and, in the guide, two fonts. Each keeps its own licence, shipped next to it.
 
 | What | Version | Made by | Licence | Source | Licence file here | Used in |
 |---|---|---|---|---|---|---|
-| Car Kit | 3.1 | Kenney (kenney.nl) | CC0 1.0 | [opengameart.org/content/car-kit](https://opengameart.org/content/car-kit) | [License.txt](assets/third_party/kenney-car-kit/License.txt) | Block Kart: karts, cones |
+| Car Kit | 3.1 | Kenney (kenney.nl) | CC0 1.0 | [opengameart.org/content/car-kit](https://opengameart.org/content/car-kit) | [License.txt](assets/third_party/kenney-car-kit/License.txt) | Block Kart: karts, cones; Kart 3D: karts |
 | Racing Kit | 1.2 | Kenney (kenney.nl) | CC0 1.0 | [opengameart.org/content/racing-kit](https://opengameart.org/content/racing-kit) | [License.txt](assets/third_party/kenney-racing-kit/License.txt) | Block Kart: grandstands, flags, barriers, tents |
-| Nature Kit | 2.1 | Kenney (kenney.nl) | CC0 1.0 | [opengameart.org/content/nature-kit](https://opengameart.org/content/nature-kit) | [License.txt](assets/third_party/kenney-nature-kit/License.txt) | Block Kart and Pebble Isle: trees, rocks, bushes, flowers |
+| KayKit Forest Nature Pack | 1.0 | Kay Lousberg (kaylousberg.com) | CC0 1.0 | [kaylousberg.com](https://www.kaylousberg.com) | [License.txt](assets/third_party/kaykit-forest/License.txt) | Kart 3D: trees, bushes |
+| KayKit Platformer Pack | 1.0 | Kay Lousberg (kaylousberg.com) | CC0 1.0 | [kaylousberg.com](https://www.kaylousberg.com) | [License.txt](assets/third_party/kaykit-platformer/License.txt) | Kart 3D: balls, blocks, arches, flags |
+| Road007 | 1K JPG | ambientCG (ambientcg.com) | CC0 1.0 | [ambientcg.com/view?id=Road007](https://ambientcg.com/view?id=Road007) | [License.txt](assets/third_party/ambientcg/License.txt) | Kart 3D: a road surface |
+| Kloofendal 48d Partly Cloudy (Pure Sky) | 2K JPG | Greg Zaal, Jarod Guest (Poly Haven) | CC0 1.0 | [polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) | [LICENSE.txt](assets/third_party/polyhaven/LICENSE.txt) | Kart 3D: the sky |
+| OpenStreetMap | December 2026 | OpenStreetMap contributors | ODbL 1.0 | [openstreetmap.org/copyright](https://www.openstreetmap.org/copyright) | [first line of perth-map.js](games/kart3d/perth-map.js) | Kart 3D: the streets, water, parks and buildings of Perth |
+| 1 second SRTM DEM-S | 1.0 | Commonwealth of Australia (Geoscience Australia) | CC BY 4.0 | [ga.gov.au](https://www.ga.gov.au) | [first line of perth-map.js](games/kart3d/perth-map.js) | Kart 3D: the ground heights of Perth |
+| Nature Kit | 2.1 | Kenney (kenney.nl) | CC0 1.0 | [opengameart.org/content/nature-kit](https://opengameart.org/content/nature-kit) | [License.txt](assets/third_party/kenney-nature-kit/License.txt) | Block Kart, Kart 3D and Pebble Isle: trees, rocks, bushes, flowers |
 | OpenMoji | 17.0.0 | OpenMoji (openmoji.org) | CC BY-SA 4.0 | [openmoji.org](https://openmoji.org) | [License.txt](assets/third_party/openmoji/License.txt) | Buttons: grown-ups key, stickers, colours, the "All done" moon, Pebble Isle's hand |
-| three.js | r170 | three.js authors | MIT | [threejs.org](https://threejs.org) | [three.LICENSE](vendor/three.LICENSE) | The 3D drawing in Block Kart, Pebble Isle and the home page |
+| three.js | r170 | three.js authors | MIT | [threejs.org](https://threejs.org) | [three.LICENSE](vendor/three.LICENSE) | The 3D drawing in Block Kart, Kart 3D, Pebble Isle and the home page |
 | Lilita One | 1.002 | Juan Montoreano | SIL OFL 1.1 | [fonts.google.com/specimen/Lilita+One](https://fonts.google.com/specimen/Lilita+One) | [OFL-LilitaOne.txt](guide/fonts/OFL-LilitaOne.txt) | The guide's headings |
 | Atkinson Hyperlegible | 1.006 | Braille Institute of America | SIL OFL 1.1 | [fonts.google.com/specimen/Atkinson+Hyperlegible](https://fonts.google.com/specimen/Atkinson+Hyperlegible) | [OFL-AtkinsonHyperlegible.txt](guide/fonts/OFL-AtkinsonHyperlegible.txt) | The guide's body text |
 
 - `vendor/three.module.js` is the three.js library. `vendor/GLTFLoader.js` and `vendor/BufferGeometryUtils.js` come
-  from the same three.js release, with their `three` imports pointed at `vendor/three.module.js`.
+  from the same three.js release, with their `three` imports pointed at `vendor/three.module.js`. So do the files in
+  `vendor/postprocessing/` and `vendor/shaders/`, which draw the glow in Kart 3D.
+- `games/kart3d/perth-map.js` is a database made from OpenStreetMap data, © OpenStreetMap contributors, and is available
+  under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). Its ground heights are © Commonwealth
+  of Australia (Geoscience Australia), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), changed: smoothed, and
+  lowered under the towers. The MIT licence does not cover that file.
+- The KayKit, ambientCG and Poly Haven files are CC0 too: no credit is required, and they are credited here anyway.
 - The Kenney packs are CC0: free to use for any purpose, with no credit required. Cosy Arcade credits Kenney here
   anyway.
 - The OpenMoji icons are the released files, unchanged (`1F511` key, `1F4D2` notebook, `1F3A8` palette, `1F319`
@@ -52,14 +64,14 @@ credit; Cosy Arcade credits each pack here anyway.
 | First Light Particles | Yoiyami | CC0 1.0 | [opengameart.org/content/first-light-particles-%E2%80%93-cc0-atmospheric-pianoambient-track](https://opengameart.org/content/first-light-particles-%E2%80%93-cc0-atmospheric-pianoambient-track) | [License.txt](assets/third_party/music-cc0/first-light/License.txt) | Pebble Isle |
 | Forget Me Not (looped) | Kistol | CC0 1.0 | [opengameart.org/content/forget-me-not](https://opengameart.org/content/forget-me-not) | [License.txt](assets/third_party/music-cc0/forget-me-not/License.txt) | Pebble Isle |
 | Happy Lullaby (song17) | cynicmusic | CC0 1.0 | [opengameart.org/content/happy-lullaby-song17](https://opengameart.org/content/happy-lullaby-song17) | [License.txt](assets/third_party/music-cc0/happy-lullaby/License.txt) | Sky Hop |
-| Joyful Jungle | MintoDog | CC0 1.0 | [opengameart.org/content/joyful-jungle](https://opengameart.org/content/joyful-jungle) | [License.txt](assets/third_party/music-cc0/joyful-jungle/License.txt) | Block Kart |
+| Joyful Jungle | MintoDog | CC0 1.0 | [opengameart.org/content/joyful-jungle](https://opengameart.org/content/joyful-jungle) | [License.txt](assets/third_party/music-cc0/joyful-jungle/License.txt) | Block Kart, Kart 3D |
 | Meadow Thoughts | Écrivain | CC0 1.0 | [opengameart.org/content/meadow-thoughts](https://opengameart.org/content/meadow-thoughts) | [License.txt](assets/third_party/music-cc0/meadow-thoughts/License.txt) | Pebble Isle |
 | Mio's Dream | code_box | CC0 1.0 | [freesound.org/people/code_box/sounds/554441/](https://freesound.org/people/code_box/sounds/554441/) | [License.txt](assets/third_party/music-cc0/mios-dream/License.txt) | Pebble Isle |
 | Children's Game Music 1: Picnic | heartade | CC0 1.0 | [opengameart.org/content/childrens-game-music-1-picnic](https://opengameart.org/content/childrens-game-music-1-picnic) | [License.txt](assets/third_party/music-cc0/picnic/License.txt) | Pebble Isle |
 | A Place I Call Home | Tsorthan Grove | CC0 1.0 | [opengameart.org/content/a-place-i-call-home](https://opengameart.org/content/a-place-i-call-home) | [License.txt](assets/third_party/music-cc0/place-i-call-home/License.txt) | the home page |
-| Pure Raceway | MintoDog | CC0 1.0 | [opengameart.org/content/pure-raceway](https://opengameart.org/content/pure-raceway) | [License.txt](assets/third_party/music-cc0/pure-raceway/License.txt) | Block Kart |
+| Pure Raceway | MintoDog | CC0 1.0 | [opengameart.org/content/pure-raceway](https://opengameart.org/content/pure-raceway) | [License.txt](assets/third_party/music-cc0/pure-raceway/License.txt) | Block Kart, Kart 3D |
 | A Small Fire Will Do (calming loop) | Trex0n | CC0 1.0 | [opengameart.org/content/a-small-fire-will-do-calming-loop](https://opengameart.org/content/a-small-fire-will-do-calming-loop) | [License.txt](assets/third_party/music-cc0/small-fire/License.txt) | Pebble Isle |
-| Sunny City | MintoDog | CC0 1.0 | [opengameart.org/content/sunny-city](https://opengameart.org/content/sunny-city) | [License.txt](assets/third_party/music-cc0/sunny-city/License.txt) | Block Kart |
+| Sunny City | MintoDog | CC0 1.0 | [opengameart.org/content/sunny-city](https://opengameart.org/content/sunny-city) | [License.txt](assets/third_party/music-cc0/sunny-city/License.txt) | Block Kart, Kart 3D |
 | Sunset Plains | Yoiyami | CC0 1.0 | [opengameart.org/content/sunset-plains](https://opengameart.org/content/sunset-plains) | [License.txt](assets/third_party/music-cc0/sunset-plains/License.txt) | Pebble Isle |
 | Town Theme RPG | cynicmusic | CC0 1.0 | [opengameart.org/content/town-theme-rpg](https://opengameart.org/content/town-theme-rpg) | [License.txt](assets/third_party/music-cc0/town-theme/License.txt) | Pebble Isle |
 | 10 Book Page Flips | StarNinjas | CC0 1.0 | [opengameart.org/content/10-book-page-flips](https://opengameart.org/content/10-book-page-flips) | [License.txt](assets/third_party/oga-cc0-sounds/10-book-page-flips/License.txt) | the home page |

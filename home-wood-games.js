@@ -17,20 +17,23 @@ export const TUNING = {
   stillS: 3,       // reduced motion: how long the picture is let settle before its one frame
 };
 const NAME_LINE = { skyhop: 'game.skyhop', kart: 'game.kart' }; // the names with a recorded voice
-const GO_SOUND = { skyhop: 'home.jump', kart: 'home.jump', isle: 'home.splash', chess: 'home.jump' };
+const GO_SOUND = { skyhop: 'home.jump', kart: 'home.jump', kart3d: 'home.jump', isle: 'home.splash', chess: 'home.jump' };
 
-const $ = (s) => document.querySelector(s), body = document.body, canvas = $('#world'), home = $('#home'), tiles = [...document.querySelectorAll('.tile')], turns = [...document.querySelectorAll('.turn')];
+const $ = (s) => document.querySelector(s), body = document.body, canvas = $('#world'), home = $('#home'), tiles0 = [...document.querySelectorAll('.tile')], turns = [...document.querySelectorAll('.turn')];
 const query = new URLSearchParams(location.search), still = matchMedia('(prefers-reduced-motion: reduce)').matches, at = query.has('t') ? Number(query.get('t')) : NaN, frozen = Number.isFinite(at);
 const store = (() => { try { return window.localStorage; } catch (_) { return null; } })(), level = watch({ store, query, screenDpr: devicePixelRatio || 1, moves: !still && !frozen }); // how finely the picture is drawn
-let L = null, scene = null, picked = G.GAMES[0], going = false, turnedAt = -1e9, stale = true, t = 0, frames = 0;
+// a mouse, a trackpad or a pen: a computer, which has the keys Kart 3D needs. ?drive=0 or 1 says so instead, for the bots
+const drives = query.has('drive') ? query.get('drive') === '1' : matchMedia('(any-pointer: fine)').matches, GAMES = G.gamesFor(drives);
+const tiles = tiles0.filter((el) => GAMES.includes(el.dataset.game) || void el.remove());
+let L = null, scene = null, picked = GAMES[0], going = false, turnedAt = -1e9, stale = true, t = 0, frames = 0;
 const ptr = { x: 0, y: 0, on: false, moved: -99, down: false }; // the pointer in shares of the screen, -1..1, y up
 
 function place() { // the links over the drawn cards, for the card that is in front now
-  const B = G.boxes(L, G.GAMES.indexOf(picked)), put = (el, b) => { el.style.cssText = `left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px`; };
+  const B = G.boxes(L, GAMES.indexOf(picked)), put = (el, b) => { el.style.cssText = `left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px`; };
   put(home, B.home); tiles.forEach((el, i) => put(el, B.cards[i])); turns.forEach((el, i) => put(el, B.turns[i]));
 }
 function layout() {
-  L = G.layout(innerWidth, innerHeight); place(); if (scene) scene.layout(L); stale = true; level.rest();
+  L = G.layout(innerWidth, innerHeight, GAMES.length); place(); if (scene) scene.layout(L); stale = true; level.rest();
 }
 
 // ---------------------------------------------------------------- picking and opening
@@ -42,10 +45,10 @@ function pick(id, quiet, by) { // by: the way round, -1 or 1, when the child ask
 }
 // focus goes with the ring, so Enter and the pad's A open the card in front, and a window that comes back does not turn to an old one
 function follow() {
-  const el = tiles[G.GAMES.indexOf(picked)], held = (x) => x === home || tiles.includes(x);
+  const el = tiles[GAMES.indexOf(picked)], held = (x) => x === home || tiles.includes(x);
   if (held(pad.focused)) { if (pad.focused !== el) pad.focus(el); } else if (held(document.activeElement)) el.focus({ preventScroll: true });
 }
-const turn = (by) => pick(G.GAMES[G.next(G.GAMES.indexOf(picked), by)], false, by);
+const turn = (by) => pick(GAMES[G.next(GAMES.indexOf(picked), by, GAMES.length)], false, by);
 function go(el) {
   if (going) return;
   unlock(); pick(el.dataset.game, true); going = true; el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
@@ -77,7 +80,7 @@ addEventListener('touchend', unlock, true);
 addEventListener('pointercancel', (e) => { lift(e); from.delete(e.pointerId); });
 document.documentElement.addEventListener('pointerleave', () => { ptr.on = false; });
 addEventListener('keydown', (e) => {
-  unlock(); const now = G.GAMES.indexOf(picked);
+  unlock(); const now = GAMES.indexOf(picked);
   if (G.steps(e.code)) { e.preventDefault(); if (!e.repeat) turn(G.steps(e.code)); }
   else if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); if (e.repeat) return; if (document.activeElement === home) home.click(); else go(tiles[now]); }
   else if (e.code === 'Escape') { e.preventDefault(); home.click(); }
@@ -98,10 +101,10 @@ function loop(now) {
 }
 
 setSfxMuted(isMuted()); // the names keep quiet with the rest
-const asked = query.get('pick'); if (G.GAMES.includes(asked)) picked = asked;
+const asked = query.get('pick'); if (GAMES.includes(asked)) picked = asked;
 show(picked); layout(); addEventListener('resize', layout); requestAnimationFrame(loop);
 import('./home-wood-games-scene.js').then(({ gamesScene }) => {
-  const s = gamesScene(canvas); s.quality(level.now()); s.layout(L); s.pick(picked); if (still) s.settle();
+  const s = gamesScene(canvas, GAMES); s.quality(level.now()); s.layout(L); s.pick(picked); if (still) s.settle();
   if (frozen || still) for (let n = Math.round((frozen ? at : TUNING.stillS) / TUNING.stepS), i = 1; i <= n; i++) { t = i * TUNING.stepS; s.step(TUNING.stepS, t); } // walked to in small steps, so every spring is where it should be
   if (still) s.settle(); // no hop caught half way
   canvas.addEventListener('webglcontextlost', () => body.classList.remove('drawn')); // plain cards again
@@ -110,5 +113,5 @@ import('./home-wood-games-scene.js').then(({ gamesScene }) => {
 }).catch((e) => console.warn('games: no picture on this device, the cards still work.', e));
 
 if (query.get('test') === '1') window.__games = Object.assign(api, {
-  state: () => ({ picked, t, frames, quality: level.now().id, levels: level.log.slice(), still, frozen, going, kind: L.kind, drawn: body.classList.contains('drawn'), boxes: G.boxes(L, G.GAMES.indexOf(picked)), ...(scene ? { ...scene.state(), calls: scene.info.render.calls, triangles: scene.info.render.triangles } : {}) }),
+  state: () => ({ picked, t, frames, quality: level.now().id, levels: level.log.slice(), still, frozen, going, kind: L.kind, drawn: body.classList.contains('drawn'), boxes: G.boxes(L, GAMES.indexOf(picked)), ...(scene ? { ...scene.state(), calls: scene.info.render.calls, triangles: scene.info.render.triangles } : {}) }),
 });

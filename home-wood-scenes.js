@@ -3,6 +3,7 @@
 // Each gives { g, back, step(dt, t, fun) }: fun runs 0..1 while the picture plays its moment, else it is 0.
 import { THREE, P, THICK, TAU, clamp, lerp, ease, span, put, group, piece, paint, flat, pole, turned, ball, bake, join, smoothly, disc, rect, cloudy } from './home-wood-stuff.js';
 import { head } from './home-wood-cats.js';
+import { PICS } from './home-wood-plan.js';
 import { buildHorseRound, animateHorseRound } from './games/village/horse.js';
 
 const CLOUD = '#ffffff', SUN = '#ffe58a', INKY = '#3a3350', PAW = '#fffaf0', WALL = '#fff1cf';
@@ -57,9 +58,9 @@ function harbour() {
 }
 
 // ---------------------------------------------------------------- the kart: over the hill, through the gate, out of the picture
-function buildKart() { // Batman at the wheel
-  const b = new THREE.Group(), wheels = [], cat = head('batman'), box = (w, h, d) => new THREE.BoxGeometry(w, h, d), roll = (r, w, n) => new THREE.CylinderGeometry(r, r, w, n).rotateZ(Math.PI / 2);
-  put(b, ball(0.5), P.kart, 0, 0.24, 0.1, [0.62, 0.38, 1.25]); put(b, ball(0.3), P.kart, 0, 0.26, 0.55, [1, 0.62, 1]); put(b, ball(0.12), P.yellow, 0, 0.3, 0.84, [1, 0.8, 0.7]);
+function buildKart(who = 'batman', hex = P.kart) { // a cat at the wheel
+  const b = new THREE.Group(), wheels = [], cat = head(who), box = (w, h, d) => new THREE.BoxGeometry(w, h, d), roll = (r, w, n) => new THREE.CylinderGeometry(r, r, w, n).rotateZ(Math.PI / 2);
+  put(b, ball(0.5), hex, 0, 0.24, 0.1, [0.62, 0.38, 1.25]); put(b, ball(0.3), hex, 0, 0.26, 0.55, [1, 0.62, 1]); put(b, ball(0.12), P.yellow, 0, 0.3, 0.84, [1, 0.8, 0.7]);
   put(b, box(0.82, 0.07, 0.2), P.yellow, 0, 0.62, -0.56); for (const x of [-0.26, 0.26]) put(b, box(0.07, 0.22, 0.1), P.ink, x, 0.5, -0.55);
   for (const x of [-0.42, 0.42]) for (const z of [-0.38, 0.5]) { const w = group(b, x, 0.16, z, true); put(w, roll(0.23, 0.2, 26), P.ink); put(w, roll(0.11, 0.23, 18), P.yellow); wheels.push(w); }
   put(b, turned([[0, 0], [0.22, 0], [0.2, 0.25], [0.12, 0.36], [0, 0.38]], 20), '#26252d', 0, 0.3, -0.12); put(b, new THREE.TorusGeometry(0.14, 0.03, 8, 22), P.ink, 0, 0.56, 0.2).rotation.x = -0.5;
@@ -74,7 +75,7 @@ function racing() {
   piece(g, road(0.09), P.teal, 0, 0, -0.62, 0.5); piece(g, road(0), '#f0d3a0', 0, 0, -0.62 + THICK * 0.5, 0.4);
   for (const x of [0.32, 0.94]) piece(g, rect(0.05, 0.62), P.ink, x, -0.06, -0.56, 0.5); // the gate, its board in squares
   for (let i = 0; i < 6; i++) for (let j = 0; j < 2; j++) piece(g, rect(0.11, 0.1), (i + j) % 2 ? CLOUD : P.ink, 0.355 + i * 0.11, 0.44 + j * 0.1, -0.54, 0.5);
-  // skittles, not cones or striped barriers: nothing in a kart picture looks like every other kart game (his ruling, 2026-12-24)
+  // skittles, not cones or striped barriers: nothing in a kart picture looks like every other kart game
   const pin = [[0, 0], [0.13, 0], [0.17, 0.12], [0.17, 0.26], [0.09, 0.44], [0.07, 0.52], [0.11, 0.62], [0.09, 0.72], [0, 0.77]];
   for (const [x, y, z, c] of [[1.12, -1.12, -0.2, P.red], [1.42, -1.3, -0.08, P.teal], [1.66, -1.08, -0.24, P.navy]]) { put(g, turned(pin, 24), c, x, y, z); put(g, turned([[0.09, 0.43], [0.098, 0.44], [0.08, 0.51], [0.07, 0.52]], 24), P.cream, x, y, z); }
   for (const [x, y, r, c, cone] of [[-1.62, -0.3, 0.27, P.teal, 0], [-1.2, -0.26, 0.2, P.red, 1], [1.72, -0.34, 0.25, P.yellow, 0], [-0.55, 0.0, 0.15, P.navy, 1]]) { // toy trees
@@ -157,4 +158,32 @@ function board() {
   return { g, back: '#b5e0f8', step(dt, t, fun) { drift(t); play(t, fun); } };
 }
 
-export const scenes = () => [harbour(), racing(), island(), board()]; // in PICS order: skyhop, kart, isle, chess
+// ---------------------------------------------------------------- Kart 3D: the road out of the city under a pink sky, round felt trees, Roxy at the wheel
+function city() {
+  const g = new THREE.Group(), drift = clouds(g, [[-1.2, 1.0, 0.32, -0.98], [1.1, 1.18, 0.26, -0.96]]), felt = ['#e07b39', '#c23a5e', '#8f6cc9', '#e5b325', '#4aa58c'];
+  piece(g, rise([[-2.15, 0.1], [-1.2, 0.5], [0, 0.22], [1.2, 0.55], [2.15, 0.2]]), '#a98bd0', 0, 0, -1.02, 0.6);
+  for (const [x, w, h, c] of [[-0.62, 0.3, 0.8, '#d9b98a'], [-0.3, 0.34, 1.2, '#4f9e96'], [0.06, 0.3, 1.5, '#f3e3c3'], [0.4, 0.36, 1.05, '#c98f5a'], [0.74, 0.28, 0.72, '#5f86c9']]) { // the towers, windows in rows
+    piece(g, rect(w, h), c, x, -0.05, -0.94, 0.7);
+    for (let j = 0; j < Math.floor(h / 0.2) - 1; j++) for (const s of [-1, 1]) piece(g, rect(w * 0.24, 0.08), INKY, x + s * w * 0.22, 0.12 + j * 0.2, -0.86, 0.3);
+  }
+  piece(g, rise([[-2.15, 0.05], [-0.9, 0.1], [0, 0.02], [0.9, 0.1], [2.15, 0.02]]), '#4aa58c', 0, 0, -0.8, 0.7); piece(g, rise([[-2.15, -0.5], [-0.8, -0.3], [0.8, -0.32], [2.15, -0.55]]), '#3d9480', 0, 0, -0.7, 0.5);
+  const edge = (y) => 0.1 + (0.06 - y) * 0.62; // half the road's width at that height
+  piece(g, [[-edge(0.06), 0.06], [edge(0.06), 0.06], [edge(-1.75), -1.75], [-edge(-1.75), -1.75]], '#f3e3bd', 0, 0, -0.56, 0.6);
+  for (let i = 0; i < 9; i++) for (const s of [-1, 1]) { const y0 = 0.06 - 1.8 * (i / 9) ** 1.5, y1 = 0.06 - 1.8 * ((i + 1) / 9) ** 1.5, a = edge(y0), b = edge(y1), w0 = a * 0.2, w1 = b * 0.2, q = [[s * a, y0], [s * (a + w0), y0], [s * (b + w1), y1], [s * b, y1]]; piece(g, s > 0 ? q.reverse() : q, i % 2 ? '#8f6cc9' : PAW, 0, 0, -0.5, 0.7); }
+  for (const [x, y, r, c, z] of [[-0.86, 0.06, 0.2, 1, -0.6], [0.95, 0.04, 0.2, 3, -0.6], [-1.3, -0.2, 0.33, 0, -0.45], [1.42, -0.22, 0.36, 2, -0.45], [-1.72, -0.75, 0.42, 3, -0.2], [1.78, -0.78, 0.4, 1, -0.2]]) { piece(g, rect(0.08, r * 1.6), P.beech, x, y, z, 0.7); put(g, ball(r), felt[c], x, y + r * 2.0, z + 0.04, [1, 0.95, 0.5]); }
+  bake(g);
+  const { b, wheels, cat } = buildKart('roxy', '#4c74d9'), k = group(g, 0, 0, 0, true), gem = group(g, 0.62, -0.62, 0.1, true); k.add(b);
+  put(gem, new THREE.OctahedronGeometry(0.17), '#3f8fe8', 0, 0, 0, [1, 1.15, 0.8]); // a gem to pick up on the way
+  const far = [0.0, 0.0, -0.42, 0.18], near = [-0.12, -1.2, 0.62, 1.2]; // x, y, z, size
+  return { g, back: '#f3bccb', step(dt, t, fun) { // its moment: back to the city, then down the road, taking the gem
+    drift(t); const p = !fun ? 1 : fun < 0.28 ? 1 - ease(fun / 0.28) : ease((fun - 0.28) / 0.72) ** 1.25, on = fun ? 1.8 : 1, weave = Math.sin(p * Math.PI) * 0.4;
+    k.position.set(lerp(far[0], near[0], p) + weave, lerp(far[1], near[1], p) + Math.abs(Math.sin(t * 8)) * 0.018 * p, lerp(far[2], near[2], p)); k.scale.setScalar(lerp(far[3], near[3], p));
+    b.rotation.set(0.14, 0.42 - weave * 0.9, Math.sin(t * 2.2) * 0.02); for (const w of wheels) w.rotation.x += dt * 7 * on;
+    const got = fun > 0.72; gem.rotation.y = t * 2; gem.position.y = -0.55 + Math.sin(t * 2.6) * 0.05; gem.scale.setScalar(got ? Math.max(0.001, 1 - (fun - 0.72) * 9) : 1);
+    cat.step(dt, t, [0.1, 0.1], fun > 0.7 ? 1 : 0);
+  } };
+}
+
+const MAKE = { skyhop: harbour, kart: racing, isle: island, chess: board, kart3d: city };
+export const sceneOf = (id) => MAKE[id]();
+export const scenes = () => PICS.map(sceneOf); // the homepage's four

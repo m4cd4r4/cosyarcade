@@ -6,13 +6,13 @@
 
 :root {
   --paper: #ffe9c7; --sheet: #fff4e1; --ink: #1b2a49; --deep: #141c38;
-  --yellow: #ffd400; --green: #2fbf71; --red: #ff4d4d; --sky: #6cc0f2;
+  --yellow: #ffd400; --green: #2fbf71; --red: #ff4d4d; --sky: #6cc0f2; --violet: #b79cf2;
   --tab: var(--yellow);
   --display: "Lilita One", "Arial Black", sans-serif;
   --body: "Atkinson Hyperlegible", Arial, sans-serif;
   color-scheme: light;
 }
-.g-sky { --tab: var(--sky); } .g-kart { --tab: var(--red); } .g-isle { --tab: var(--green); } .g-chess { --tab: var(--yellow); }
+.g-sky { --tab: var(--sky); } .g-kart { --tab: var(--red); } .g-isle { --tab: var(--green); } .g-chess { --tab: var(--yellow); } .g-kart3d { --tab: var(--violet); }
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -90,7 +90,7 @@ img { max-width: 100%; height: auto; }
 
 /* contents cards */
 .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 22px; }
-@media (min-width: 900px) { .cards { grid-template-columns: repeat(4, 1fr); gap: 20px; } }
+@media (min-width: 900px) { .cards { grid-template-columns: repeat(5, 1fr); gap: 16px; } }
 .card { display: block; text-decoration: none; background: #fff; border: 4px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); transition: transform .12s, box-shadow .12s; }
 .card:nth-child(odd) { transform: rotate(-1deg); } .card:nth-child(even) { transform: rotate(.8deg); }
 .card:hover { transform: translate(-2px, -2px) rotate(0); box-shadow: 7px 7px 0 var(--ink); }
@@ -183,7 +183,7 @@ ol.key li::before { content: counter(k); flex: none; width: 30px; height: 30px; 
 
 /* controller diagrams */
 .pads { display: grid; gap: 18px; margin-top: 18px; }
-@media (min-width: 900px) { .pads { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 900px) { .pads { grid-template-columns: repeat(3, 1fr); } .pads.two-up { grid-template-columns: repeat(2, 1fr); } }
 .pad { margin: 0; border: 4px solid var(--ink); background: #fff; padding: 14px; }
 .pad h3 { font-size: 24px; }
 .pad svg { display: block; width: 100%; height: auto; margin-block: 6px 10px; }

@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.2.0
+
+- **Kart 3D**: a new game, for a keyboard or a game controller. Race eleven computer drivers on two levels: three laps of
+  Meadow Isle, or one long road through a cardboard Perth. Drift round bends for a boost, dodge what is in the way and
+  collect coins. Auto go and Help are on for a first race. Its card does not show on tablets and phones.
+- **Games page**: a fifth card, for Kart 3D.
+
 ## v1.1.0
 
 Pebble Isle is remade to look handmade, in clay, paper, felt and wood, and has its first story.

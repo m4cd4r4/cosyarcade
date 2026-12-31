@@ -1,0 +1,6 @@
+Kloofendal 48d Partly Cloudy (Pure Sky), Poly Haven asset id: kloofendal_48d_partly_cloudy_puresky
+Source: https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky
+Authors: Greg Zaal (original), Jarod Guest (sky edits)
+Licence: CC0 1.0 (public domain), https://polyhaven.com/license
+File: the site's tonemapped JPG (8192x4096, md5 3f2b19fa9c14943b34e5d4f480ba13ba), fetched 2026-11-25,
+downscaled to 2048x1024 with ffmpeg (lanczos, -q:v 4).
